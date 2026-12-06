@@ -42,3 +42,27 @@ Mantener Orion y sus servicios en Ubuntu 20.04, que seguirá como distro predete
 ## Consecuencias
 
 Las copias de `~/code` en Ubuntu 20.04 quedan como respaldo desactualizado. El vigía de cuota sigue corriendo en Ubuntu 20.04 (cron); pasa a la 24.04 como timer systemd de usuario cuando se compruebe el keepalive, y nunca corren los dos a la vez.
+
+
+## Acceso SSH directo a Ubuntu-24.04 (2026-12-06)
+
+### Decisión
+
+El acceso desde el Mac usará TCP/2224 en Nitro y autenticará a carlos por clave pública. No habilitar autenticación por contraseña ni SSH de root. El portproxy apunta a la IP vigente de Ubuntu-24.04 y la regla de firewall se limita a TCP/2224.
+
+### Evidencia y estado
+
+Ubuntu-20.04 tiene ssh.service activo, sin directiva Port (predeterminado 22) y PasswordAuthentication no explícito. sshd -T no completó por falta de host keys. El portproxy existente es 0.0.0.0:4780 -> 172.27.167.115:4780; no se encontró regla de firewall habilitada de SSH ni tarea actualizadora de IP. No existen /home/carlos/.ssh/authorized_keys ni ~/.ssh/config en 20.04.
+
+Ubuntu-24.04 tiene systemd, pero no openssh-server. sudo no está disponible sin contraseña y Windows no está elevado, así que SSH, portproxy y firewall siguen sin configurar. Ambas pruebas a 2224 devolvieron Connection refused. No se modificaron 20.04 ni tareas existentes. IP LAN de Nitro: 192.168.1.93; IP WSL observada: 172.27.167.115.
+
+La clave pedida no existe en la ruta de origen. Hay que identificar una clave pública autorizada del Mac antes de habilitar acceso; no generar ni reemplazar claves por inferencia.
+
+### Configuración de cliente Mac prevista
+
+No se encontró configuración SSH del Mac ni IdentityFile de 20.04. La IP LAN observada se usa como HostName; actualizarla si cambia.
+
+    Host nitro-2404
+        HostName 192.168.1.93
+        Port 2224
+        User carlos
