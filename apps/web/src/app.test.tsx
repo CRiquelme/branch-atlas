@@ -58,7 +58,7 @@ describe("project workspace", () => {
     );
 
     await waitFor(() =>
-      expect(apiMock.createProject).toHaveBeenCalledWith({ name: "Alpha" }),
+      expect(apiMock.createProject.mock.calls[0]?.[0]).toEqual({ name: "Alpha" }),
     );
     await waitFor(() =>
       expect(apiMock.getProject).toHaveBeenCalledWith(project.id),

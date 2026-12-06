@@ -6,6 +6,8 @@ import {
   ProjectTreeSchema,
   TaskSchema,
   type CreateProjectInput,
+  type CreateBranchInput,
+  type CreateTaskInput,
   type Project,
   type ProjectTree,
   type Task,
@@ -43,7 +45,7 @@ export const api = {
     }),
   createBranch: (
     projectId: string,
-    input: { name: string; parentId?: string },
+    input: CreateBranchInput,
   ) =>
     request(
       `/api/projects/${projectId}/branches`,
@@ -52,7 +54,7 @@ export const api = {
     ),
   createTask: (
     branchId: string,
-    input: { title: string; description?: string },
+    input: CreateTaskInput,
   ) =>
     request(`/api/branches/${branchId}/tasks`, TaskSchema, {
       method: "POST",
