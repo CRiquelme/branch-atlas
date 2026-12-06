@@ -1,19 +1,19 @@
 # Arquitectura de BranchAtlas
 
-Estado: **stack seleccionado para el MVP; guía arquitectónica, no autorización para implementar**. Los contratos de dominio están en `MODEL-CONTRACTS.md`; las decisiones de producto y pendientes, en `PRODUCT.md`.
+Estado: **stack aprobado para el MVP; el Incremento 01 está autorizado e implementa los flujos de `ROADMAP.md`**. Los contratos de dominio están en `MODEL-CONTRACTS.md`; las decisiones de producto y pendientes, en `PRODUCT.md`.
 
 ## Stack acordado
 
 - Cliente: React, TypeScript y Vite.
 - Interfaz: shadcn/ui y Tailwind CSS.
-- Servidor: Nitro.
-- Persistencia: una base SQLite central gestionada por Nitro.
+- Servidor: Node.js y Fastify.
+- Persistencia: una base SQLite central gestionada por Fastify, con Drizzle ORM y migraciones reproducibles.
 - Validación de datos: Zod.
 - Verificación: Vitest y Playwright.
 - Vista Mapa futura: React Flow.
 - Comunicación: API REST y Server-Sent Events (SSE) cuando corresponda al requisito.
 
-La selección fija tecnologías previstas; no decide aún despliegue, estructura de paquetes, proveedor de identidad ni formato detallado de las exportaciones.
+El Incremento 01 usa un monorepo sencillo con `apps/web`, `apps/api` y `packages/shared`. La selección no decide despliegue, proveedor de identidad ni formato detallado de exportaciones.
 
 ## Exportaciones futuras
 
