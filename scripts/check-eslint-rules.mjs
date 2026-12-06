@@ -1,0 +1,46 @@
+import { Linter } from "eslint";
+import { fixupPluginRules } from "@eslint/compat";
+import reactPlugin from "eslint-plugin-react";
+import { parser } from "typescript-eslint";
+import { guardrailPlugin } from "../eslint/rules/guardrails.mjs";
+
+const linter = new Linter();
+const config = [{
+  files: ["**/*.ts", "**/*.tsx"],
+  languageOptions: { parser },
+  plugins: { guardrails: guardrailPlugin, react: fixupPluginRules(reactPlugin) },
+  settings: { react: { version: "19.0" } },
+  rules: {
+    "guardrails/no-types-outside-central": "error",
+    "guardrails/no-hardcoded-ui-text": "error",
+    "guardrails/no-block-jsx-handlers": "error",
+    "guardrails/no-paired-and": "error",
+    "guardrails/no-trivial-component": "error",
+    "max-lines-per-function": ["error", { max: 120 }],
+    "complexity": ["error", 12],
+    "react/no-multi-comp": ["error", { ignoreStateless: false }],
+    "react/jsx-key": "error",
+    "no-restricted-imports": ["error", { patterns: ["**/lib/api*", "@/lib/api*"] }],
+  },
+}];
+const tooLong = "function Large() {\n" + Array.from({ length: 124 }, (_, i) => "  const value" + i + " = " + i + ";").join("\n") + "\n  return null;\n}";
+const tooComplex = "function Branches(value) {\n" + Array.from({ length: 14 }, (_, i) => "  if (value === " + i + ") return " + i + ";").join("\n") + "\n  return -1;\n}";
+const cases = [
+  ["guardrails/no-types-outside-central", "type Local = string;", "apps/web/src/features/x.ts"],
+  ["guardrails/no-hardcoded-ui-text", "export const View = () => <p>Literal text</p>;", "apps/web/src/features/x.tsx"],
+  ["guardrails/no-block-jsx-handlers", "export const View = () => <button onClick={() => { save(); }} />;", "apps/web/src/features/x.tsx"],
+  ["guardrails/no-paired-and", "export const View = ({open}) => <>{open && <div />}</>;", "apps/web/src/features/x.tsx"],
+  ["guardrails/no-trivial-component", "export function Wrapper() { return <div>Static</div>; }", "apps/web/src/features/x.tsx"],
+  ["max-lines-per-function", tooLong, "apps/web/src/features/large.ts"],
+  ["complexity", tooComplex, "apps/web/src/features/complex.ts"],
+  ["react/no-multi-comp", "export function First(){return <div/>;} export function Second(){return <span/>;}", "apps/web/src/features/multi.tsx"],
+  ["react/jsx-key", "const rows=[1]; export const List=()=> <>{rows.map((row)=><span>{row}</span>)}</>;", "apps/web/src/features/list.tsx"],
+  ["no-restricted-imports", "import { api } from '@/lib/api*.js'; export const value=api;", "apps/web/src/components/card.ts"],
+];
+for (const [rule, code, file] of cases) {
+  const messages = linter.verify(code, config, file);
+  if (!messages.some((message) => message.ruleId === rule)) {
+    throw new Error("Rule did not reject its violation fixture: " + rule);
+  }
+}
+process.stdout.write("All ESLint guards reject their violation fixtures.\n");

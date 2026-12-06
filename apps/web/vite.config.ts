@@ -12,10 +12,10 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    port: 5173,
+    port: Number(process.env.WEB_PORT ?? 5273),
     strictPort: true,
     proxy: {
-      "/api": process.env.VITE_API_TARGET ?? "http://127.0.0.1:3101",
+      "/api": process.env.VITE_API_TARGET ?? `http://127.0.0.1:${process.env.API_PORT ?? 3201}`,
     },
   },
 });

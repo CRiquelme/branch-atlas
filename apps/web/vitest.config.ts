@@ -16,5 +16,9 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
     clearMocks: true,
+    coverage: {
+      provider: "v8",
+      thresholds: { statements: 48, branches: 32, functions: 35, lines: 50 },
+    },
   },
 });

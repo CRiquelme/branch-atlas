@@ -244,6 +244,7 @@ describe("BranchAtlas API", () => {
     const environment = {
       ...process.env,
       HOST: "127.0.0.1",
+      API_PORT: String(port),
       PORT: String(port),
       BRANCHATLAS_DB_PATH: filePath,
     };

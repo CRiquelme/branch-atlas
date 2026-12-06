@@ -2,8 +2,8 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { defineConfig } from "@playwright/test";
 
-const apiPort = process.env.PLAYWRIGHT_API_PORT ?? "3113";
-const webPort = process.env.PLAYWRIGHT_WEB_PORT ?? "5182";
+const apiPort = process.env.API_PORT ?? "3201";
+const webPort = process.env.WEB_PORT ?? "5273";
 const apiUrl = `http://127.0.0.1:${apiPort}`;
 const databasePath = resolve(
   tmpdir(),
@@ -41,6 +41,7 @@ export default defineConfig({
       url: `${apiUrl}/api/health`,
       env: {
         HOST: "127.0.0.1",
+        API_PORT: apiPort,
         PORT: apiPort,
         BRANCHATLAS_DB_PATH: databasePath,
       },
