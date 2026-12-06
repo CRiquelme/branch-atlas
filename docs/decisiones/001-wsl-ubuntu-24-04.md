@@ -32,7 +32,8 @@ Mantener Orion y sus servicios en Ubuntu 20.04, que seguirá como distro predete
 2026-12-06, en Ubuntu-24.04:
 
 - Roadmap: typecheck, lint y test OK (4 + 6 + 1 tests).
-- Propuestas: `corepack pnpm check` con encoding, API (56 tests) y web (format, lint, typecheck, 370 tests) OK; e2e con Docker 32/34 en la primera corrida (2 fallos por timeout en e2e/home.spec.ts) y la segunda corrida agotó el timeout de 180 s del webServer, con la máquina cargada por otra suite de Playwright. E2E con la máquina libre: PENDIENTE (se está repitiendo).
+- Propuestas: `corepack pnpm check` con encoding, API (56 tests) y web (format, lint, typecheck, 370 tests) OK.
+- Propuestas: e2e con Docker 34/34 OK el 2026-12-06, repetido con la máquina libre (la corrida anterior falló por carga de otra suite de Playwright en paralelo).
 - `docker run --rm hello-world` OK.
 - El hook pre-commit de gitleaks bloqueó un secreto falso.
 - El hilo T3 de prueba `mcp:8d07e417-5366-4df4-a157-6be1ab12b9e5` ejecutó `cat /etc/os-release && pwd && git status` en Roadmap mediante `-d Ubuntu-24.04`.
