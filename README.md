@@ -44,7 +44,7 @@ pnpm --filter @branchatlas/web exec playwright install chromium
 pnpm test:e2e
 ```
 
-To open the app from another computer, run the development server on the host machine and visit `http://<host-ip>:5173` from a device on the same network. Network access to ports `5173` and `3101` must be allowed by the host firewall.
+To open the app from another computer on the same private network, run the development server on the host machine and visit `http://<host-ip>:5173`. Allow inbound TCP on port `5173` in the host's private-network firewall profile. The API remains bound to `127.0.0.1:3101`; Vite proxies `/api` requests locally, so port `3101` does not need to be exposed to other devices. Do not expose the development server to the public Internet.
 
 ## Next steps
 

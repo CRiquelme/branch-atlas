@@ -1,5 +1,12 @@
 # Instrucciones para agentes
 
+## Restricción permanente de modelos
+
+- No utilizar GPT Sol ni ninguna variante Sol, incluyendo `gpt-6.1-sol`.
+- Esta restricción aplica al agente principal, subagentes, revisores QA y cualquier delegación futura.
+- Elegir únicamente modelos disponibles que no sean Sol; priorizar un consumo eficiente de cuota.
+- No inventar disponibilidad ni cambiar silenciosamente a Sol cuando otro modelo falle. Si no hay una alternativa no Sol disponible, informar el bloqueo y solicitar instrucciones.
+
 ## Alcance y autonomía
 
 - Implementar incrementos únicamente cuando estén aprobados expresamente por la persona responsable. El Incremento 01 de `ROADMAP.md` está aprobado y puede implementarse en esta etapa.
