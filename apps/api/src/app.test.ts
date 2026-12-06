@@ -263,15 +263,19 @@ describe("BranchAtlas API", () => {
         env: environment,
         stdio: "ignore",
       });
-      for (let attempt = 0; attempt < 80; attempt += 1) {
+      // The API is started twice in this test. Allow cold TypeScript startup
+      // under concurrent workspace tests, and poll at a steady interval even
+      // when the socket answers before the health route is ready.
+      for (let attempt = 0; attempt < 300; attempt += 1) {
         if (child.exitCode !== null)
           throw new Error("API process exited before becoming ready");
         try {
           const health = await fetch(`http://127.0.0.1:${port}/api/health`);
           if (health.ok) return;
         } catch {
-          await new Promise((resolveDelay) => setTimeout(resolveDelay, 100));
+          // Keep retrying below; connection refusal is expected during startup.
         }
+        await new Promise((resolveDelay) => setTimeout(resolveDelay, 100));
       }
       throw new Error("API process did not become ready in time");
     };
