@@ -17,3 +17,8 @@ pnpm build
 command -v docker >/dev/null 2>&1 || { echo "Docker is required for E2E in the pinned Playwright image." >&2; exit 1; }
 docker build --tag branchatlas-playwright-ci:1.65.2 --file scripts/ci-playwright.Dockerfile scripts/
 docker run --rm --ipc=host --tmpfs /workspace/node_modules:rw,exec,size=2g -e CI=true -e API_PORT="$api_port" -e WEB_PORT="$web_port" -e UPDATE_VISUAL_BASELINES -v "$PWD:/workspace" -w /workspace branchatlas-playwright-ci:1.65.2 bash -lc 'pnpm install --frozen-lockfile && pnpm --filter @branchatlas/web exec playwright --version | grep -Fx "Version 1.65.2" && if [ "$UPDATE_VISUAL_BASELINES" = "true" ]; then pnpm --filter @branchatlas/web exec playwright test e2e/visual-regression.spec.ts --update-snapshots; fi && pnpm --filter @branchatlas/web test:e2e'
+if [[ -n "${PR_NUMBER:-}" ]]; then
+  CI_DURATION_SECONDS="$SECONDS" bash scripts/post-ci-comment.sh "$PR_NUMBER"
+else
+  echo "PR comment privacy preflight skipped; PR_NUMBER is unset."
+fi
