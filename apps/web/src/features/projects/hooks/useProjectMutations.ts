@@ -1,7 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { TaskStatus } from "../../../types/index.js";
-import { api } from "../../../lib/api.js";
-import { projectKeys } from "./projectKeys.js";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { TaskStatus } from '../../../types/index.js';
+import { api } from '../../../lib/api.js';
+import { projectKeys } from './projectKeys.js';
 
 export function useProjectMutations(projectId: string) {
   const queryClient = useQueryClient();
@@ -15,8 +15,15 @@ export function useProjectMutations(projectId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.tree(projectId) }),
   });
   const createTask = useMutation({
-    mutationFn: ({ branchId, title, description }: { branchId: string; title: string; description?: string }) =>
-      api.createTask(branchId, { title, ...(description ? { description } : {}) }),
+    mutationFn: ({
+      branchId,
+      title,
+      description,
+    }: {
+      branchId: string;
+      title: string;
+      description?: string;
+    }) => api.createTask(branchId, { title, ...(description ? { description } : {}) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.tree(projectId) }),
   });
   const updateTaskStatus = useMutation({

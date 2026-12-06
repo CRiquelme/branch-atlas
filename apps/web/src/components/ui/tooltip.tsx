@@ -1,4 +1,4 @@
-import { Tooltip as Primitive } from "radix-ui";
+import { Tooltip as Primitive } from 'radix-ui';
 
 export const TooltipProvider = Primitive.Provider;
 export const Tooltip = Primitive.Root;

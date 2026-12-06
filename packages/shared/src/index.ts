@@ -1,17 +1,21 @@
-import { z } from "zod";
+import { z } from 'zod';
 
 export const TaskStatusSchema = z.enum([
-  "pending",
-  "working",
-  "blocked",
-  "in_review",
-  "completed",
-  "discarded",
+  'pending',
+  'working',
+  'blocked',
+  'in_review',
+  'completed',
+  'discarded',
 ]);
-export const TaskProfileSchema = z.enum(["impl", "mecanico"]);
-export const TaskProviderSchema = z.enum(["auto", "codex", "opencode", "cursor"]);
-export const GitBranchSchema = z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/)
-  .refine((value) => !value.includes("..") && !value.endsWith(".") && !value.endsWith("/"));
+export const TaskProfileSchema = z.enum(['impl', 'mecanico']);
+export const TaskProviderSchema = z.enum(['auto', 'codex', 'opencode', 'cursor']);
+export const GitBranchSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/)
+  .refine((value) => !value.includes('..') && !value.endsWith('.') && !value.endsWith('/'));
 
 export const CreateProjectSchema = z
   .object({
@@ -34,13 +38,9 @@ export const CreateTaskSchema = z
   })
   .strict();
 
-export const UpdateTaskStatusSchema = z
-  .object({ status: TaskStatusSchema })
-  .strict();
+export const UpdateTaskStatusSchema = z.object({ status: TaskStatusSchema }).strict();
 
-export const RoadmapTaskKeySchema = z
-  .string()
-  .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
+export const RoadmapTaskKeySchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
 export const RoadmapTaskParamsSchema = z
   .object({ projectId: z.uuid(), taskKey: RoadmapTaskKeySchema })
   .strict();
@@ -49,13 +49,16 @@ export const UpsertRoadmapTaskSchema = z
     branchId: z.uuid(),
     title: z.string().trim().min(1).max(180),
     description: z.string().trim().max(4000).optional(),
-    dependencies: z.array(RoadmapTaskKeySchema).max(100).refine(
-      (dependencies) => new Set(dependencies).size === dependencies.length,
-      "Las dependencias no pueden repetirse.",
-    ),
+    dependencies: z
+      .array(RoadmapTaskKeySchema)
+      .max(100)
+      .refine(
+        (dependencies) => new Set(dependencies).size === dependencies.length,
+        'Las dependencias no pueden repetirse.',
+      ),
     gitBranch: GitBranchSchema,
-    profile: TaskProfileSchema.default("impl"),
-    provider: TaskProviderSchema.default("auto"),
+    profile: TaskProfileSchema.default('impl'),
+    provider: TaskProviderSchema.default('auto'),
     status: TaskStatusSchema,
   })
   .strict();
@@ -93,8 +96,8 @@ export const TaskSchema = z
     roadmapTaskKey: RoadmapTaskKeySchema.optional(),
     gitBranch: GitBranchSchema.optional(),
     dependencies: z.array(RoadmapTaskKeySchema).optional(),
-    profile: TaskProfileSchema.default("impl"),
-    provider: TaskProviderSchema.default("auto"),
+    profile: TaskProfileSchema.default('impl'),
+    provider: TaskProviderSchema.default('auto'),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
@@ -118,7 +121,9 @@ export const RoadmapTaskSchema = z
   })
   .strict();
 export const RoadmapTaskListSchema = z.array(RoadmapTaskSchema);
-export const RoadmapHealthSchema = z.object({ status: z.literal("ok"), backlogVersion: z.literal(1) }).strict();
+export const RoadmapHealthSchema = z
+  .object({ status: z.literal('ok'), backlogVersion: z.literal(1) })
+  .strict();
 
 export const ProjectListSchema = z.array(ProjectSchema);
 

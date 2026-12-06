@@ -4,16 +4,16 @@ Estado: **propuesta de contratos para el MVP, basada en las decisiones del brief
 
 ## Contratos
 
-| Concepto | Contrato del MVP |
-| --- | --- |
-| **Proyecto** | Agrupa ramas, tareas y participantes. En el Incremento 01 tiene nombre requerido y descripción opcional. |
-| **Rama** | Agrupación jerárquica dentro de un proyecto, con nombre requerido y posibles subramas. Una rama de planificación no implica una rama Git. |
-| **Tarea** | Unidad de trabajo del proyecto, con título requerido, descripción opcional y estado; se asocia a una rama. Las tareas incompletas se conservan al cerrar una rama; el cierre no las elimina automáticamente. |
-| **Dependencia** | Relación dirigida entre tareas. No se permiten ciclos. |
-| **Agente** | Participante identificable que puede tener varias asignaciones y tomar decisiones o ejecutar trabajo dentro de los permisos asignados. |
-| **Asignación** | Relaciona tareas y agentes. Puede identificar opcionalmente a un responsable principal; un agente puede tener varias asignaciones. |
-| **Evento** | Registra actor, acción, entidad afectada, fecha y metadatos. Diferencia actividad ocurrida de evidencia que respalda una afirmación. |
-| **Decisión** | Conserva autor, justificación y evidencia, además de la aprobación cuando corresponda. Las operaciones de alto riesgo requieren aprobación humana. |
+| Concepto        | Contrato del MVP                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Proyecto**    | Agrupa ramas, tareas y participantes. En el Incremento 01 tiene nombre requerido y descripción opcional.                                                                                                     |
+| **Rama**        | Agrupación jerárquica dentro de un proyecto, con nombre requerido y posibles subramas. Una rama de planificación no implica una rama Git.                                                                    |
+| **Tarea**       | Unidad de trabajo del proyecto, con título requerido, descripción opcional y estado; se asocia a una rama. Las tareas incompletas se conservan al cerrar una rama; el cierre no las elimina automáticamente. |
+| **Dependencia** | Relación dirigida entre tareas. No se permiten ciclos.                                                                                                                                                       |
+| **Agente**      | Participante identificable que puede tener varias asignaciones y tomar decisiones o ejecutar trabajo dentro de los permisos asignados.                                                                       |
+| **Asignación**  | Relaciona tareas y agentes. Puede identificar opcionalmente a un responsable principal; un agente puede tener varias asignaciones.                                                                           |
+| **Evento**      | Registra actor, acción, entidad afectada, fecha y metadatos. Diferencia actividad ocurrida de evidencia que respalda una afirmación.                                                                         |
+| **Decisión**    | Conserva autor, justificación y evidencia, además de la aprobación cuando corresponda. Las operaciones de alto riesgo requieren aprobación humana.                                                           |
 
 ## Estados de tarea
 

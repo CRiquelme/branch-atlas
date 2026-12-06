@@ -4,6 +4,7 @@ api_port="${API_PORT:-3201}"
 web_port="${WEB_PORT:-5273}"
 playwright_image="mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5"
 export API_PORT="$api_port" WEB_PORT="$web_port"
+pnpm format:check
 gitleaks git --config .gitleaks.toml --redact --log-opts="origin/main..HEAD"
 bash scripts/gitleaks-current-tree.sh
 pnpm check:private-patterns

@@ -1,5 +1,5 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps } from 'react';
 
-export function Input(props: ComponentProps<"input">) {
+export function Input(props: ComponentProps<'input'>) {
   return <input {...props} />;
 }

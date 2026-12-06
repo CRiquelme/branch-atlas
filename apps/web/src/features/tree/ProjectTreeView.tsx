@@ -6,12 +6,12 @@ import {
   LoaderCircle,
   PanelsTopLeft,
   X,
-} from "lucide-react";
-import { TaskStatusSchema } from "@branchatlas/shared";
-import { Button } from "../../components/ui/button.js";
-import { messages } from "../../i18n/es.js";
-import { Label } from "../../components/ui/label.js";
-import type { BranchNodeProps, ProjectTreeViewProps, TaskRowProps } from "../../types/index.js";
+} from 'lucide-react';
+import { TaskStatusSchema } from '@branchatlas/shared';
+import { Button } from '../../components/ui/button.js';
+import { messages } from '../../i18n/es.js';
+import { Label } from '../../components/ui/label.js';
+import type { BranchNodeProps, ProjectTreeViewProps, TaskRowProps } from '../../types/index.js';
 
 export function ProjectTreeView({
   tree,
@@ -64,15 +64,10 @@ export function ProjectTreeView({
               <div className="eyebrow">{messages.projectHeading}</div>
               <h1>{tree.project.name}</h1>
               {tree.project.description && (
-                <p className="project-description">
-                  {tree.project.description}
-                </p>
+                <p className="project-description">{tree.project.description}</p>
               )}
             </div>
-            <Button
-              disabled={busy}
-              onClick={(event) => onCreateRootBranch(event.currentTarget)}
-            >
+            <Button disabled={busy} onClick={(event) => onCreateRootBranch(event.currentTarget)}>
               <GitBranch size={16} /> {messages.newBranch}
             </Button>
           </div>
@@ -125,10 +120,7 @@ export function ProjectTreeView({
           <div className="eyebrow">{messages.brandName.toUpperCase()}</div>
           <h1>{messages.emptyHeading}</h1>
           <p>{messages.emptyDescription}</p>
-          <Button
-            variant="primary"
-            onClick={(event) => onCreateProject(event.currentTarget)}
-          >
+          <Button variant="primary" onClick={(event) => onCreateProject(event.currentTarget)}>
             <CirclePlus size={16} /> {messages.createProject}
           </Button>
         </div>
@@ -147,9 +139,7 @@ function BranchNode({
   onUpdateTaskStatus,
   disabled,
 }: BranchNodeProps) {
-  const childBranches = branches.filter(
-    (candidate) => candidate.parentId === branch.id,
-  );
+  const childBranches = branches.filter((candidate) => candidate.parentId === branch.id);
   const branchTasks = branch.tasks;
   const isCollapsed = collapsedBranchIds.has(branch.id);
 
@@ -181,9 +171,7 @@ function BranchNode({
         <div className="row-actions">
           <Button
             disabled={disabled}
-            onClick={(event) =>
-              onCreateChildBranch(branch.id, event.currentTarget)
-            }
+            onClick={(event) => onCreateChildBranch(branch.id, event.currentTarget)}
             title={messages.addChildBranch}
           >
             <GitBranch size={15} />
