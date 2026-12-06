@@ -82,5 +82,15 @@ export type CreationDialogProps = {
   onSubmit: (values: CreationFormValues) => void;
 };
 
+export type UseCreationDialogOptions = {
+  target: CreationTarget;
+  onSubmit: (values: CreationFormValues) => void | Promise<void>;
+};
+
+export type CreationFieldsProps = {
+  target: CreationTarget;
+  parentBranchName: string | null;
+};
+
 
 export type ButtonVariant = "default" | "primary";
