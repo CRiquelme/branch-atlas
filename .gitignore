@@ -34,3 +34,6 @@ apps/api/data/
 .tmp/
 playwright-report/
 test-results/
+
+# Local task queue and reports
+docs/tareas/
