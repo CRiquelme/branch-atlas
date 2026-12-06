@@ -25,7 +25,7 @@ const cases = [
   ["t3-identifier", t3Identifier],
   ["home-user-path", homePath],
   ["windows-user-path", windowsPath],
-  ["desktop-hostname", desktopName],
+  ["workstation-hostname", desktopName],
 ];
 
 function runGitleaks(sample) {

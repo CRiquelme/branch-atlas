@@ -136,7 +136,7 @@ test.describe("visual regression and accessibility", () => {
       page.getByRole("heading", { name: "El trabajo merece un mapa." }),
     ).toBeVisible();
     await expectAccessible(page);
-    await expectVisual(page, "desktop-empty.png");
+    await expectVisual(page, "wide-empty.png");
   });
 
   test("desktop expanded tree and all task statuses", async ({ page }) => {
@@ -161,7 +161,7 @@ test.describe("visual regression and accessibility", () => {
     }
 
     await expectAccessible(page);
-    await expectVisual(page, "desktop-expanded-tree.png");
+    await expectVisual(page, "wide-expanded-tree.png");
   });
 
   test("mobile responsive expanded tree and task statuses", async ({ page }) => {
@@ -194,7 +194,7 @@ test.describe("visual regression and accessibility", () => {
     ).toBeVisible();
 
     await expectAccessible(page);
-    await expectVisual(page, "desktop-project-form.png");
+    await expectVisual(page, "wide-project-form.png");
   });
 
   test("desktop branch creation form", async ({ page }) => {
@@ -207,7 +207,7 @@ test.describe("visual regression and accessibility", () => {
     ).toBeVisible();
 
     await expectAccessible(page);
-    await expectVisual(page, "desktop-branch-form.png");
+    await expectVisual(page, "wide-branch-form.png");
   });
 
   test("mobile task creation form", async ({ page }) => {
