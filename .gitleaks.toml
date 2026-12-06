@@ -1,0 +1,41 @@
+title = "BranchAtlas secret and private data rules"
+
+[[rules]]
+id = "uuid-value"
+description = "Canonical UUID values are not allowed in repository content"
+regex = '''(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b'''
+
+[[rules]]
+id = "tailscale-hostname"
+description = "Tailscale hostnames are not allowed in repository content"
+regex = '''(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.ts\.net\b'''
+
+[[rules]]
+id = "private-ipv4"
+description = "Private and carrier-grade IPv4 addresses are not allowed"
+regex = '''\b(?:10\.(?:[0-9]{1,3}\.){2}[0-9]{1,3}|172\.(?:1[6-9]|2[0-9]|3[01])\.(?:[0-9]{1,3}\.)[0-9]{1,3}|192\.168\.(?:[0-9]{1,3}\.)[0-9]{1,3}|100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.(?:[0-9]{1,3}\.)[0-9]{1,3})\b'''
+
+[[rules]]
+id = "token-assignment"
+description = "Token assignments are not allowed in repository content"
+regex = '''(?i)\btoken\s*='''
+
+[[rules]]
+id = "t3-identifier"
+description = "T3 identifiers are not allowed in repository content"
+regex = '''(?i)\bm[c]p:[^\s,;]+'''
+
+[[rules]]
+id = "home-user-path"
+description = "Absolute user home paths are not allowed in repository content"
+regex = '''/(?:home)/[^/\s]+'''
+
+[[rules]]
+id = "windows-user-path"
+description = "Windows user profile paths are not allowed in repository content"
+regex = '''(?i)C:\\Users\\[^\\\s]+'''
+
+[[rules]]
+id = "desktop-hostname"
+description = "Windows desktop hostnames are not allowed in repository content"
+regex = '''\bDESKTOP-[A-Z0-9-]+\b'''

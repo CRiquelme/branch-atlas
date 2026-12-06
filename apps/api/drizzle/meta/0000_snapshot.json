@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "3f81a307-92c3-420a-867e-54186cf6edb5",
-  "prevId": "00000000-0000-0000-0000-000000000000",
+  "id": "snapshot-placeholder",
+  "prevId": "previous-snapshot-placeholder",
   "tables": {
     "branches": {
       "name": "branches",

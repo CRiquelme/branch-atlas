@@ -1,4 +1,5 @@
 import { mkdtemp, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
@@ -209,7 +210,7 @@ describe("BranchAtlas API", () => {
   it("returns readable errors for missing records", async () => {
     const response = await app.inject({
       method: "GET",
-      url: "/api/projects/00000000-0000-4000-8000-000000000001",
+      url: "/api/projects/" + randomUUID(),
     });
     expect(response.statusCode).toBe(404);
     expect(

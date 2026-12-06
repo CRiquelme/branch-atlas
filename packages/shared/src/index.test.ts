@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   CreateBranchSchema,
   CreateProjectSchema,
@@ -26,7 +27,7 @@ describe("shared request contracts", () => {
     expect(
       CreateBranchSchema.safeParse({
         name: "Product",
-        parentId: "00000000-0000-4000-8000-000000000001",
+        parentId: randomUUID(),
       }).success,
     ).toBe(true);
   });
