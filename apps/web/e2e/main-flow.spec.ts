@@ -75,7 +75,6 @@ test("creates a project, branch, and task, updates its state, and reloads persis
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Estado de Diseñar el flujo")).toHaveValue(
     "working",
-    { timeout: 15_000 },
   );
   await page.reload();
 

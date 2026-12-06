@@ -18,6 +18,7 @@ export default defineConfig({
   reporter: "list",
   snapshotPathTemplate: "{testDir}/visual-baselines/{arg}{ext}",
   expect: {
+    timeout: 15_000,
     toHaveScreenshot: {
       animations: "disabled",
       caret: "hide",
