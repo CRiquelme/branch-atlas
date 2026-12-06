@@ -12,6 +12,8 @@ skills-lock.json
 
 # Dependencies and generated output
 node_modules/
+__pycache__/
+*.py[cod]
 .pnpm-store/
 vendor/
 dist/

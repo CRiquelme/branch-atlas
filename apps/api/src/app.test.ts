@@ -35,6 +35,8 @@ describe("BranchAtlas API", () => {
   });
 
   it("creates and lists projects with validated input", async () => {
+    const backlogHealth = await app.inject({ method: "GET", url: "/api/roadmap/health" });
+    expect(backlogHealth.json()).toEqual({ status: "ok", backlogVersion: 1 });
     const created = await app.inject({
       method: "POST",
       url: "/api/projects",
@@ -91,6 +93,10 @@ describe("BranchAtlas API", () => {
     expect(childResponse.statusCode).toBe(201);
     expect(child.parentId).toBe(root.id);
     expect(taskResponse.statusCode).toBe(201);
+    const createdTask = responseJson<{
+      roadmapTaskKey: string; gitBranch: string; profile: string; provider: string;
+    }>(taskResponse.body);
+    expect(createdTask).toMatchObject({ gitBranch: `tarea/${createdTask.roadmapTaskKey}`, profile: "impl", provider: "auto" });
 
     const treeResponse = await app.inject({
       method: "GET",
@@ -110,6 +116,9 @@ describe("BranchAtlas API", () => {
     expect(
       tree.branches.find((branch) => branch.id === child.id)?.tasks[0]?.title,
     ).toBe("Create projects endpoint");
+    const roadmapTasks = await app.inject({ method: "GET", url: `/api/projects/${project.id}/roadmap/tasks` });
+    expect(responseJson<Array<{ taskKey: string; profile: string; provider: string }>>(roadmapTasks.body))
+      .toEqual([expect.objectContaining({ taskKey: createdTask.roadmapTaskKey, profile: "impl", provider: "auto" })]);
   });
 
   it("rejects a branch parent from another project", async () => {
@@ -236,12 +245,15 @@ describe("BranchAtlas API", () => {
     })).body);
     const url = `/api/projects/${project.id}/roadmap/tasks/017`;
     const payload = {
-      branchId: branch.id, title: "Backlog API", dependencies: ["016"], status: "pending",
+      branchId: branch.id, title: "Backlog API", dependencies: ["016"],
+      gitBranch: "tarea/017-api-roadmap-backlog", profile: "mecanico", provider: "codex", status: "pending",
     };
     const created = await app.inject({ method: "PUT", url, payload });
     expect(created.statusCode).toBe(201);
-    const createdTask = responseJson<{ taskId: string; dependencies: string[]; branchName: string }>(created.body);
-    expect(createdTask.dependencies).toEqual(["016"]);
+    const createdTask = responseJson<{
+      taskId: string; dependencies: string[]; branchName: string; profile: string; provider: string;
+    }>(created.body);
+    expect(createdTask).toMatchObject({ dependencies: ["016"], profile: "mecanico", provider: "codex" });
     expect(createdTask.branchName).toBe("API");
     const repeated = await app.inject({ method: "PUT", url, payload: { ...payload, title: "Backlog API updated" } });
     expect(repeated.statusCode).toBe(200);
@@ -249,8 +261,8 @@ describe("BranchAtlas API", () => {
       taskId: createdTask.taskId, title: "Backlog API updated",
     });
     const listed = await app.inject({ method: "GET", url: `/api/projects/${project.id}/roadmap/tasks` });
-    expect(responseJson<Array<{ taskKey: string; dependencies: string[] }>>(listed.body)).toEqual([
-      expect.objectContaining({ taskKey: "017", dependencies: ["016"] }),
+    expect(responseJson<Array<{ taskKey: string; dependencies: string[]; profile: string; provider: string }>>(listed.body)).toEqual([
+      expect.objectContaining({ taskKey: "017", dependencies: ["016"], profile: "mecanico", provider: "codex" }),
     ]);
     expect(listed.body).not.toMatch(/threadId|worktreePath|worktree/i);
     const selfDependency = await app.inject({
@@ -261,6 +273,10 @@ describe("BranchAtlas API", () => {
       method: "PUT", url, payload: { ...payload, status: "almost_done" },
     });
     expect(badStatus.statusCode).toBe(400);
+    const badBranch = await app.inject({ method: "PUT", url, payload: { ...payload, gitBranch: "../outside" } });
+    expect(badBranch.statusCode).toBe(400);
+    const badProvider = await app.inject({ method: "PUT", url, payload: { ...payload, provider: "unknown" } });
+    expect(badProvider.statusCode).toBe(400);
     const privateFields = await app.inject({ method: "PUT", url, payload: {
       ...payload, threadId: "t3:private", worktreePath: "/private/worktree",
     } });
@@ -368,7 +384,8 @@ describe("BranchAtlas API", () => {
       });
       const roadmapPut = await fetch(`${baseUrl}/api/projects/${project.id}/roadmap/tasks/017`, {
         method: "PUT", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ branchId: branch.id, title: "Roadmap persisted", dependencies: ["016"], status: "working" }),
+        body: JSON.stringify({ branchId: branch.id, title: "Roadmap persisted", dependencies: ["016"],
+          gitBranch: "tarea/017", profile: "impl", provider: "auto", status: "working" }),
       });
       expect(roadmapPut.status).toBe(201);
       await stop();
@@ -391,9 +408,12 @@ describe("BranchAtlas API", () => {
       });
       const roadmapRecovered = await fetch(`${baseUrl}/api/projects/${project.id}/roadmap/tasks`);
       expect(roadmapRecovered.status).toBe(200);
-      expect(responseJson<Array<{ taskKey: string; dependencies: string[]; status: string }>>(
-        await roadmapRecovered.text(),
-      )).toEqual([expect.objectContaining({ taskKey: "017", dependencies: ["016"], status: "working" })]);
+      const recoveredRoadmapTasks = responseJson<Array<{
+        taskKey: string; dependencies: string[]; status: string; provider: string;
+      }>>(await roadmapRecovered.text());
+      expect(recoveredRoadmapTasks.find(({ taskKey }) => taskKey === "017")).toMatchObject({
+        dependencies: ["016"], status: "working", provider: "auto",
+      });
     } finally {
       await stop();
       await rm(directory, { recursive: true, force: true });

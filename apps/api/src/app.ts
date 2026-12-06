@@ -7,6 +7,8 @@ import {
   ProjectListSchema,
   ProjectParamsSchema,
   ProjectTreeSchema,
+  RoadmapHealthSchema,
+  RoadmapTaskKeySchema,
   RoadmapTaskListSchema,
   RoadmapTaskParamsSchema,
   TaskParamsSchema,
@@ -53,7 +55,10 @@ function toTask(row: typeof tasks.$inferSelect) {
     ...(row.description === null ? {} : { description: row.description }),
     status: row.status,
     ...(row.roadmapTaskKey === null ? {} : { roadmapTaskKey: row.roadmapTaskKey }),
-    dependencies: JSON.parse(row.dependencies) as string[],
+    ...(row.gitBranch === null ? {} : { gitBranch: row.gitBranch }),
+    dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(row.dependencies)),
+    profile: row.profile,
+    provider: row.provider,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -121,6 +126,9 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
   });
 
   app.get("/api/health", async () => ({ status: "ok" }));
+  app.get("/api/roadmap/health", async (_request, reply) =>
+    reply.send(RoadmapHealthSchema.parse({ status: "ok", backlogVersion: 1 })),
+  );
 
   app.get("/api/projects", async (_request, reply) => {
     const rows = await db
@@ -215,16 +223,20 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
     const rows = await db.select({ task: tasks, branchName: branches.name })
       .from(tasks).innerJoin(branches, eq(tasks.branchId, branches.id))
       .where(eq(branches.projectId, project.id)).orderBy(asc(tasks.createdAt));
-    return reply.send(RoadmapTaskListSchema.parse(rows
-      .filter(({ task }) => task.roadmapTaskKey !== null)
-      .map(({ task, branchName }) => ({
-        taskKey: task.roadmapTaskKey!, taskId: task.id, branchId: task.branchId,
-        branchName,
+    const backlogTasks = [];
+    for (const { task, branchName } of rows) {
+      if (task.roadmapTaskKey === null || task.gitBranch === null) continue;
+      backlogTasks.push({
+        taskKey: task.roadmapTaskKey, taskId: task.id, branchId: task.branchId,
+        branchName, gitBranch: task.gitBranch,
         title: task.title,
         ...(task.description === null ? {} : { description: task.description }),
-        dependencies: JSON.parse(task.dependencies) as string[], status: task.status,
+        dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(task.dependencies)), status: task.status,
+        profile: task.profile, provider: task.provider,
         createdAt: task.createdAt.toISOString(), updatedAt: task.updatedAt.toISOString(),
-      }))));
+      });
+    }
+    return reply.send(RoadmapTaskListSchema.parse(backlogTasks));
   });
 
   app.put("/api/projects/:projectId/roadmap/tasks/:taskKey", async (request, reply) => {
@@ -257,16 +269,20 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
     const values = {
       branchId: branch.id, title: body.data.title, description: body.data.description || null,
       roadmapTaskKey: params.data.taskKey, dependencies: JSON.stringify(body.data.dependencies),
+      gitBranch: body.data.gitBranch, profile: body.data.profile, provider: body.data.provider,
       status: body.data.status, updatedAt: now,
     };
     const [saved] = existing
       ? await db.update(tasks).set(values).where(eq(tasks.id, existing.id)).returning()
       : await db.insert(tasks).values({ id: randomUUID(), ...values, createdAt: now }).returning();
     if (!saved) throw new Error("Roadmap task upsert did not return a row");
+    if (!saved.gitBranch) throw new Error("Roadmap task git branch was not persisted");
     return reply.code(existing ? 200 : 201).send(RoadmapTaskListSchema.element.parse({
-      taskKey: params.data.taskKey, taskId: saved.id, branchId: saved.branchId, branchName: branch.name, title: saved.title,
+      taskKey: params.data.taskKey, taskId: saved.id, branchId: saved.branchId,
+      branchName: branch.name, gitBranch: saved.gitBranch, title: saved.title,
       ...(saved.description === null ? {} : { description: saved.description }),
-      dependencies: JSON.parse(saved.dependencies) as string[], status: saved.status,
+      dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(saved.dependencies)), profile: saved.profile,
+      provider: saved.provider, status: saved.status,
       createdAt: saved.createdAt.toISOString(), updatedAt: saved.updatedAt.toISOString(),
     }));
   });
@@ -369,6 +385,7 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
     }
 
     const now = new Date();
+    const roadmapTaskKey = `app-${randomUUID()}`;
     const [created] = await db
       .insert(tasks)
       .values({
@@ -376,6 +393,11 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
         branchId: branch.id,
         title: body.data.title,
         description: body.data.description || null,
+        roadmapTaskKey,
+        dependencies: "[]",
+        gitBranch: `tarea/${roadmapTaskKey}`,
+        profile: "impl",
+        provider: "auto",
         status: "pending",
         createdAt: now,
         updatedAt: now,

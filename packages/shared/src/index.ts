@@ -8,6 +8,10 @@ export const TaskStatusSchema = z.enum([
   "completed",
   "discarded",
 ]);
+export const TaskProfileSchema = z.enum(["impl", "mecanico"]);
+export const TaskProviderSchema = z.enum(["auto", "codex", "opencode", "cursor"]);
+export const GitBranchSchema = z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._/-]*$/)
+  .refine((value) => !value.includes("..") && !value.endsWith(".") && !value.endsWith("/"));
 
 export const CreateProjectSchema = z
   .object({
@@ -49,6 +53,9 @@ export const UpsertRoadmapTaskSchema = z
       (dependencies) => new Set(dependencies).size === dependencies.length,
       "Las dependencias no pueden repetirse.",
     ),
+    gitBranch: GitBranchSchema,
+    profile: TaskProfileSchema.default("impl"),
+    provider: TaskProviderSchema.default("auto"),
     status: TaskStatusSchema,
   })
   .strict();
@@ -84,7 +91,10 @@ export const TaskSchema = z
     description: z.string().optional(),
     status: TaskStatusSchema,
     roadmapTaskKey: RoadmapTaskKeySchema.optional(),
+    gitBranch: GitBranchSchema.optional(),
     dependencies: z.array(RoadmapTaskKeySchema).optional(),
+    profile: TaskProfileSchema.default("impl"),
+    provider: TaskProviderSchema.default("auto"),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
@@ -96,15 +106,19 @@ export const RoadmapTaskSchema = z
     taskId: z.uuid(),
     branchId: z.uuid(),
     branchName: z.string(),
+    gitBranch: GitBranchSchema,
     title: z.string(),
     description: z.string().optional(),
     dependencies: z.array(RoadmapTaskKeySchema),
+    profile: TaskProfileSchema,
+    provider: TaskProviderSchema,
     status: TaskStatusSchema,
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })
   .strict();
 export const RoadmapTaskListSchema = z.array(RoadmapTaskSchema);
+export const RoadmapHealthSchema = z.object({ status: z.literal("ok"), backlogVersion: z.literal(1) }).strict();
 
 export const ProjectListSchema = z.array(ProjectSchema);
 

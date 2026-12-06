@@ -15,6 +15,13 @@
       "when": 1796589004284,
       "tag": "0001_smooth_iron_patriot",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796591350373,
+      "tag": "0002_good_viper",
+      "breakpoints": true
     }
   ]
 }
