@@ -17,18 +17,26 @@
     "db:generate": "pnpm --filter @branchatlas/api db:generate",
     "db:migrate": "pnpm --filter @branchatlas/api db:migrate",
     "ci:local": "bash scripts/ci-local.sh",
-    "check:private-patterns": "node scripts/check-private-patterns.mjs && node scripts/check-private-patterns.test.mjs && node scripts/check-repo-privacy.test.mjs && node scripts/check-pr-comment.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:private-patterns": "node scripts/check-private-patterns.mjs && node scripts/check-private-patterns.test.mjs && node scripts/check-repo-privacy.test.mjs && node scripts/check-pr-comment.test.mjs && node scripts/format-regressions.test.mjs",
     "check:fast": "pnpm check:ports && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "check:ports": "node scripts/check-ports.mjs",
     "check:eslint-rules": "node scripts/check-eslint-rules.mjs"
+  },
+  "lint-staged": {
+    "**/*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml,css,scss,html}": "prettier --check"
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
+    "eslint-config-prettier": "10.1.9",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lint-staged": "16.2.7",
+    "prettier": "3.10.2",
     "typescript": "^6.0.0",
     "typescript-eslint": "^8.74.0"
   }

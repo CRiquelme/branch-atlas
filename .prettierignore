@@ -1,0 +1,25 @@
+# Dependency manifests and lockfiles
+**/pnpm-lock.yaml
+**/package-lock.json
+**/yarn.lock
+**/bun.lock*
+
+# Installed dependencies and generated build artifacts
+**/node_modules/**
+**/.pnpm-store/**
+**/dist/**
+**/build/**
+**/coverage/**
+**/.next/**
+**/.turbo/**
+
+# Test reports and output
+**/playwright-report/**
+**/test-results/**
+**/coverage/**
+**/*.log
+
+# Visual regression baselines and snapshots
+**/*-snapshots/**
+**/__snapshots__/**
+**/*.snap
