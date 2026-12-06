@@ -19,7 +19,7 @@ const rules = [
   { id: "t3-identifier", regex: /\bmcp:[^\s,;]+/i },
   { id: "home-user-path", regex: /\/home\/[^/\s]+/ },
   { id: "windows-user-path", regex: /C:\\Users\\[^\\\s]+/i },
-  { id: "desktop-hostname", regex: /\bDESKTOP-[A-Z0-9-]+\b/ },
+  { id: "workstation-hostname", regex: /\b[D]ESKTOP-[A-Z0-9-]+\b/ },
 ];
 
 function isInRange(address, [networkFirst, networkSecond, prefixLength]) {

@@ -58,7 +58,7 @@ const fixtures = [
     negative: ["D:", "Projects", "repo"].join("\\"),
   },
   {
-    rule: "desktop-hostname",
+    rule: "workstation-hostname",
     positive: desktopName,
     negative: ["LAPTOP", "SAMPLE"].join("-"),
   },

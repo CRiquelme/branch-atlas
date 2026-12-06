@@ -36,6 +36,6 @@ description = "Windows user profile paths are not allowed in repository content"
 regex = '''(?i)C:\\Users\\[^\\\s]+'''
 
 [[rules]]
-id = "desktop-hostname"
+id = "workstation-hostname"
 description = "Windows desktop hostnames are not allowed in repository content"
-regex = '''\bDESKTOP-[A-Z0-9-]+\b'''
+regex = '''\b[D]ESKTOP-[A-Z0-9-]+\b'''
