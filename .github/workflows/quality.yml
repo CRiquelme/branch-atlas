@@ -48,6 +48,10 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 11.24.0
+      - name: Install native build tools for SQLite
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends build-essential python3
       - run: pnpm install --frozen-lockfile
       - name: Verify Playwright package version
         shell: bash
