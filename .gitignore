@@ -34,3 +34,6 @@ apps/api/data/
 .tmp/
 playwright-report/
 test-results/
+
+# Cola operativa local; no versionar
+docs/tareas/cola.md

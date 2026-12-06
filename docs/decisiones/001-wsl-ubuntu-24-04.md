@@ -48,19 +48,21 @@ Las copias de `~/code` en Ubuntu 20.04 quedan como respaldo desactualizado. El v
 
 ### Decisión
 
-El acceso desde el Mac usará TCP/2224 en Nitro y autenticará a carlos por clave pública. No habilitar autenticación por contraseña ni SSH de root. El portproxy apunta a la IP vigente de Ubuntu-24.04 y la regla de firewall se limita a TCP/2224.
+El acceso desde el Mac usará TCP/2224 en Nitro y autenticará a carlos por clave pública. No habilitar autenticación por contraseña ni SSH de root. El portproxy debe apuntar a la IP WSL vigente de Ubuntu-24.04 y la regla de firewall limitarse a TCP/2224 desde LocalSubnet.
 
 ### Evidencia y estado
 
-Ubuntu-20.04 tiene ssh.service activo, sin directiva Port (predeterminado 22) y PasswordAuthentication no explícito. sshd -T no completó por falta de host keys. El portproxy existente es 0.0.0.0:4780 -> 172.27.167.115:4780; no se encontró regla de firewall habilitada de SSH ni tarea actualizadora de IP. No existen /home/carlos/.ssh/authorized_keys ni ~/.ssh/config en 20.04.
+La inspección de Ubuntu-20.04 fue solo lectura: ssh.service activo, puerto predeterminado 22, PasswordAuthentication no; sshd -T no completó por falta de host keys. Portproxy observado: 0.0.0.0:4780 -> 172.27.167.115:4780. No se encontró regla de firewall habilitada para SSH ni tarea/script que actualice la IP. En /home/carlos/.ssh no existían authorized_keys ni ~/.ssh/config. No se tocó la distro ni sus servicios.
 
-Ubuntu-24.04 tiene systemd, pero no openssh-server. sudo no está disponible sin contraseña y Windows no está elevado, así que SSH, portproxy y firewall siguen sin configurar. Ambas pruebas a 2224 devolvieron Connection refused. No se modificaron 20.04 ni tareas existentes. IP LAN de Nitro: 192.168.1.93; IP WSL observada: 172.27.167.115.
+En Ubuntu-24.04 se instaló openssh-server como root mediante WSL. La configuración SSH limita el acceso al puerto 2224 y a claves públicas; PasswordAuthentication no, KbdInteractiveAuthentication no, PermitRootLogin no y PubkeyAuthentication yes. Se activó ssh.socket con listener 2224 (el puerto 22 ya estaba ocupado en WSL compartido). sshd -t y la inspección de sshd -T confirmaron la configuración. authorized_keys contiene las claves públicas del Mac y Nitro; permisos 700/600 y propietario carlos:carlos. Ninguna clave se incluyó en el repositorio.
 
-La clave pedida no existe en la ruta de origen. Hay que identificar una clave pública autorizada del Mac antes de habilitar acceso; no generar ni reemplazar claves por inferencia.
+Desde Windows, la conexión sin contraseña a localhost:2224 pasó y listó /home/carlos/code/branch-atlas. El portproxy y firewall LAN no se han instalado porque la sesión no es Administrador; falta la prueba contra la IP LAN. Script para completar esos pasos: ops/setup-ssh-2404.ps1; debe ejecutarse en PowerShell elevado.
 
-### Configuración de cliente Mac prevista
+T3 rechazó la ruta WSL en el backend Windows: “is inside WSL. Add it to the WSL backend instead of the Windows one.” El proyecto existente no se modificó ni archivó, roadmap.env quedó intacto y no hay proyecto ni hilo T3 nuevos. No se encontró una conexión/backend WSL disponible en la sesión.
 
-No se encontró configuración SSH del Mac ni IdentityFile de 20.04. La IP LAN observada se usa como HostName; actualizarla si cambia.
+### Configuración de cliente Mac
+
+No se encontró IdentityFile para el host de 20.04. HostName usa la IP LAN observada de Nitro; actualizarla si cambia.
 
     Host nitro-2404
         HostName 192.168.1.93
