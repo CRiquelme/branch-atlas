@@ -1,3 +1,5 @@
 #!/usr/bin/env sh
 set -eu
-exec gitleaks git --pre-commit --staged --redact
+gitleaks git --config .gitleaks.toml --pre-commit --staged --redact
+bash scripts/gitleaks-current-tree.sh
+node scripts/check-private-patterns.mjs

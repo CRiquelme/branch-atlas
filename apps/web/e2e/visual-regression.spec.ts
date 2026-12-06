@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
+import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import type { Project, ProjectTree, Task, TaskStatus } from "@branchatlas/shared";
 
 const timestamp = "2026-01-15T12:00:00.000Z";
 const project: Project = {
-  id: "00000000-0000-4000-8000-000000000001",
+  id: randomUUID(),
   name: "Lanzamiento de producto",
   description: "Preparación coordinada del próximo lanzamiento.",
   createdAt: timestamp,
@@ -24,8 +25,8 @@ const task = (
   updatedAt: timestamp,
 });
 
-const rootBranchId = "00000000-0000-4000-8000-000000000010";
-const childBranchId = "00000000-0000-4000-8000-000000000011";
+const rootBranchId = randomUUID();
+const childBranchId = randomUUID();
 const projectTree: ProjectTree = {
   project,
   branches: [
@@ -37,37 +38,37 @@ const projectTree: ProjectTree = {
       createdAt: timestamp,
       tasks: [
         task(
-          "00000000-0000-4000-8000-000000000100",
+          randomUUID(),
           rootBranchId,
           "Definir alcance",
           "pending",
         ),
         task(
-          "00000000-0000-4000-8000-000000000101",
+          randomUUID(),
           rootBranchId,
           "Diseñar experiencia",
           "working",
         ),
         task(
-          "00000000-0000-4000-8000-000000000102",
+          randomUUID(),
           rootBranchId,
           "Resolver dependencias",
           "blocked",
         ),
         task(
-          "00000000-0000-4000-8000-000000000103",
+          randomUUID(),
           rootBranchId,
           "Revisar prototipo",
           "in_review",
         ),
         task(
-          "00000000-0000-4000-8000-000000000104",
+          randomUUID(),
           rootBranchId,
           "Aprobar plan",
           "completed",
         ),
         task(
-          "00000000-0000-4000-8000-000000000105",
+          randomUUID(),
           rootBranchId,
           "Retirar alternativa",
           "discarded",
@@ -82,7 +83,7 @@ const projectTree: ProjectTree = {
       createdAt: timestamp,
       tasks: [
         task(
-          "00000000-0000-4000-8000-000000000106",
+          randomUUID(),
           childBranchId,
           "Ajustar navegación",
           "working",

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-gitleaks git --redact --log-opts="origin/main..HEAD"
+gitleaks git --config .gitleaks.toml --redact --log-opts="origin/main..HEAD"
+bash scripts/gitleaks-current-tree.sh
+node scripts/check-private-patterns.mjs
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$local_ref" in refs/heads/tarea/*) CI=true pnpm check:fast ;; esac
 done
