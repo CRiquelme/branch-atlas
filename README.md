@@ -46,6 +46,10 @@ pnpm test:e2e
 
 To open the app from another computer on the same private network, run the development server on the host machine and visit `http://<host-ip>:5173`. Allow inbound TCP on port `5173` in the host's private-network firewall profile. The API remains bound to `127.0.0.1:3101`; Vite proxies `/api` requests locally, so port `3101` does not need to be exposed to other devices. Do not expose the development server to the public Internet.
 
+## Dedicated WSL deployment
+
+For the private always-on deployment pattern, see the [WSL operations guide](docs/operacion/branch-atlas-wsl.md) (Spanish). It covers the user services, deployment checkout, roadmap endpoints, and tailnet publishing without machine-specific values.
+
 ## Next steps
 
 The roadmap includes versioned project export and import, a map view, and further decisions about collaboration, permissions, and agent activity. These are not implemented in this release. See [ROADMAP.md](ROADMAP.md) for current scope and progress.
