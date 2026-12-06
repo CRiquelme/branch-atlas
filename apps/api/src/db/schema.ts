@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { sql } from 'drizzle-orm';
 import {
   check,
   index,
@@ -6,62 +6,62 @@ import {
   sqliteTable,
   text,
   type AnySQLiteColumn,
-} from "drizzle-orm/sqlite-core";
+} from 'drizzle-orm/sqlite-core';
 
-export const projects = sqliteTable("projects", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  description: text("description"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+export const projects = sqliteTable('projects', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  description: text('description'),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 });
 
 export const branches = sqliteTable(
-  "branches",
+  'branches',
   {
-    id: text("id").primaryKey(),
-    projectId: text("project_id")
+    id: text('id').primaryKey(),
+    projectId: text('project_id')
       .notNull()
-      .references(() => projects.id, { onDelete: "cascade" }),
-    parentId: text("parent_id").references((): AnySQLiteColumn => branches.id, {
-      onDelete: "cascade",
+      .references(() => projects.id, { onDelete: 'cascade' }),
+    parentId: text('parent_id').references((): AnySQLiteColumn => branches.id, {
+      onDelete: 'cascade',
     }),
-    name: text("name").notNull(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    name: text('name').notNull(),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   },
   (table) => [
-    index("branches_project_id_idx").on(table.projectId),
-    index("branches_parent_id_idx").on(table.parentId),
+    index('branches_project_id_idx').on(table.projectId),
+    index('branches_parent_id_idx').on(table.parentId),
     check(
-      "branches_parent_not_self",
+      'branches_parent_not_self',
       sql`${table.parentId} IS NULL OR ${table.parentId} <> ${table.id}`,
     ),
   ],
 );
 
 export const tasks = sqliteTable(
-  "tasks",
+  'tasks',
   {
-    id: text("id").primaryKey(),
-    branchId: text("branch_id")
+    id: text('id').primaryKey(),
+    branchId: text('branch_id')
       .notNull()
-      .references(() => branches.id, { onDelete: "cascade" }),
-    title: text("title").notNull(),
-    description: text("description"),
-    roadmapTaskKey: text("roadmap_task_key"),
-    dependencies: text("dependencies").notNull().default("[]"),
-    gitBranch: text("git_branch"),
-    profile: text("profile").notNull().default("impl"),
-    provider: text("provider").notNull().default("auto"),
-    status: text("status").notNull().default("pending"),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+      .references(() => branches.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    description: text('description'),
+    roadmapTaskKey: text('roadmap_task_key'),
+    dependencies: text('dependencies').notNull().default('[]'),
+    gitBranch: text('git_branch'),
+    profile: text('profile').notNull().default('impl'),
+    provider: text('provider').notNull().default('auto'),
+    status: text('status').notNull().default('pending'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
   },
   (table) => [
-    index("tasks_branch_id_idx").on(table.branchId),
-    index("tasks_status_idx").on(table.status),
-    index("tasks_roadmap_task_key_idx").on(table.roadmapTaskKey),
+    index('tasks_branch_id_idx').on(table.branchId),
+    index('tasks_status_idx').on(table.status),
+    index('tasks_roadmap_task_key_idx').on(table.roadmapTaskKey),
     check(
-      "tasks_status_valid",
+      'tasks_status_valid',
       sql`${table.status} IN ('pending', 'working', 'blocked', 'in_review', 'completed', 'discarded')`,
     ),
   ],

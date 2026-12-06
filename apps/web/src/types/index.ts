@@ -1,4 +1,4 @@
-import type { Project, ProjectTree, Task, TaskStatus } from "@branchatlas/shared";
+import type { Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
 
 export type {
   ApiError,
@@ -10,18 +10,18 @@ export type {
   ProjectTree,
   Task,
   TaskStatus,
-} from "@branchatlas/shared";
+} from '@branchatlas/shared';
 
 export type CreationTarget =
-  | { kind: "project" }
-  | { kind: "root-branch" }
-  | { kind: "child-branch"; parentBranchId: string }
-  | { kind: "task"; branchId: string };
+  | { kind: 'project' }
+  | { kind: 'root-branch' }
+  | { kind: 'child-branch'; parentBranchId: string }
+  | { kind: 'task'; branchId: string };
 
 export type CreationFormValues =
-  | { kind: "project"; name: string; description?: string }
-  | { kind: "branch"; name: string; parentBranchId: string | null }
-  | { kind: "task"; branchId: string; title: string; description?: string };
+  | { kind: 'project'; name: string; description?: string }
+  | { kind: 'branch'; name: string; parentBranchId: string | null }
+  | { kind: 'task'; branchId: string; title: string; description?: string };
 
 export type ProjectSidebarProps = {
   projects: Project[];
@@ -55,8 +55,8 @@ export type ProjectTreeViewProps = {
 };
 
 export type BranchNodeProps = {
-  branch: ProjectTree["branches"][number];
-  branches: ProjectTree["branches"];
+  branch: ProjectTree['branches'][number];
+  branches: ProjectTree['branches'];
   collapsedBranchIds: Set<string>;
   onToggleBranch: (branchId: string) => void;
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
@@ -92,5 +92,4 @@ export type CreationFieldsProps = {
   parentBranchName: string | null;
 };
 
-
-export type ButtonVariant = "default" | "primary";
+export type ButtonVariant = 'default' | 'primary';

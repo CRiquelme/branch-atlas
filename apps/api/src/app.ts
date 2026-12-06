@@ -15,17 +15,17 @@ import {
   UpsertRoadmapTaskSchema,
   UpdateTaskStatusSchema,
   type ApiError,
-} from "@branchatlas/shared";
-import { randomUUID } from "node:crypto";
-import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
-import { and, asc, eq, inArray } from "drizzle-orm";
-import { z } from "zod";
-import type { BranchAtlasDb } from "./db/database.js";
-import { branches, projects, tasks } from "./db/schema.js";
+} from '@branchatlas/shared';
+import { randomUUID } from 'node:crypto';
+import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
+import { and, asc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
+import type { BranchAtlasDb } from './db/database.js';
+import { branches, projects, tasks } from './db/schema.js';
 
 export type BuildAppOptions = {
   db: BranchAtlasDb;
-  logger?: FastifyServerOptions["logger"];
+  logger?: FastifyServerOptions['logger'];
 };
 
 function toProject(row: typeof projects.$inferSelect) {
@@ -68,7 +68,7 @@ function validationError(error: z.ZodError): ApiError {
   const fields: Record<string, string[]> = {};
 
   for (const issue of error.issues) {
-    const field = issue.path.length === 0 ? "_" : issue.path.join(".");
+    const field = issue.path.length === 0 ? '_' : issue.path.join('.');
     const messages = fields[field] ?? [];
     messages.push(issue.message);
     fields[field] = messages;
@@ -76,8 +76,8 @@ function validationError(error: z.ZodError): ApiError {
 
   return ApiErrorSchema.parse({
     error: {
-      code: "VALIDATION_ERROR",
-      message: "Revisa los datos e intenta nuevamente.",
+      code: 'VALIDATION_ERROR',
+      message: 'Revisa los datos e intenta nuevamente.',
       fields,
     },
   });
@@ -91,20 +91,13 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
   const app = Fastify({ logger });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
-    request.log.error(
-      { err: error, requestId: request.id },
-      "API request failed",
-    );
-    if (
-      error.statusCode !== undefined &&
-      error.statusCode >= 400 &&
-      error.statusCode < 500
-    ) {
+    request.log.error({ err: error, requestId: request.id }, 'API request failed');
+    if (error.statusCode !== undefined && error.statusCode >= 400 && error.statusCode < 500) {
       return reply.code(error.statusCode).send(
         ApiErrorSchema.parse({
           error: {
-            code: "BAD_REQUEST",
-            message: "La solicitud no se pudo procesar.",
+            code: 'BAD_REQUEST',
+            message: 'La solicitud no se pudo procesar.',
           },
         }),
       );
@@ -112,33 +105,28 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
     return reply.code(500).send(
       ApiErrorSchema.parse({
         error: {
-          code: "INTERNAL_ERROR",
-          message: "Ocurrió un error inesperado. Intenta nuevamente.",
+          code: 'INTERNAL_ERROR',
+          message: 'Ocurrió un error inesperado. Intenta nuevamente.',
         },
       }),
     );
   });
 
   app.setNotFoundHandler((_request, reply) => {
-    return reply
-      .code(404)
-      .send(notFound("ROUTE_NOT_FOUND", "La ruta solicitada no existe."));
+    return reply.code(404).send(notFound('ROUTE_NOT_FOUND', 'La ruta solicitada no existe.'));
   });
 
-  app.get("/api/health", async () => ({ status: "ok" }));
-  app.get("/api/roadmap/health", async (_request, reply) =>
-    reply.send(RoadmapHealthSchema.parse({ status: "ok", backlogVersion: 1 })),
+  app.get('/api/health', async () => ({ status: 'ok' }));
+  app.get('/api/roadmap/health', async (_request, reply) =>
+    reply.send(RoadmapHealthSchema.parse({ status: 'ok', backlogVersion: 1 })),
   );
 
-  app.get("/api/projects", async (_request, reply) => {
-    const rows = await db
-      .select()
-      .from(projects)
-      .orderBy(asc(projects.createdAt));
+  app.get('/api/projects', async (_request, reply) => {
+    const rows = await db.select().from(projects).orderBy(asc(projects.createdAt));
     return reply.send(ProjectListSchema.parse(rows.map(toProject)));
   });
 
-  app.post("/api/projects", async (request, reply) => {
+  app.post('/api/projects', async (request, reply) => {
     const parsed = CreateProjectSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.code(400).send(validationError(parsed.error));
@@ -156,13 +144,13 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       .returning();
 
     if (!created) {
-      throw new Error("Project insert did not return a row");
+      throw new Error('Project insert did not return a row');
     }
 
     return reply.code(201).send(toProject(created));
   });
 
-  app.get("/api/projects/:projectId", async (request, reply) => {
+  app.get('/api/projects/:projectId', async (request, reply) => {
     const params = ProjectParamsSchema.safeParse(request.params);
     if (!params.success) {
       return reply.code(400).send(validationError(params.error));
@@ -175,9 +163,7 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       .limit(1);
 
     if (!project) {
-      return reply
-        .code(404)
-        .send(notFound("PROJECT_NOT_FOUND", "No se encontró el proyecto."));
+      return reply.code(404).send(notFound('PROJECT_NOT_FOUND', 'No se encontró el proyecto.'));
     }
 
     const branchRows = await db
@@ -214,80 +200,131 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
     );
   });
 
-  app.get("/api/projects/:projectId/roadmap/tasks", async (request, reply) => {
+  app.get('/api/projects/:projectId/roadmap/tasks', async (request, reply) => {
     const params = ProjectParamsSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(validationError(params.error));
-    const [project] = await db.select({ id: projects.id }).from(projects)
-      .where(eq(projects.id, params.data.projectId)).limit(1);
-    if (!project) return reply.code(404).send(notFound("PROJECT_NOT_FOUND", "No se encontró el proyecto."));
-    const rows = await db.select({ task: tasks, branchName: branches.name })
-      .from(tasks).innerJoin(branches, eq(tasks.branchId, branches.id))
-      .where(eq(branches.projectId, project.id)).orderBy(asc(tasks.createdAt));
+    const [project] = await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.id, params.data.projectId))
+      .limit(1);
+    if (!project)
+      return reply.code(404).send(notFound('PROJECT_NOT_FOUND', 'No se encontró el proyecto.'));
+    const rows = await db
+      .select({ task: tasks, branchName: branches.name })
+      .from(tasks)
+      .innerJoin(branches, eq(tasks.branchId, branches.id))
+      .where(eq(branches.projectId, project.id))
+      .orderBy(asc(tasks.createdAt));
     const backlogTasks = [];
     for (const { task, branchName } of rows) {
       if (task.roadmapTaskKey === null || task.gitBranch === null) continue;
       backlogTasks.push({
-        taskKey: task.roadmapTaskKey, taskId: task.id, branchId: task.branchId,
-        branchName, gitBranch: task.gitBranch,
+        taskKey: task.roadmapTaskKey,
+        taskId: task.id,
+        branchId: task.branchId,
+        branchName,
+        gitBranch: task.gitBranch,
         title: task.title,
         ...(task.description === null ? {} : { description: task.description }),
-        dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(task.dependencies)), status: task.status,
-        profile: task.profile, provider: task.provider,
-        createdAt: task.createdAt.toISOString(), updatedAt: task.updatedAt.toISOString(),
+        dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(task.dependencies)),
+        status: task.status,
+        profile: task.profile,
+        provider: task.provider,
+        createdAt: task.createdAt.toISOString(),
+        updatedAt: task.updatedAt.toISOString(),
       });
     }
     return reply.send(RoadmapTaskListSchema.parse(backlogTasks));
   });
 
-  app.put("/api/projects/:projectId/roadmap/tasks/:taskKey", async (request, reply) => {
+  app.put('/api/projects/:projectId/roadmap/tasks/:taskKey', async (request, reply) => {
     const params = RoadmapTaskParamsSchema.safeParse(request.params);
     if (!params.success) return reply.code(400).send(validationError(params.error));
     const body = UpsertRoadmapTaskSchema.safeParse(request.body);
     if (!body.success) return reply.code(400).send(validationError(body.error));
     if (body.data.dependencies.includes(params.data.taskKey)) {
-      return reply.code(400).send(ApiErrorSchema.parse({ error: {
-        code: "TASK_DEPENDS_ON_SELF", message: "Una tarea no puede depender de sí misma.",
-      } }));
+      return reply.code(400).send(
+        ApiErrorSchema.parse({
+          error: {
+            code: 'TASK_DEPENDS_ON_SELF',
+            message: 'Una tarea no puede depender de sí misma.',
+          },
+        }),
+      );
     }
-    const [project] = await db.select({ id: projects.id }).from(projects)
-      .where(eq(projects.id, params.data.projectId)).limit(1);
-    if (!project) return reply.code(404).send(notFound("PROJECT_NOT_FOUND", "No se encontró el proyecto."));
-    const [branch] = await db.select({ id: branches.id, name: branches.name, projectId: branches.projectId }).from(branches)
-      .where(eq(branches.id, body.data.branchId)).limit(1);
-    if (!branch) return reply.code(400).send(notFound("BRANCH_NOT_FOUND", "No se encontró la rama."));
+    const [project] = await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.id, params.data.projectId))
+      .limit(1);
+    if (!project)
+      return reply.code(404).send(notFound('PROJECT_NOT_FOUND', 'No se encontró el proyecto.'));
+    const [branch] = await db
+      .select({ id: branches.id, name: branches.name, projectId: branches.projectId })
+      .from(branches)
+      .where(eq(branches.id, body.data.branchId))
+      .limit(1);
+    if (!branch)
+      return reply.code(400).send(notFound('BRANCH_NOT_FOUND', 'No se encontró la rama.'));
     if (branch.projectId !== project.id) {
-      return reply.code(400).send(ApiErrorSchema.parse({ error: {
-        code: "BRANCH_PROJECT_MISMATCH", message: "La rama debe pertenecer al proyecto indicado.",
-      } }));
+      return reply.code(400).send(
+        ApiErrorSchema.parse({
+          error: {
+            code: 'BRANCH_PROJECT_MISMATCH',
+            message: 'La rama debe pertenecer al proyecto indicado.',
+          },
+        }),
+      );
     }
-    const [existingRow] = await db.select({ task: tasks }).from(tasks)
+    const [existingRow] = await db
+      .select({ task: tasks })
+      .from(tasks)
       .innerJoin(branches, eq(tasks.branchId, branches.id))
       .where(and(eq(tasks.roadmapTaskKey, params.data.taskKey), eq(branches.projectId, project.id)))
       .limit(1);
     const existing = existingRow?.task;
     const now = new Date();
     const values = {
-      branchId: branch.id, title: body.data.title, description: body.data.description || null,
-      roadmapTaskKey: params.data.taskKey, dependencies: JSON.stringify(body.data.dependencies),
-      gitBranch: body.data.gitBranch, profile: body.data.profile, provider: body.data.provider,
-      status: body.data.status, updatedAt: now,
+      branchId: branch.id,
+      title: body.data.title,
+      description: body.data.description || null,
+      roadmapTaskKey: params.data.taskKey,
+      dependencies: JSON.stringify(body.data.dependencies),
+      gitBranch: body.data.gitBranch,
+      profile: body.data.profile,
+      provider: body.data.provider,
+      status: body.data.status,
+      updatedAt: now,
     };
     const [saved] = existing
       ? await db.update(tasks).set(values).where(eq(tasks.id, existing.id)).returning()
-      : await db.insert(tasks).values({ id: randomUUID(), ...values, createdAt: now }).returning();
-    if (!saved) throw new Error("Roadmap task upsert did not return a row");
-    if (!saved.gitBranch) throw new Error("Roadmap task git branch was not persisted");
-    return reply.code(existing ? 200 : 201).send(RoadmapTaskListSchema.element.parse({
-      taskKey: params.data.taskKey, taskId: saved.id, branchId: saved.branchId,
-      branchName: branch.name, gitBranch: saved.gitBranch, title: saved.title,
-      ...(saved.description === null ? {} : { description: saved.description }),
-      dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(saved.dependencies)), profile: saved.profile,
-      provider: saved.provider, status: saved.status,
-      createdAt: saved.createdAt.toISOString(), updatedAt: saved.updatedAt.toISOString(),
-    }));
+      : await db
+          .insert(tasks)
+          .values({ id: randomUUID(), ...values, createdAt: now })
+          .returning();
+    if (!saved) throw new Error('Roadmap task upsert did not return a row');
+    if (!saved.gitBranch) throw new Error('Roadmap task git branch was not persisted');
+    return reply.code(existing ? 200 : 201).send(
+      RoadmapTaskListSchema.element.parse({
+        taskKey: params.data.taskKey,
+        taskId: saved.id,
+        branchId: saved.branchId,
+        branchName: branch.name,
+        gitBranch: saved.gitBranch,
+        title: saved.title,
+        ...(saved.description === null ? {} : { description: saved.description }),
+        dependencies: z.array(RoadmapTaskKeySchema).parse(JSON.parse(saved.dependencies)),
+        profile: saved.profile,
+        provider: saved.provider,
+        status: saved.status,
+        createdAt: saved.createdAt.toISOString(),
+        updatedAt: saved.updatedAt.toISOString(),
+      }),
+    );
   });
 
-  app.post("/api/projects/:projectId/branches", async (request, reply) => {
+  app.post('/api/projects/:projectId/branches', async (request, reply) => {
     const params = ProjectParamsSchema.safeParse(request.params);
     if (!params.success) {
       return reply.code(400).send(validationError(params.error));
@@ -305,9 +342,7 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       .limit(1);
 
     if (!project) {
-      return reply
-        .code(404)
-        .send(notFound("PROJECT_NOT_FOUND", "No se encontró el proyecto."));
+      return reply.code(404).send(notFound('PROJECT_NOT_FOUND', 'No se encontró el proyecto.'));
     }
 
     if (body.data.parentId) {
@@ -320,20 +355,15 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       if (!parent) {
         return reply
           .code(400)
-          .send(
-            notFound(
-              "PARENT_BRANCH_NOT_FOUND",
-              "No se encontró la rama padre.",
-            ),
-          );
+          .send(notFound('PARENT_BRANCH_NOT_FOUND', 'No se encontró la rama padre.'));
       }
 
       if (parent.projectId !== project.id) {
         return reply.code(400).send(
           ApiErrorSchema.parse({
             error: {
-              code: "BRANCH_PROJECT_MISMATCH",
-              message: "La rama padre debe pertenecer al mismo proyecto.",
+              code: 'BRANCH_PROJECT_MISMATCH',
+              message: 'La rama padre debe pertenecer al mismo proyecto.',
             },
           }),
         );
@@ -348,20 +378,16 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       name: body.data.name,
       createdAt: new Date(),
     });
-    const [created] = await db
-      .select()
-      .from(branches)
-      .where(eq(branches.id, branchId))
-      .limit(1);
+    const [created] = await db.select().from(branches).where(eq(branches.id, branchId)).limit(1);
 
     if (!created) {
-      throw new Error("Branch insert did not return a row");
+      throw new Error('Branch insert did not return a row');
     }
 
     return reply.code(201).send({ ...toBranch(created), tasks: [] });
   });
 
-  app.post("/api/branches/:branchId/tasks", async (request, reply) => {
+  app.post('/api/branches/:branchId/tasks', async (request, reply) => {
     const params = BranchParamsSchema.safeParse(request.params);
     if (!params.success) {
       return reply.code(400).send(validationError(params.error));
@@ -379,9 +405,7 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       .limit(1);
 
     if (!branch) {
-      return reply
-        .code(404)
-        .send(notFound("BRANCH_NOT_FOUND", "No se encontró la rama."));
+      return reply.code(404).send(notFound('BRANCH_NOT_FOUND', 'No se encontró la rama.'));
     }
 
     const now = new Date();
@@ -394,24 +418,24 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
         title: body.data.title,
         description: body.data.description || null,
         roadmapTaskKey,
-        dependencies: "[]",
+        dependencies: '[]',
         gitBranch: `tarea/${roadmapTaskKey}`,
-        profile: "impl",
-        provider: "auto",
-        status: "pending",
+        profile: 'impl',
+        provider: 'auto',
+        status: 'pending',
         createdAt: now,
         updatedAt: now,
       })
       .returning();
 
     if (!created) {
-      throw new Error("Task insert did not return a row");
+      throw new Error('Task insert did not return a row');
     }
 
     return reply.code(201).send(toTask(created));
   });
 
-  app.patch("/api/tasks/:taskId/status", async (request, reply) => {
+  app.patch('/api/tasks/:taskId/status', async (request, reply) => {
     const params = TaskParamsSchema.safeParse(request.params);
     if (!params.success) {
       return reply.code(400).send(validationError(params.error));
@@ -429,9 +453,7 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       .returning();
 
     if (!updated) {
-      return reply
-        .code(404)
-        .send(notFound("TASK_NOT_FOUND", "No se encontró la tarea."));
+      return reply.code(404).send(notFound('TASK_NOT_FOUND', 'No se encontró la tarea.'));
     }
 
     return reply.send(toTask(updated));

@@ -1,13 +1,10 @@
-import { CirclePlus, PanelsTopLeft } from "lucide-react";
-import type { MouseEvent } from "react";
-import { Button } from "../../components/ui/button.js";
-import { messages } from "../../i18n/es.js";
-import type { WorkspaceHeaderProps } from "../../types/index.js";
+import { CirclePlus, PanelsTopLeft } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import { Button } from '../../components/ui/button.js';
+import { messages } from '../../i18n/es.js';
+import type { WorkspaceHeaderProps } from '../../types/index.js';
 
-export function WorkspaceHeader({
-  busy,
-  onCreateProject,
-}: WorkspaceHeaderProps) {
+export function WorkspaceHeader({ busy, onCreateProject }: WorkspaceHeaderProps) {
   const handleCreateProject = (event: MouseEvent<HTMLButtonElement>) =>
     onCreateProject(event.currentTarget);
   return (
@@ -18,14 +15,8 @@ export function WorkspaceHeader({
         </span>
         {messages.brandName}
       </a>
-      <span className="topbar-note">
-        {messages.headerNote}
-      </span>
-      <Button
-        variant="primary"
-        disabled={busy}
-        onClick={handleCreateProject}
-      >
+      <span className="topbar-note">{messages.headerNote}</span>
+      <Button variant="primary" disabled={busy} onClick={handleCreateProject}>
         <CirclePlus size={16} /> {messages.newProject}
       </Button>
     </header>

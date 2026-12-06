@@ -1,6 +1,6 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { api } from "../../../lib/api.js";
-import { projectKeys } from "./projectKeys.js";
+import { useQueryClient } from '@tanstack/react-query';
+import { api } from '../../../lib/api.js';
+import { projectKeys } from './projectKeys.js';
 
 export function useSelectProject() {
   const queryClient = useQueryClient();
