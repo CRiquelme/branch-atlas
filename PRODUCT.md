@@ -44,23 +44,20 @@ El roadmap es un estado vivo del trabajo. Ramas de planificación, tareas, agent
 - El producto podría ser multiusuario; permisos y compartición no están definidos.
 - Las pantallas oscuras de la exploración visual son una dirección, no una decisión de marca.
 
-## Contraste de decisiones y pendientes
+## Referencias de diseño
 
-El nombre anterior «Roadmap Vivo» queda reemplazado por **BranchAtlas**. Las decisiones originales que no contradicen el brief se conservan como principios o hipótesis, según su nivel de aprobación. La exploración A/B no selecciona una interfaz: el pedido actual menciona diseños Paper **C · Árbol** y **C · Mapa**, pero sus enlaces o exportaciones no están en el material local.
+El nombre anterior «Roadmap Vivo» queda reemplazado por **BranchAtlas**. Las decisiones originales que no contradicen el brief se conservan como principios o hipótesis, según su nivel de aprobación. La exploración A/B no selecciona una interfaz. Se mencionaron **C · Mapa** y el archivo **Roadmap** en Paper, pero no se encontró ningún enlace confirmado en este checkout ni se dispone aquí del contenido de Paper. Añadir sus URL cuando se faciliten; no usar la exploración histórica como sustituto.
 
-Antes de fijar el modelo del producto hay que resolver:
+## Decisiones bloqueantes para modelo de datos y MVP
 
-- Si rama significa planificación, Git o ambas, y cómo se relacionan ambas si corresponde.
-- Cantidad de tareas por agente, colaboración, subagentes y propiedad de tareas.
-- Si dependencias existen entre tareas, ramas o ambos niveles; su semántica y tratamiento de ciclos.
-- Qué significa completar, archivar o descartar una rama y cómo se conserva trabajo incompleto.
-- Quién puede aprobar cambios y qué acciones puede realizar un agente sin aprobación humana.
-- Escala objetivo, reglas de colapso inicial, búsqueda y necesidades de rendimiento.
-- Fuente de verdad para tiempo real, concurrencia entre usuarios/agentes y resolución de conflictos.
-- Evidencias admitidas, captura automática o manual, permisos, redacción y retención.
-- Alcance multiusuario, permisos, presencia, notificaciones y actividad global o por proyecto.
-- Prioridad móvil, necesidad de tema claro, densidad inicial y métricas de evaluación.
-- Acceso a Paper C · Árbol y C · Mapa y resultado de validación con usuarios.
+- **Significado de rama y ciclo de vida:** unidad de planificación, rama Git o ambas; relación entre ellas; efecto de completar o descartar una rama sobre tareas abiertas.
+- **Dependencias:** qué tipos de entidad se pueden relacionar y si una dependencia bloquea; comportamiento ante ciclos.
+- **Asignación de trabajo:** si una tarea admite varios agentes y si un agente puede tener varias tareas activas.
+- **Autoridad y estados:** qué actores pueden cambiar estados o registrar decisiones, y cuáles de esos cambios requieren aprobación humana.
+- **Alcance del MVP y referencia visual:** confirmar que la primera entrega se centra en el árbol/mapa de proyecto y escoger si C · Mapa será su referencia. Falta su enlace confirmado.
+- **Stack inicial:** seleccionar tecnologías antes de construir el MVP; no es un bloqueo para acordar los contratos conceptuales.
+
+El resto de cuestiones de escala, privacidad, sincronización, evidencias, permisos multiusuario, móvil, tema y métricas permanece como pendiente de producto o técnico, pero no impide proponer los contratos mínimos. Consultar `MODEL-CONTRACTS.md`; es una propuesta de revisión, no un esquema aprobado.
 
 ## Evidencia y límites
 

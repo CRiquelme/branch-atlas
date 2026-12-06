@@ -20,6 +20,10 @@ Esta arquitectura es una propuesta de límites y responsabilidades, no una selec
 
 ## Referencias
 
-- Diseños Paper esperados: **C · Árbol** y **C · Mapa**; enlaces pendientes.
+- Diseños/documentos Paper mencionados: **C · Mapa** y **Roadmap**; sus enlaces confirmados no están disponibles en el checkout y quedan pendientes de añadir.
 - Exploración anterior: `design/historico/exploracion-visual.html` (A · Instrumento / B · Lienzo, datos sintéticos).
 - Notas históricas: `design/historico/decisiones-y-dudas.md`.
+
+## Contratos conceptuales
+
+La propuesta mínima de entidades y relaciones está en `MODEL-CONTRACTS.md`. No define tablas, tipos de almacenamiento, APIs ni persistencia. Las decisiones de producto allí marcadas como bloqueantes deben confirmarse antes de convertir estos contratos en un modelo implementable.

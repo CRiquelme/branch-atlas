@@ -8,8 +8,8 @@
 
 ## Fase 1 — Cierre de producto y diseño
 
-- Resolver las decisiones abiertas en `PRODUCT.md`, empezando por el significado de rama, dependencias y permisos de agentes.
-- Obtener y revisar Paper C · Árbol y C · Mapa; decidir qué propuesta guiará la primera versión.
+- Resolver las decisiones bloqueantes enumeradas en `PRODUCT.md`: semántica y ciclo de vida de rama, dependencias, asignación de agentes y autoridad sobre estados.
+- Obtener el enlace confirmado de **C · Mapa** y del archivo **Roadmap** en Paper; revisar C · Mapa y confirmar si será la referencia del MVP.
 - Definir usuarios de prueba, tareas de evaluación y métricas para estado, bloqueos y evidencia.
 - Aceptación: decisiones registradas en `PRODUCT.md`, diseño de referencia accesible y alcance inicial aprobado.
 
@@ -24,7 +24,9 @@
 
 - Descomponer el alcance acordado en unidades verificables antes de implementar.
 - Definir criterios de aceptación y estrategia de verificación por unidad.
-- Aceptación: cada unidad se puede revisar contra producto, accesibilidad y evidencia; no se inicia hasta cerrar las fases anteriores.
+- Aceptación: cada unidad se puede revisar contra producto, accesibilidad y evidencia; no se inicia hasta cerrar las decisiones de producto bloqueantes y seleccionar el stack.
+
+La propuesta de contratos en `MODEL-CONTRACTS.md` puede revisarse durante la Fase 1; no constituye aprobación del modelo ni autorización para implementar.
 
 ## Publicación
 

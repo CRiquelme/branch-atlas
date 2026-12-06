@@ -15,6 +15,8 @@
 - Se revisó `ScriptedAlchemy/pstack-t3code`: su port está escrito para T3 Code y documenta compatibilidad con el parser de roles actual, pero sus skills no aparecen instaladas en esta aplicación.
 - Alternativa seleccionada para este repositorio: `mariusflorescu/pstack-t3`, cuya guía admite Codex threads de T3 y una instalación por proyecto. Todavía no está instalada en este checkout; no afirmar que se ejecutó pstack hasta completar esa instalación y verificar sus skills.
 - No instalar skills en ubicaciones globales ni modificar configuración de otros proyectos. La instalación de la alternativa debe ser por proyecto; no ejecutar su configuración de modelos en `~/.config/pstack/` sin autorización separada.
+- Diagnóstico del 2026-12-05: el historial de PowerShell y los registros npm locales revisados no contienen una orden ni un fallo de descarga de pstack. Los registros recientes sí muestran respuestas HTTP 200 para paquetes no relacionados; eso no permite identificar la causa del bloqueo informado. No atribuirlo a red, proxy, TLS o permisos sin el error original.
+- Reintento seguro documentado por el proyecto upstream: `npx skills add mariusflorescu/pstack-t3 -a codex`, sin `-g`, desde este checkout. Confirmar que las skills queden en `.agents/skills/` y revisar las instrucciones antes de afirmar que pstack está disponible. Si vuelve a fallar, conservar el código y mensaje exactos y diagnosticar ese error; no cambiar configuración global.
 - Si pstack no está disponible, trabajar siguiendo estas instrucciones y comunicar la limitación; no afirmar que se ejecutó un flujo pstack.
 - Para cualquier futura delegación, describir el objetivo, archivos permitidos, comprobaciones y límites; revisar el diff y el estado de Git antes de aceptar cambios.
 
