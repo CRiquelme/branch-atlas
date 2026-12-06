@@ -1,0 +1,68 @@
+import {
+  ApiErrorSchema,
+  BranchSchema,
+  ProjectListSchema,
+  ProjectSchema,
+  ProjectTreeSchema,
+  TaskSchema,
+  type CreateProjectInput,
+  type Project,
+  type ProjectTree,
+  type Task,
+  type TaskStatus,
+} from "@branchatlas/shared";
+
+async function request<T>(
+  path: string,
+  schema: { parse(value: unknown): T },
+  init?: RequestInit,
+): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    headers: { "content-type": "application/json", ...init?.headers },
+  });
+  const value: unknown = await response.json();
+  if (!response.ok) {
+    const parsed = ApiErrorSchema.safeParse(value);
+    throw new Error(
+      parsed.success
+        ? parsed.data.error.message
+        : "No se pudo conectar con BranchAtlas.",
+    );
+  }
+  return schema.parse(value);
+}
+
+export const api = {
+  listProjects: () => request("/api/projects", ProjectListSchema),
+  getProject: (id: string) => request(`/api/projects/${id}`, ProjectTreeSchema),
+  createProject: (input: CreateProjectInput) =>
+    request("/api/projects", ProjectSchema, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  createBranch: (
+    projectId: string,
+    input: { name: string; parentId?: string },
+  ) =>
+    request(
+      `/api/projects/${projectId}/branches`,
+      BranchSchema.extend({ tasks: TaskSchema.array() }),
+      { method: "POST", body: JSON.stringify(input) },
+    ),
+  createTask: (
+    branchId: string,
+    input: { title: string; description?: string },
+  ) =>
+    request(`/api/branches/${branchId}/tasks`, TaskSchema, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateTaskStatus: (taskId: string, status: TaskStatus) =>
+    request(`/api/tasks/${taskId}/status`, TaskSchema, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    }),
+};
+
+export type { Project, ProjectTree, Task };

@@ -2,8 +2,8 @@
 
 ## Plataforma y estado
 
-- Plataforma prevista: web, priorizando escritorio; adaptación móvil por definir.
-- Etapa actual: documentación y preparación del repositorio. No autoriza implementar funcionalidades.
+- Plataforma: interfaz web adaptable, con diseño priorizado para escritorio.
+- Etapa actual: Incremento 01 aprobado; implementar el flujo de proyectos, ramas, tareas, estados y persistencia descrito en `ROADMAP.md`.
 - Stack acordado: `ARCHITECTURE.md`.
 - Contratos acordados para el MVP: `MODEL-CONTRACTS.md`.
 - Licencia: Apache-2.0, en `LICENSE`.
@@ -18,7 +18,7 @@ BranchAtlas permite planificar, visualizar y supervisar proyectos de software ju
 ## Alcance confirmado en el brief de origen
 
 - Vista jerárquica interactiva de ramas y tareas; **C · Árbol** es la referencia principal del MVP.
-- Estados de tarea del brief: pendiente, trabajando, bloqueado, en revisión, completado y descartado. La taxonomía final y transiciones permitidas aún deben precisarse antes de implementarlas.
+- Los seis estados del Incremento 01 son pendiente, trabajando, bloqueado, en revisión, completado y descartado. La API restringe el valor a esta taxonomía y admite cambios entre cualquier par de estados válidos.
 - Identificación de agentes, modelos y tareas asignadas.
 - Panel de detalle con decisiones, evidencias y actividad reciente.
 - Navegación entre proyectos.
@@ -39,7 +39,7 @@ BranchAtlas permite planificar, visualizar y supervisar proyectos de software ju
 
 ## Decisiones del MVP
 
-El MVP permite crear proyectos, ramas y tareas, cambiar estados de tareas y visualizar los datos persistidos en C · Árbol. Nitro administra una base SQLite central. Las exportaciones versionables por proyecto quedan para una etapa posterior y no forman parte del MVP inicial. Los contratos del dominio están en `MODEL-CONTRACTS.md`; el stack, límites arquitectónicos y referencias están en `ARCHITECTURE.md`.
+El MVP permite crear proyectos, ramas y tareas, cambiar estados de tareas y visualizar los datos persistidos en C · Árbol. Fastify administra una base SQLite central usando Drizzle ORM y migraciones versionadas. Las exportaciones versionables por proyecto quedan para una etapa posterior y no forman parte del MVP inicial. Los contratos del dominio están en `MODEL-CONTRACTS.md`; el stack, límites arquitectónicos y referencias están en `ARCHITECTURE.md`.
 
 ## Pendientes antes de implementar comportamiento dependiente
 

@@ -1,30 +1,33 @@
 # Instrucciones para agentes
 
+## Restricción permanente de modelos
+
+- No utilizar GPT Sol ni ninguna variante Sol, incluyendo `gpt-6.1-sol`.
+- Esta restricción aplica al agente principal, subagentes, revisores QA y cualquier delegación futura.
+- Elegir únicamente modelos disponibles que no sean Sol; priorizar un consumo eficiente de cuota.
+- No inventar disponibilidad ni cambiar silenciosamente a Sol cuando otro modelo falle. Si no hay una alternativa no Sol disponible, informar el bloqueo y solicitar instrucciones.
+
 ## Alcance y autonomía
 
-- En la etapa actual, preparar documentación y repositorio solamente. No implementar componentes, endpoints, persistencia ni esquemas de datos.
-- No inventar requisitos ni convertir hipótesis en compromisos. Registrar decisiones nuevas como pendientes hasta que la persona responsable las confirme.
-- Conservar el material original de diseño y mantener la separación entre documentos vigentes e históricos.
+- Implementar incrementos únicamente cuando estén aprobados expresamente por la persona responsable. El Incremento 01 de `ROADMAP.md` está aprobado y puede implementarse en esta etapa.
+- Mantener cada cambio dentro del alcance aprobado. No anticipar bot de Telegram, ejecución autónoma, servidor MCP, memoria compartida, exportación/importación, vista Mapa, multiusuario ni métricas avanzadas.
+- No inventar requisitos ni convertir hipótesis en compromisos. Resolver decisiones técnicas reversibles dentro del alcance; documentar como pendientes las decisiones de producto no confirmadas.
+- Conservar el material original de diseño y mantener separados los documentos vigentes e históricos.
 - No añadir credenciales, datos personales, archivos de usuario, cachés, builds ni artefactos temporales al repositorio.
-- No crear el repositorio remoto, publicar, hacer push ni elegir una licencia sin autorización expresa.
-- Antes de un cambio destructivo, inspeccionar los archivos afectados y mantener un respaldo recuperable.
+- No crear otro repositorio remoto ni publicar despliegues. La solicitud aprobada del Incremento 01 autoriza trabajar en una rama y abrir un PR cuando sea posible; no autoriza el merge. No hacer push ni elegir/cambiar licencia sin autorización expresa.
+- Antes de cambios destructivos, inspeccionar los archivos afectados y conservar un respaldo recuperable.
 
 ## pstack
 
-- Usar pstack solo cuando la variante T3 compatible esté instalada y sus instrucciones sean visibles en esta aplicación.
-- Se revisó `ScriptedAlchemy/pstack-t3code`: su port está escrito para T3 Code y documenta compatibilidad con el parser de roles actual, pero sus skills no aparecen instaladas en esta aplicación.
-- Alternativa seleccionada para este repositorio: `mariusflorescu/pstack-t3`, cuya guía admite Codex threads de T3 y una instalación por proyecto.
-- No instalar skills en ubicaciones globales ni modificar configuración de otros proyectos. La instalación de la alternativa debe ser por proyecto; no ejecutar su configuración de modelos en `~/.config/pstack/` sin autorización separada.
-- Diagnóstico del 2026-12-05: el historial de PowerShell y los registros npm locales revisados no contienen una orden ni un fallo de descarga de pstack. Los registros recientes sí muestran respuestas HTTP 200 para paquetes no relacionados; eso no permite identificar la causa del bloqueo informado. No atribuirlo a red, proxy, TLS o permisos sin el error original.
-- Primer intento del 2026-12-05: PowerShell bloqueó `npx.ps1` con `PSSecurityException`. No se cambió la política de ejecución.
-- Instalación del 2026-12-05: `npx.cmd --version` devolvió `8.6.0`; `npx.cmd skills add mariusflorescu/pstack-t3 -a codex` terminó correctamente e instaló 59 skills en `.agents/skills/`. No usó `-g` ni cambió configuración global. La guía upstream indica que Codex debe iniciar un workspace nuevo o reiniciarse para descubrir skills añadidas después del primer escaneo. Esta sesión no confirmó que T3 haya refrescado la lista; no afirmar que pstack ya se ejecutó como flujo activo hasta comprobarlo tras ese refresco.
-- `.agents/skills/` y `skills-lock.json` quedan excluidos de Git para conservar la instalación por proyecto sin publicar copias de skills externas.
-- Si pstack no está disponible, trabajar siguiendo estas instrucciones y comunicar la limitación; no afirmar que se ejecutó un flujo pstack.
-- Para cualquier futura delegación, describir el objetivo, archivos permitidos, comprobaciones y límites; revisar el diff y el estado de Git antes de aceptar cambios.
+- Usar pstack solo cuando la variante compatible esté reconocida por esta aplicación y sus instrucciones estén disponibles en la sesión.
+- La instalación local por proyecto de `mariusflorescu/pstack-t3` contiene 59 skills en `.agents/skills/`; `skills-lock.json` registra sus versiones y hashes. La instalación se excluye de Git.
+- No reinstalar skills ya presentes. Si T3/Codex no las descubre, registrar la limitación, no atribuirla sin evidencia y seguir un flujo equivalente de planificar, implementar, probar y revisar. No afirmar que se ejecutó pstack en ese caso.
+- No instalar skills globalmente ni modificar configuración de otros proyectos. No ejecutar la configuración de modelos de pstack en `~/.config/pstack/` sin autorización separada.
+- Para cualquier delegación, delimitar objetivo, archivos permitidos, comprobaciones y límites. Revisar diff y estado de Git antes de aceptar los cambios.
 
-## Git y revisión
+## Git, pruebas y revisión
 
-- Rama principal: `main`.
-- Mantener cada cambio pequeño y revisable. No hacer commit hasta que se hayan comprobado los archivos preparados, secretos, datos privados y exclusiones.
-- No incluir `.env`, llaves, tokens, perfiles locales, archivos de editor ni salidas generadas.
-- Una tarea técnica futura debe incluir criterios de aceptación observables y las verificaciones que correspondan antes de cerrarla.
+- Rama principal: `main`. Trabajar en una rama de implementación; mantener commits pequeños y coherentes.
+- No hacer commit hasta revisar los archivos preparados, secretos, datos privados y exclusiones. No incluir `.env`, llaves, tokens, perfiles locales, archivos de editor ni salidas generadas.
+- No usar `git push --force`. No hacer merge sin revisión y pruebas satisfactorias.
+- Las tareas técnicas deben tener criterios de aceptación observables y verificaciones correspondientes. No dar una tarea por completa solo porque compila; ejecutar pruebas del flujo y persistencia pertinentes.
