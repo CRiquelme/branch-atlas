@@ -2,7 +2,7 @@
 
 ## Plataforma y estado
 
-- Plataforma prevista: web, priorizando escritorio; adaptación móvil por definir.
+- Plataforma: interfaz web adaptable, con diseño priorizado para escritorio.
 - Etapa actual: Incremento 01 aprobado; implementar el flujo de proyectos, ramas, tareas, estados y persistencia descrito en `ROADMAP.md`.
 - Stack acordado: `ARCHITECTURE.md`.
 - Contratos acordados para el MVP: `MODEL-CONTRACTS.md`.
@@ -18,7 +18,7 @@ BranchAtlas permite planificar, visualizar y supervisar proyectos de software ju
 ## Alcance confirmado en el brief de origen
 
 - Vista jerárquica interactiva de ramas y tareas; **C · Árbol** es la referencia principal del MVP.
-- Los seis estados del Incremento 01 son pendiente, trabajando, bloqueado, en revisión, completado y descartado. La API restringe el valor a esta taxonomía; reglas de transición adicionales quedan pendientes.
+- Los seis estados del Incremento 01 son pendiente, trabajando, bloqueado, en revisión, completado y descartado. La API restringe el valor a esta taxonomía y admite cambios entre cualquier par de estados válidos.
 - Identificación de agentes, modelos y tareas asignadas.
 - Panel de detalle con decisiones, evidencias y actividad reciente.
 - Navegación entre proyectos.

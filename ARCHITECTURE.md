@@ -7,13 +7,13 @@ Estado: **stack aprobado para el MVP; el Incremento 01 está autorizado e implem
 - Cliente: React, TypeScript y Vite.
 - Interfaz: shadcn/ui y Tailwind CSS.
 - Servidor: Node.js y Fastify.
-- Persistencia: una base SQLite central gestionada por Fastify, con Drizzle ORM y migraciones reproducibles.
+- Persistencia: una base SQLite central gestionada por Fastify, con Drizzle ORM, `better-sqlite3` y migraciones versionadas.
 - Validación de datos: Zod.
 - Verificación: Vitest y Playwright.
 - Vista Mapa futura: React Flow.
 - Comunicación: API REST y Server-Sent Events (SSE) cuando corresponda al requisito.
 
-El Incremento 01 usa un monorepo sencillo con `apps/web`, `apps/api` y `packages/shared`. La selección no decide despliegue, proveedor de identidad ni formato detallado de exportaciones.
+El Incremento 01 usa un monorepo sencillo con `apps/web`, `apps/api` y `packages/shared`. El API valida las entradas con esquemas Zod compartidos y almacena los registros en SQLite. Las migraciones se generan con Drizzle Kit y se aplican al iniciar el API. La selección no decide despliegue, proveedor de identidad ni formato detallado de exportaciones.
 
 ## Exportaciones futuras
 

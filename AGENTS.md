@@ -7,7 +7,7 @@
 - No inventar requisitos ni convertir hipótesis en compromisos. Resolver decisiones técnicas reversibles dentro del alcance; documentar como pendientes las decisiones de producto no confirmadas.
 - Conservar el material original de diseño y mantener separados los documentos vigentes e históricos.
 - No añadir credenciales, datos personales, archivos de usuario, cachés, builds ni artefactos temporales al repositorio.
-- No crear otro repositorio remoto ni publicar despliegues. No hacer push ni elegir/cambiar licencia sin autorización expresa. No hacer merge sin pruebas satisfactorias y revisión.
+- No crear otro repositorio remoto ni publicar despliegues. La solicitud aprobada del Incremento 01 autoriza trabajar en una rama y abrir un PR cuando sea posible; no autoriza el merge. No hacer push ni elegir/cambiar licencia sin autorización expresa.
 - Antes de cambios destructivos, inspeccionar los archivos afectados y conservar un respaldo recuperable.
 
 ## pstack

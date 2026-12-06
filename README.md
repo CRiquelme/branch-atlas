@@ -1,29 +1,59 @@
 # BranchAtlas
 
-BranchAtlas es un producto web para planificar y supervisar proyectos de software coordinados con agentes de IA. El objetivo es que una persona entienda el estado, las dependencias y la evidencia del trabajo con rapidez.
+BranchAtlas is a web workspace for organizing software projects as branches and tasks. It gives a team one place to see the work hierarchy and update task status.
 
-## Alcance de esta etapa
+## What works today
 
-Este repositorio contiene la preparación y documentación de BranchAtlas. El MVP acordado permite crear proyectos, ramas y tareas, cambiar estados y ver el resultado persistido en **C · Árbol**. La implementación aún no ha comenzado.
+- Create and select projects.
+- Add branches and nested subbranches.
+- Add tasks to branches, with optional descriptions.
+- Move tasks between pending, working, blocked, in review, completed, and discarded.
+- Collapse and expand branches in the tree view.
+- Store project data in SQLite so it remains available after the API restarts.
+- Use the responsive interface on desktop and small screens.
 
-## Documentos
+The first increment does not include agent execution, real-time collaboration, project import or export, or the map view.
 
-- [PRODUCT.md](PRODUCT.md): decisiones vigentes, alcance y cuestiones abiertas.
-- [ARCHITECTURE.md](ARCHITECTURE.md): stack seleccionado, límites y referencias visuales.
-- [ROADMAP.md](ROADMAP.md): fases y condiciones para empezar a implementar.
-- [MODEL-CONTRACTS.md](MODEL-CONTRACTS.md): contratos conceptuales propuestos para el MVP; no constituyen un esquema implementable.
-- [LICENSE](LICENSE): licencia Apache-2.0.
-- [AGENTS.md](AGENTS.md): límites de trabajo para agentes y pstack.
-- `design/historico/`: exploración visual y notas anteriores, conservadas como referencia.
+## Run locally
 
-## Diseños
+Requirements: Node.js 22.13 or newer and pnpm 11.
 
-La referencia principal del MVP es **C · Árbol**. El archivo Paper y la página **C · Mapa** están enlazados en `ARCHITECTURE.md`; C · Mapa queda como referencia para la vista futura. El material local histórico conserva una exploración anterior con A · Instrumento y B · Lienzo; no debe tratarse como especificación vigente.
+If pnpm is not installed, use Corepack to activate the version pinned by this repository:
 
-## Inicio
+```sh
+corepack enable
+corepack prepare pnpm@11.24.0 --activate
+```
 
-1. Lee `PRODUCT.md`, `MODEL-CONTRACTS.md` y `ARCHITECTURE.md` como fuentes vigentes de decisiones.
-2. Define criterios de aceptación y verificaciones del primer incremento, y resuelve los pendientes que afecten ese alcance.
-3. Sigue `ROADMAP.md` para el primer incremento. No implementes funciones de exportación hasta que se definan y autoricen por separado.
+```sh
+pnpm install
+pnpm db:migrate
+pnpm dev
+```
 
-La publicación inicial contiene solo documentación y decisiones. La licencia y las condiciones de publicación están en `LICENSE` y `ROADMAP.md`.
+Open [http://localhost:5173](http://localhost:5173). The API listens on port `3101`; the web development server proxies API requests to it. By default, SQLite data is stored in `apps/api/data/branchatlas.sqlite` and that local database is excluded from Git. Set `BRANCHATLAS_DB_PATH` to choose a different location.
+
+To build and verify the workspace:
+
+```sh
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm --filter @branchatlas/web exec playwright install chromium
+pnpm test:e2e
+```
+
+To open the app from another computer, run the development server on the host machine and visit `http://<host-ip>:5173` from a device on the same network. Network access to ports `5173` and `3101` must be allowed by the host firewall.
+
+## Next steps
+
+The roadmap includes versioned project export and import, a map view, and further decisions about collaboration, permissions, and agent activity. These are not implemented in this release. See [ROADMAP.md](ROADMAP.md) for current scope and progress.
+
+## Contributing
+
+Open an issue to discuss a bug or proposed change. For code contributions, create a focused branch, include or update tests for observable behavior, run the verification commands above, and submit a pull request with a concise description of the change.
+
+## License
+
+BranchAtlas is distributed under the [Apache License 2.0](LICENSE).
