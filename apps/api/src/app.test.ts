@@ -523,5 +523,7 @@ describe('BranchAtlas API', () => {
       await stop();
       await rm(directory, { recursive: true, force: true });
     }
-  }, 30_000);
+    // The test starts the API twice; each cold TypeScript startup can use the
+    // full 30-second readiness window while workspace tests run concurrently.
+  }, 75_000);
 });
