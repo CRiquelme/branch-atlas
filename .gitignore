@@ -12,6 +12,7 @@ skills-lock.json
 
 # Dependencies and generated output
 node_modules/
+.pnpm-store/
 vendor/
 dist/
 build/
