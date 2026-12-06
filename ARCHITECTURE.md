@@ -6,14 +6,18 @@ Estado: **stack seleccionado para el MVP; guía arquitectónica, no autorizació
 
 - Cliente: React, TypeScript y Vite.
 - Interfaz: shadcn/ui y Tailwind CSS.
-- Servidor: Node.js y Fastify.
-- Persistencia: SQLite con Drizzle ORM.
+- Servidor: Nitro.
+- Persistencia: una base SQLite central gestionada por Nitro.
 - Validación de datos: Zod.
 - Verificación: Vitest y Playwright.
 - Vista Mapa futura: React Flow.
 - Comunicación: API REST y Server-Sent Events (SSE) cuando corresponda al requisito.
 
-La selección fija tecnologías previstas; no decide aún despliegue, estructura de paquetes, proveedor de identidad ni formato de intercambio detallado.
+La selección fija tecnologías previstas; no decide aún despliegue, estructura de paquetes, proveedor de identidad ni formato detallado de las exportaciones.
+
+## Exportaciones futuras
+
+Cada proyecto podrá exportarse a un archivo versionable independiente. La exportación representa una instantánea del proyecto y no sustituye la base SQLite central. Su contrato futuro tendrá una interfaz conceptual `exportProject(projectId, formatVersion) -> ProjectExport` y `importProject(file) -> ProjectImportResult`. Estos nombres describen el límite esperado, no funciones ni tipos implementados. El formato, compatibilidad entre versiones, estrategia de importación y tratamiento de conflictos quedan pendientes de decisión.
 
 ## Límites y principios
 

@@ -24,6 +24,10 @@ Estado: **propuesta de contratos para el MVP, basada en las decisiones del brief
 - Una asignación vincula una tarea y un agente; una tarea y un agente pueden participar en varias asignaciones.
 - Los eventos registran actividad sobre entidades del proyecto; las decisiones conservan su justificación y respaldo.
 
+## Persistencia y exportación
+
+Nitro administra una base SQLite central como fuente persistida del producto. La exportación futura produce un archivo versionable por proyecto. La interfaz conceptual prevista es `exportProject(projectId, formatVersion) -> ProjectExport` y `importProject(file) -> ProjectImportResult`. Aún no se han definido el contenido del archivo, la versión inicial, la estrategia de importación ni la resolución de conflictos. No se implementarán durante el primer incremento.
+
 ## Límites aún por definir
 
 Estos contratos cierran las decisiones de dominio solicitadas para orientar el primer incremento. No fijan campos adicionales, identificadores, taxonomía completa de estados, semántica exacta de cierre de rama, permisos concretos, qué operaciones se clasifican de alto riesgo, retención/edición de eventos, formatos de evidencia, borrado/archivo, sincronización ni reglas de concurrencia. Resolver esos puntos antes de implementar el comportamiento que dependa de ellos; no convertir hipótesis en requisitos.

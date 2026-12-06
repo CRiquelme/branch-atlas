@@ -6,6 +6,8 @@
 - Etapa actual: documentación y preparación del repositorio. No autoriza implementar funcionalidades.
 - Stack acordado: `ARCHITECTURE.md`.
 - Contratos acordados para el MVP: `MODEL-CONTRACTS.md`.
+- Licencia: Apache-2.0, en `LICENSE`.
+- Metodología de trabajo: pstack instalado por proyecto en `.agents/skills/`.
 
 ## Usuarios y propósito
 
@@ -37,14 +39,15 @@ BranchAtlas permite planificar, visualizar y supervisar proyectos de software ju
 
 ## Decisiones del MVP
 
-Los contratos del dominio están en `MODEL-CONTRACTS.md`; el stack, límites arquitectónicos y referencias están en `ARCHITECTURE.md`. Esos documentos son la única fuente vigente para esos temas.
+El MVP permite crear proyectos, ramas y tareas, cambiar estados de tareas y visualizar los datos persistidos en C · Árbol. Nitro administra una base SQLite central. Las exportaciones versionables por proyecto quedan para una etapa posterior y no forman parte del MVP inicial. Los contratos del dominio están en `MODEL-CONTRACTS.md`; el stack, límites arquitectónicos y referencias están en `ARCHITECTURE.md`.
 
 ## Pendientes antes de implementar comportamiento dependiente
 
 - Definir los estados y transiciones exactos de tareas y ramas, incluidos los efectos del cierre de rama más allá de conservar tareas incompletas.
 - Precisar qué acciones se consideran de alto riesgo y cómo se aplica la aprobación humana.
 - Concretar permisos, identidad de agentes y usuarios, privacidad y eventual colaboración multiusuario.
-- Acordar fuentes de verdad, concurrencia, sincronización y garantías de eventos/SSE.
+- Acordar concurrencia, sincronización y garantías de eventos/SSE.
+- Definir el formato, las versiones y el proceso de importación de exportaciones por proyecto.
 - Especificar formatos y tratamiento de evidencia, así como retención/edición de eventos.
 - Validar escala, interacción móvil, métricas y protocolo de evaluación con usuarios.
 - Confirmar la ubicación exacta de C · Árbol dentro del archivo Paper si se requiere un enlace directo a la página; el enlace al archivo está en `ARCHITECTURE.md`.
