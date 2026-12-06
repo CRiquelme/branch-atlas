@@ -14,18 +14,54 @@ const windowsPath = ["C:", "Users", "SampleUser", "repo"].join("\\");
 const desktopName = ["DESKTOP", "SAMPLE"].join("-");
 const tokenAssignment = ["token", "=", "sample-value"].join("");
 
-const cases = [
-  ["uuid-value", uuid],
-  ["tailscale-hostname", hostname],
-  ["carrier-grade-ipv4", ip(100, 64, 1, 2)],
-  ["private-ipv4-10", ip(10, 1, 2, 3)],
-  ["private-ipv4-172", ip(172, 20, 2, 3)],
-  ["private-ipv4-192", ip(192, 168, 2, 3)],
-  ["token-assignment", tokenAssignment],
-  ["t3-identifier", t3Identifier],
-  ["home-user-path", homePath],
-  ["windows-user-path", windowsPath],
-  ["workstation-hostname", desktopName],
+const fixtures = [
+  { rule: "uuid-value", positive: uuid, negative: "not-an-id" },
+  {
+    rule: "tailscale-hostname",
+    positive: hostname,
+    negative: ["sample-host", "example", "org"].join("."),
+  },
+  {
+    rule: "carrier-grade-ipv4",
+    positive: ip(100, 64, 1, 2),
+    negative: ip(100, 63, 255, 255),
+  },
+  {
+    rule: "private-ipv4-10",
+    positive: ip(10, 1, 2, 3),
+    negative: ip(11, 1, 2, 3),
+  },
+  {
+    rule: "private-ipv4-172",
+    positive: ip(172, 20, 2, 3),
+    negative: ip(172, 15, 255, 255),
+  },
+  {
+    rule: "private-ipv4-192",
+    positive: ip(192, 168, 2, 3),
+    negative: ip(192, 167, 2, 3),
+  },
+  {
+    rule: "token-assignment",
+    positive: tokenAssignment,
+    negative: ["token", ":", "sample-value"].join(""),
+  },
+  {
+    rule: "t3-identifier",
+    positive: t3Identifier,
+    negative: ["thread", "-", "sample"].join(""),
+  },
+  { rule: "home-user-path", positive: homePath, negative: "/workspace/repo" },
+  {
+    rule: "windows-user-path",
+    positive: windowsPath,
+    negative: ["D:", "Projects", "repo"].join("\\"),
+  },
+  {
+    rule: "workstation-hostname",
+    positive: desktopName,
+    negative: ["LAPTOP", "SAMPLE"].join("-"),
+  },
 ];
 
 function runGitleaks(sample) {
@@ -42,18 +78,16 @@ function runGitleaks(sample) {
   }
 }
 
-for (const [rule, sample] of cases) {
+for (const { rule, positive, negative } of fixtures) {
   assert.ok(
-    detectPrivatePatterns(sample).includes(rule),
-    `expected ${rule} to reject its sample`,
+    detectPrivatePatterns(positive).includes(rule),
+    `expected ${rule} to reject its positive fixture`,
   );
-  assert.equal(runGitleaks(sample).status, 1, `gitleaks should reject ${rule}`);
+  assert.equal(runGitleaks(positive).status, 1, `gitleaks should reject ${rule}`);
+  assert.deepEqual(detectPrivatePatterns(negative), [], `${rule} negative fixture`);
+  assert.equal(runGitleaks(negative).status, 0, `gitleaks should allow ${rule}`);
 }
 
-assert.deepEqual(detectPrivatePatterns("clean text, no local identifiers."), []);
-assert.deepEqual(detectPrivatePatterns(ip(100, 63, 255, 255)), []);
-assert.deepEqual(detectPrivatePatterns(ip(172, 15, 255, 255)), []);
-assert.equal(runGitleaks("clean text, no local identifiers.").status, 0);
 process.stdout.write(
-  `Private pattern tests passed (${cases.length} detector and gitleaks cases, 3 clean cases).\n`,
+  `Private pattern tests passed (${fixtures.length} positive/negative fixture pairs against both scanners).\n`,
 );

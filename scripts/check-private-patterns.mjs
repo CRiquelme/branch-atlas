@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const rules = [
   {
@@ -52,34 +53,60 @@ export function detectPrivatePatterns(value) {
   return [...new Set(findMatches(value))];
 }
 
-const paths = execFileSync(
-  "git",
-  ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-  { encoding: "utf8" },
-)
-  .split("\0")
-  .filter(Boolean);
-const violations = [];
+function scanCurrentTree() {
+  const paths = execFileSync(
+    "git",
+    ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    { encoding: "utf8" },
+  )
+    .split("\0")
+    .filter(Boolean);
+  const violations = [];
 
-for (const path of paths) {
-  let contents;
-  try {
-    contents = readFileSync(path);
-  } catch {
-    continue;
+  for (const path of paths) {
+    let contents;
+    try {
+      contents = readFileSync(path);
+    } catch {
+      continue;
+    }
+    if (contents.includes(0)) continue;
+    for (const id of detectPrivatePatterns(
+      `${path}\n${contents.toString("utf8")}`,
+    )) {
+      violations.push({ path, id });
+    }
   }
-  if (contents.includes(0)) continue;
-  const text = contents.toString("utf8");
-  for (const id of detectPrivatePatterns(`${path}\n${text}`)) {
-    violations.push({ path, id });
+
+  if (violations.length) {
+    for (const { path, id } of violations) {
+      console.error(`${path}: rejected by ${id}`);
+    }
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(`Private pattern check passed (${paths.length} files).\n`);
   }
 }
 
-if (violations.length) {
-  for (const { path, id } of violations) {
-    console.error(`${path}: rejected by ${id}`);
+function main() {
+  if (process.argv[2] === "--stdin") {
+    const matches = detectPrivatePatterns(readFileSync(0, "utf8"));
+    if (matches.length) {
+      for (const id of matches) console.error(`Input rejected by ${id}`);
+      process.exitCode = 1;
+    } else {
+      process.stdout.write("Input passed private pattern checks.\n");
+    }
+    return;
   }
-  process.exitCode = 1;
-} else {
-  process.stdout.write(`Private pattern check passed (${paths.length} files).\n`);
+  if (process.argv.length > 2) {
+    console.error("Usage: check-private-patterns.mjs [--stdin]");
+    process.exitCode = 2;
+    return;
+  }
+  scanCurrentTree();
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
 }
