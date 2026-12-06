@@ -59,5 +59,6 @@ export const messages = {
   parentBranch: (name: string | null) => `Subrama de ${name ?? ""}`,
   cancel: "Cancelar",
   creationFailed: "No se pudo guardar el cambio.",
+  creationValidation: "Revisa los datos e intenta nuevamente.",
   branchCreateFailed: "La API no devolvió la rama creada.",
 } as const;
