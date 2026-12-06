@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { type Project, type ProjectTree, type TaskStatus } from "@branchatlas/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Project, ProjectTree, TaskStatus } from "../../types/index.js";
+import { messages } from "../../i18n/es.js";
 import { api } from "../../lib/api.js";
-
-type CreateProjectInput = Parameters<typeof api.createProject>[0];
-type CreateBranchInput = Parameters<typeof api.createBranch>[1];
 
 export function useProjectWorkspace() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -14,17 +13,28 @@ export function useProjectWorkspace() {
   const [error, setError] = useState("");
   const [initialLoadError, setInitialLoadError] = useState(false);
   const selectionSequence = useRef(0);
+  const queryClient = useQueryClient();
+  const projectsQuery = useQuery({
+    queryKey: ["projects"],
+    queryFn: api.listProjects,
+  });
 
   const refresh = async (preferredProjectId: string | null) => {
     setError("");
-    const rows = await api.listProjects();
+    const rows = await queryClient.fetchQuery({
+      queryKey: ["projects"],
+      queryFn: api.listProjects,
+    });
     const chosenProjectId = rows.some(
       (project) => project.id === preferredProjectId,
     )
       ? preferredProjectId ?? ""
       : (rows[0]?.id ?? "");
     const nextTree = chosenProjectId
-      ? await api.getProject(chosenProjectId)
+      ? await queryClient.fetchQuery({
+          queryKey: ["project", chosenProjectId],
+          queryFn: () => api.getProject(chosenProjectId),
+        })
       : null;
 
     setProjects(rows);
@@ -43,7 +53,7 @@ export function useProjectWorkspace() {
       setError(
         cause instanceof Error
           ? cause.message
-          : "No se pudo guardar el cambio.",
+          : messages.creationFailed,
       );
       return false;
     } finally {
@@ -52,36 +62,38 @@ export function useProjectWorkspace() {
   };
 
   useEffect(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const rows = await api.listProjects();
-        if (!active) return;
-        setProjects(rows);
-        const firstProject = rows[0];
-        if (firstProject) {
-          const firstTree = await api.getProject(firstProject.id);
-          if (!active) return;
-          setSelectedProjectId(firstProject.id);
-          setTree(firstTree);
-        }
-      } catch (cause) {
-        if (active) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : "No se pudieron cargar los proyectos.",
-          );
-          setInitialLoadError(true);
-        }
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (projectsQuery.isPending) return;
+    if (selectedProjectId) return;
+    if (projectsQuery.error) {
+      setError(
+        projectsQuery.error instanceof Error
+          ? projectsQuery.error.message
+          : messages.loadErrorHeading,
+      );
+      setInitialLoadError(true);
+      setLoading(false);
+      return;
+    }
+    const rows = projectsQuery.data ?? [];
+    setProjects(rows);
+    const firstProject = rows[0];
+    if (!firstProject) {
+      setLoading(false);
+      return;
+    }
+    setSelectedProjectId(firstProject.id);
+    void queryClient
+      .fetchQuery({
+        queryKey: ["project", firstProject.id],
+        queryFn: () => api.getProject(firstProject.id),
+      })
+      .then((firstTree) => setTree(firstTree))
+      .catch((cause: unknown) => {
+        setInitialLoadError(true);
+        setError(cause instanceof Error ? cause.message : messages.loadErrorHeading);
+      })
+      .finally(() => setLoading(false));
+  }, [projectsQuery.data, projectsQuery.error, projectsQuery.isPending, queryClient, selectedProjectId]);
 
   const retryInitialLoad = async () => {
     setLoading(true);
@@ -102,14 +114,17 @@ export function useProjectWorkspace() {
   const selectProject = async (projectId: string) => {
     const sequence = ++selectionSequence.current;
     return runAction(async () => {
-      const nextTree = await api.getProject(projectId);
+      const nextTree = await queryClient.fetchQuery({
+        queryKey: ["project", projectId],
+        queryFn: () => api.getProject(projectId),
+      });
       if (sequence !== selectionSequence.current) return;
       setTree(nextTree);
       setSelectedProjectId(projectId);
     });
   };
 
-  const createProject = async (input: CreateProjectInput) =>
+  const createProject = async (input: Parameters<typeof api.createProject>[0]) =>
     runAction(async () => {
       const created = await api.createProject(input);
       await refresh(created.id);
@@ -118,13 +133,13 @@ export function useProjectWorkspace() {
   const createBranch = async (name: string, parentId: string | null) => {
     if (!tree) return false;
     return runAction(async () => {
-      const input: CreateBranchInput = {
+      const input = {
         name,
         ...(parentId ? { parentId } : {}),
       };
       const branch = await api.createBranch(tree.project.id, input);
       await refresh(tree.project.id);
-      if (!branch.id) throw new Error("La API no devolvió la rama creada.");
+      if (!branch.id) throw new Error(messages.branchCreateFailed);
     });
   };
 

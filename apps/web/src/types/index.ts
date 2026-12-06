@@ -1,0 +1,86 @@
+import type { Project, ProjectTree, Task, TaskStatus } from "@branchatlas/shared";
+
+export type {
+  ApiError,
+  Branch,
+  CreateBranchInput,
+  CreateProjectInput,
+  CreateTaskInput,
+  Project,
+  ProjectTree,
+  Task,
+  TaskStatus,
+} from "@branchatlas/shared";
+
+export type CreationTarget =
+  | { kind: "project" }
+  | { kind: "root-branch" }
+  | { kind: "child-branch"; parentBranchId: string }
+  | { kind: "task"; branchId: string };
+
+export type CreationFormValues =
+  | { kind: "project"; name: string; description?: string }
+  | { kind: "branch"; name: string; parentBranchId: string | null }
+  | { kind: "task"; branchId: string; title: string; description?: string };
+
+export type ProjectSidebarProps = {
+  projects: Project[];
+  selectedProjectId: string;
+  loading: boolean;
+  busy: boolean;
+  onSelectProject: (projectId: string) => void;
+  onCreateProject: (trigger: HTMLElement) => void;
+};
+
+export type WorkspaceHeaderProps = {
+  busy: boolean;
+  onCreateProject: (trigger: HTMLElement) => void;
+};
+
+export type ProjectTreeViewProps = {
+  tree: ProjectTree | null;
+  loading: boolean;
+  initialLoadError: boolean;
+  error: string;
+  busy: boolean;
+  collapsedBranchIds: Set<string>;
+  onToggleBranch: (branchId: string) => void;
+  onCreateRootBranch: (trigger: HTMLElement) => void;
+  onCreateProject: (trigger: HTMLElement) => void;
+  onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
+  onCreateTask: (branchId: string, trigger: HTMLElement) => void;
+  onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
+  onRetry: () => void;
+  onDismissError: () => void;
+};
+
+export type BranchNodeProps = {
+  branch: ProjectTree["branches"][number];
+  branches: ProjectTree["branches"];
+  collapsedBranchIds: Set<string>;
+  onToggleBranch: (branchId: string) => void;
+  onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
+  onCreateTask: (branchId: string, trigger: HTMLElement) => void;
+  onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
+  disabled: boolean;
+};
+
+export type TaskRowProps = {
+  task: Task;
+  onStatusChange: (taskId: string, status: TaskStatus) => void;
+  disabled: boolean;
+};
+
+export type CreationDialogProps = {
+  target: CreationTarget;
+  busy: boolean;
+  error: string;
+  parentBranchName: string | null;
+  restoreFocusTarget: () => HTMLElement | null;
+  onClose: () => void;
+  onDismissError: () => void;
+  onSubmit: (values: CreationFormValues) => void;
+};
+
+
+export type ButtonVariant = "default" | "primary";

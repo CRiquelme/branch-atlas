@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project, ProjectTree } from "@branchatlas/shared";
@@ -34,7 +35,12 @@ describe("project workspace", () => {
 
   it("shows a truthful empty state and creates a project through the API", async () => {
     const user = userEvent.setup();
-    render(<App />);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>,
+    );
 
     expect(
       await screen.findByRole("heading", {

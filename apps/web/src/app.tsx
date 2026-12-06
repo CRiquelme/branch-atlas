@@ -1,9 +1,7 @@
 import { useRef, useState } from "react";
-import type { TaskStatus } from "@branchatlas/shared";
+import type { CreationFormValues, CreationTarget, TaskStatus } from "./types/index.js";
 import {
   CreationDialog,
-  type CreationFormValues,
-  type CreationTarget,
 } from "./features/creation/CreationDialog.js";
 import { ProjectSidebar } from "./features/projects/ProjectSidebar.js";
 import { useProjectWorkspace } from "./features/projects/useProjectWorkspace.js";

@@ -1,14 +1,8 @@
 import { CirclePlus } from "lucide-react";
-import type { Project } from "@branchatlas/shared";
-
-type ProjectSidebarProps = {
-  projects: Project[];
-  selectedProjectId: string;
-  loading: boolean;
-  busy: boolean;
-  onSelectProject: (projectId: string) => void;
-  onCreateProject: (trigger: HTMLElement) => void;
-};
+import type { MouseEvent } from "react";
+import type { ProjectSidebarProps } from "../../types/index.js";
+import { messages } from "../../i18n/es.js";
+import { Button } from "../../components/ui/button.js";
 
 export function ProjectSidebar({
   projects,
@@ -18,34 +12,39 @@ export function ProjectSidebar({
   onSelectProject,
   onCreateProject,
 }: ProjectSidebarProps) {
+  const handleCreateProject = (event: MouseEvent<HTMLButtonElement>) =>
+    onCreateProject(event.currentTarget);
   return (
     <aside className="sidebar">
-      <div className="side-label">ESPACIOS</div>
+      <div className="side-label">{messages.spaces}</div>
       <div className="project-list">
-        {projects.map((project) => (
-          <button
-            key={project.id}
-            className={`project-link ${project.id === selectedProjectId ? "selected" : ""}`}
-            disabled={busy}
-            onClick={() => onSelectProject(project.id)}
-          >
-            <span className="project-dot" />
-            {project.name}
-          </button>
-        ))}
-        {projects.length === 0 && !loading && (
-          <p className="sidebar-empty">Tus proyectos aparecerán aquí.</p>
-        )}
+        {projects.map((project) => {
+          const handleSelectProject = () => onSelectProject(project.id);
+          return (
+            <Button
+              key={project.id}
+              className={`project-link ${project.id === selectedProjectId ? "selected" : ""}`}
+              disabled={busy}
+              onClick={handleSelectProject}
+            >
+              <span className="project-dot" />
+              {project.name}
+            </Button>
+          );
+        })}
+        {projects.length === 0 && !loading ? (
+          <p className="sidebar-empty">{messages.projectsAppearHere}</p>
+        ) : null}
       </div>
-      <button
+      <Button
         className="side-create"
         disabled={busy}
-        onClick={(event) => onCreateProject(event.currentTarget)}
+        onClick={handleCreateProject}
       >
-        <CirclePlus size={15} /> Crear proyecto
-      </button>
+        <CirclePlus size={15} /> {messages.createProject}
+      </Button>
       <div className="sidebar-footer">
-        <span className="status-light" /> Datos guardados en este espacio
+        <span className="status-light" /> {messages.savedHere}
       </div>
     </aside>
   );
