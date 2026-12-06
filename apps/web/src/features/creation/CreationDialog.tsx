@@ -1,34 +1,12 @@
 import { type FormEvent, type ReactNode } from "react";
-import { Dialog } from "radix-ui";
+import { X } from "lucide-react";
+import { Dialog } from "../../components/ui/dialog.js";
+import { Input } from "../../components/ui/input.js";
+import { Label } from "../../components/ui/label.js";
+import { messages } from "../../i18n/es.js";
+import type { CreationDialogProps } from "../../types/index.js";
 import { LoaderCircle } from "lucide-react";
-import { Button } from "../../ui/button.js";
-
-export type CreationTarget =
-  | { kind: "project" }
-  | { kind: "root-branch" }
-  | { kind: "child-branch"; parentBranchId: string }
-  | { kind: "task"; branchId: string };
-
-export type CreationFormValues =
-  | { kind: "project"; name: string; description?: string }
-  | { kind: "branch"; name: string; parentBranchId: string | null }
-  | {
-      kind: "task";
-      branchId: string;
-      title: string;
-      description?: string;
-    };
-
-type CreationDialogProps = {
-  target: CreationTarget;
-  busy: boolean;
-  error: string;
-  parentBranchName: string | null;
-  restoreFocusTarget: () => HTMLElement | null;
-  onClose: () => void;
-  onDismissError: () => void;
-  onSubmit: (values: CreationFormValues) => void;
-};
+import { Button } from "../../components/ui/button.js";
 
 function Modal({
   title,
@@ -63,9 +41,9 @@ function Modal({
               <h2>{title}</h2>
             </Dialog.Title>
             <Dialog.Close asChild>
-              <button className="icon-button" aria-label="Cerrar">
-                ×
-              </button>
+              <Button type="button" className="icon-button" aria-label={messages.closeDialog}>
+                <X size={14} aria-hidden="true" />
+              </Button>
             </Dialog.Close>
           </div>
           {children}
@@ -92,12 +70,12 @@ export function CreationDialog({
 }: CreationDialogProps) {
   const title =
     target.kind === "project"
-      ? "Crear proyecto"
+      ? messages.createProject
       : target.kind === "root-branch"
-        ? "Crear rama"
+        ? messages.createBranch
         : target.kind === "child-branch"
-          ? "Crear subrama"
-          : "Crear tarea";
+          ? messages.createSubbranch
+          : messages.createTask;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -141,90 +119,88 @@ export function CreationDialog({
       {error && (
         <div className="error-banner" role="alert">
           {error}
-          <button onClick={onDismissError} aria-label="Cerrar error">
-            ×
-          </button>
+          <Button type="button" onClick={onDismissError} aria-label={messages.closeError}><X size={14} aria-hidden="true" /></Button>
         </div>
       )}
       <form className="form-stack" onSubmit={handleSubmit}>
         {target.kind === "project" && (
           <>
-            <label>
-              Nombre
-              <input
+            <Label>
+              {messages.name}
+              <Input
                 name="name"
                 required
                 maxLength={120}
                 autoFocus
-                placeholder="Por ejemplo, Lanzamiento de producto"
+                placeholder={messages.projectPlaceholder}
               />
-            </label>
-            <label>
-              Descripción <span className="optional">Opcional</span>
+            </Label>
+            <Label>
+              {messages.description} <span className="optional">{messages.optional}</span>
               <textarea
                 name="description"
                 rows={3}
                 maxLength={2000}
-                placeholder="¿Qué quieres lograr?"
+                placeholder={messages.goalPlaceholder}
               />
-            </label>
+            </Label>
           </>
         )}
         {(target.kind === "root-branch" ||
           target.kind === "child-branch") && (
           <>
-            <label>
-              Nombre de la rama
-              <input
+            <Label>
+              {messages.branchName}
+              <Input
                 name="name"
                 required
                 maxLength={120}
                 autoFocus
-                placeholder="Por ejemplo, Experiencia de usuario"
+                placeholder={messages.branchPlaceholder}
               />
-            </label>
+            </Label>
             {target.kind === "child-branch" && (
               <p className="parent-hint">
-                Subrama de <strong>{parentBranchName}</strong>
+                {messages.parentBranch(parentBranchName)}
               </p>
             )}
           </>
         )}
         {target.kind === "task" && (
           <>
-            <label>
-              Título de la tarea
-              <input
+            <Label>
+              {messages.taskTitle}
+              <Input
                 name="title"
                 required
                 maxLength={180}
                 autoFocus
-                placeholder="¿Qué hay que hacer?"
+                placeholder={messages.taskPlaceholder}
               />
-            </label>
-            <label>
-              Descripción <span className="optional">Opcional</span>
+            </Label>
+            <Label>
+              {messages.description} <span className="optional">{messages.optional}</span>
               <textarea
                 name="description"
                 rows={3}
                 maxLength={4000}
-                placeholder="Añade contexto"
+                placeholder={messages.contextPlaceholder}
               />
-            </label>
+            </Label>
           </>
         )}
         <div className="form-actions">
           <Button type="button" onClick={onClose}>
-            Cancelar
+            {messages.cancel}
           </Button>
           <Button variant="primary" type="submit" disabled={busy}>
             {busy && <LoaderCircle size={15} className="spinner" />}
             {target.kind === "project"
-              ? "Crear proyecto"
+              ? messages.createProject
               : target.kind === "root-branch" ||
                   target.kind === "child-branch"
-                ? "Crear rama"
-                : "Crear tarea"}
+                ? messages.createBranch
+                : messages.createTask}
           </Button>
         </div>
       </form>

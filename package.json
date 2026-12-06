@@ -15,11 +15,17 @@
     "test": "pnpm --recursive --if-present test",
     "test:e2e": "pnpm --filter @branchatlas/web test:e2e",
     "db:generate": "pnpm --filter @branchatlas/api db:generate",
-    "db:migrate": "pnpm --filter @branchatlas/api db:migrate"
+    "db:migrate": "pnpm --filter @branchatlas/api db:migrate",
+    "ci:local": "bash scripts/ci-local.sh",
+    "check:fast": "pnpm check:ports && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "check:ports": "node scripts/check-ports.mjs",
+    "check:eslint-rules": "node scripts/check-eslint-rules.mjs"
   },
   "devDependencies": {
+    "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
+    "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "typescript": "^6.0.0",

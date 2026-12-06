@@ -18,9 +18,9 @@ Mantener Orion y sus servicios en Ubuntu 20.04, que seguirá como distro predete
 
 ## Decisiones de operación (2026-12-06)
 
-1. Mantener viva la 24.04: tarea de Windows `T3-WSL2404-KeepAlive` (al iniciar sesión de criqu, oculta, `wsl.exe -d Ubuntu-24.04 --exec sleep infinity`, se reinicia si falla), systemd activo en la 24.04 y linger para `carlos`; el vigía de cuota pasa a ser un servicio y timer systemd de usuario (`t3-vigia-cuota.timer`) en la 24.04.
+1. Mantener viva la 24.04: tarea de Windows `T3-WSL2404-KeepAlive` (al iniciar sesión de criqu, oculta, `wsl.exe -d Ubuntu-24.04 --exec sleep infinity`, se reinicia si falla), systemd activo en la 24.04 y linger para `carlos`. El vigía de cuota ya funciona como servicio y timer systemd de usuario (`t3-vigia-cuota.timer`) en la 24.04; el cron de la 20.04 quedó apagado y ambos nunca corren a la vez.
 2. `GrokBotCompactWSL`: antes del `wsl --shutdown` revisa que no haya hilos T3 ni trabajo de Orion activos (si los hay, se salta esa noche), compacta los vhdx de las dos distros y al final relanza `T3-WSL2404-KeepAlive`, sin cambiar su horario. Queda como tarea pendiente de la cola.
-3. Roadmap se mueve a `~/code/branch-atlas` en la 24.04; la copia de la 20.04 queda renombrada como `/home/carlos/proyectos/branch-atlas.bak-2004`, sin borrarse.
+3. Roadmap se mueve a `~/code/branch-atlas` en la 24.04. La copia de `/home/carlos/proyectos/branch-atlas` en la 20.04 queda intacta, sin renombrarse ni modificarse, y se conserva únicamente para los servicios `branchatlas-api` y `branchatlas-web`, por decisión del CTO del 06-12.
 
 ## Alternativas descartadas
 
@@ -41,4 +41,4 @@ Mantener Orion y sus servicios en Ubuntu 20.04, que seguirá como distro predete
 
 ## Consecuencias
 
-Las copias de `~/code` en Ubuntu 20.04 quedan como respaldo desactualizado. El vigía de cuota sigue corriendo en Ubuntu 20.04 (cron); pasa a la 24.04 como timer systemd de usuario cuando se compruebe el keepalive, y nunca corren los dos a la vez.
+Las copias de `~/code` en Ubuntu 20.04 quedan como respaldo desactualizado. El vigía de cuota ya corre en Ubuntu 24.04 como timer systemd de usuario (`t3-vigia-cuota.timer`); el cron de Ubuntu 20.04 quedó apagado y no corren ambos a la vez.
