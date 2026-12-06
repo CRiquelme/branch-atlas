@@ -6,7 +6,6 @@ import reactPlugin from 'eslint-plugin-react';
 import tseslint from 'typescript-eslint';
 import { guardrailPlugin } from './eslint/rules/guardrails.mjs';
 import exceptionApp from './eslint/exceptions/app.mjs';
-import exceptionTree from './eslint/exceptions/project-tree-view.mjs';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
 
 export default tseslint.config(
@@ -63,6 +62,5 @@ export default tseslint.config(
     },
   },
   exceptionApp,
-  exceptionTree,
   eslintConfigPrettier,
 );
