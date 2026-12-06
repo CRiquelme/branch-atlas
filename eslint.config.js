@@ -7,7 +7,6 @@ import tseslint from "typescript-eslint";
 import { guardrailPlugin } from "./eslint/rules/guardrails.mjs";
 import exceptionApp from "./eslint/exceptions/app.mjs";
 import exceptionTree from "./eslint/exceptions/project-tree-view.mjs";
-import exceptionWorkspace from "./eslint/exceptions/use-project-workspace.mjs";
 
 export default tseslint.config(
   { ignores: [".agents/skills/**", "**/dist/**", "**/node_modules/**", "**/coverage/**", "**/test-results/**", "**/playwright-report/**"] },
@@ -41,5 +40,4 @@ export default tseslint.config(
   },
   exceptionApp,
   exceptionTree,
-  exceptionWorkspace,
 );

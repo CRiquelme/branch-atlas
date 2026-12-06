@@ -4,12 +4,31 @@ import {
   CreationDialog,
 } from "./features/creation/CreationDialog.js";
 import { ProjectSidebar } from "./features/projects/ProjectSidebar.js";
-import { useProjectWorkspace } from "./features/projects/useProjectWorkspace.js";
+import { useProjectMutations } from "./features/projects/hooks/useProjectMutations.js";
+import { useProjectsQuery } from "./features/projects/hooks/useProjectsQuery.js";
+import { useSelectProject } from "./features/projects/hooks/useSelectProject.js";
+import { useProjectTreeQuery } from "./features/projects/hooks/useProjectTreeQuery.js";
 import { ProjectTreeView } from "./features/tree/ProjectTreeView.js";
 import { WorkspaceHeader } from "./features/workspace/WorkspaceHeader.js";
+import { messages } from "./i18n/es.js";
 
 export function App() {
-  const workspace = useProjectWorkspace();
+  const projectsQuery = useProjectsQuery();
+  const projects = projectsQuery.data ?? [];
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const projectId = projects.some((project) => project.id === selectedProjectId)
+    ? selectedProjectId
+    : (projects[0]?.id ?? "");
+  const treeQuery = useProjectTreeQuery(projectId);
+  const selectProject = useSelectProject();
+  const mutations = useProjectMutations(projectId);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [selectionBusy, setSelectionBusy] = useState(false);
+  const [error, setError] = useState("");
+  const tree = treeQuery.data ?? null;
+  const loading = projectsQuery.isPending || Boolean(projectId && treeQuery.isPending) || selectionBusy;
+  const initialLoadError = Boolean(projectsQuery.isError || (projectId && treeQuery.isError));
+  const busy = actionBusy || selectionBusy || Object.values(mutations).some((mutation) => mutation.isPending);
   const [creationTarget, setCreationTarget] = useState<CreationTarget | null>(
     null,
   );
@@ -17,6 +36,20 @@ export function App() {
     new Set(),
   );
   const dialogOpener = useRef<HTMLElement | null>(null);
+  const selectionSequence = useRef(0);
+
+  const runAction = async <T,>(action: () => Promise<T>): Promise<T | null> => {
+    setActionBusy(true);
+    setError("");
+    try {
+      return await action();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : messages.creationFailed);
+      return null;
+    } finally {
+      setActionBusy(false);
+    }
+  };
 
   const openCreation = (target: CreationTarget, trigger: HTMLElement) => {
     dialogOpener.current = trigger;
@@ -34,19 +67,22 @@ export function App() {
 
   const submitCreation = async (values: CreationFormValues) => {
     if (values.kind === "project") {
-      const created = await workspace.createProject({
+      const created = await runAction(() => mutations.createProject.mutateAsync({
         name: values.name,
         ...(values.description ? { description: values.description } : {}),
-      });
-      if (created) setCreationTarget(null);
+      }));
+      if (created) {
+        setSelectedProjectId(created.id);
+        setCreationTarget(null);
+      }
       return;
     }
 
     if (values.kind === "branch") {
-      const created = await workspace.createBranch(
-        values.name,
-        values.parentBranchId,
-      );
+      const created = await runAction(() => mutations.createBranch.mutateAsync({
+        name: values.name,
+        ...(values.parentBranchId ? { parentId: values.parentBranchId } : {}),
+      }));
       if (created && values.parentBranchId) {
         const parentBranchId = values.parentBranchId;
         setCollapsedBranchIds((current) => {
@@ -59,11 +95,11 @@ export function App() {
       return;
     }
 
-    const created = await workspace.createTask({
+    const created = await runAction(() => mutations.createTask.mutateAsync({
       branchId: values.branchId,
       title: values.title,
       ...(values.description ? { description: values.description } : {}),
-    });
+    }));
     if (created) setCreationTarget(null);
   };
 
@@ -78,25 +114,39 @@ export function App() {
 
   return (
     <div className="app-shell">
-      <WorkspaceHeader busy={workspace.busy} onCreateProject={createProject} />
+      <WorkspaceHeader busy={busy} onCreateProject={createProject} />
       <div className="workspace">
         <ProjectSidebar
-          projects={workspace.projects}
-          selectedProjectId={workspace.selectedProjectId}
-          loading={workspace.loading}
-          busy={workspace.busy}
+          projects={projects}
+          selectedProjectId={projectId}
+          loading={loading}
+          busy={busy}
           onSelectProject={(projectId) => {
-            void workspace.selectProject(projectId);
+            const sequence = ++selectionSequence.current;
+            setSelectionBusy(true);
+            setError("");
+            void selectProject(projectId)
+              .then(() => {
+                if (selectionSequence.current === sequence) setSelectedProjectId(projectId);
+              })
+              .catch((cause: unknown) => {
+                if (selectionSequence.current === sequence) {
+                  setError(cause instanceof Error ? cause.message : messages.loadErrorHeading);
+                }
+              })
+              .finally(() => {
+                if (selectionSequence.current === sequence) setSelectionBusy(false);
+              });
           }}
           onCreateProject={createProject}
         />
         <main className="main-panel">
           <ProjectTreeView
-            tree={workspace.tree}
-            loading={workspace.loading}
-            initialLoadError={workspace.initialLoadError}
-            error={creationTarget ? "" : workspace.error}
-            busy={workspace.busy}
+            tree={tree}
+            loading={loading}
+            initialLoadError={initialLoadError}
+            error={creationTarget ? "" : error || projectsQuery.error?.message || treeQuery.error?.message || ""}
+            busy={busy}
             collapsedBranchIds={collapsedBranchIds}
             onToggleBranch={toggleBranch}
             onCreateProject={createProject}
@@ -104,30 +154,35 @@ export function App() {
             onCreateChildBranch={createChildBranch}
             onCreateTask={createTask}
             onUpdateTaskStatus={(taskId: string, status: TaskStatus) => {
-              void workspace.updateTaskStatus(taskId, status);
+              void runAction(() => mutations.updateTaskStatus.mutateAsync({ taskId, status }));
             }}
             onRetry={() => {
-              void workspace.retryInitialLoad();
+              setError("");
+              void projectsQuery.refetch().then((result) => {
+                const id = result.data?.[0]?.id;
+                if (id) setSelectedProjectId(id);
+                return id ? treeQuery.refetch() : undefined;
+              });
             }}
-            onDismissError={workspace.clearError}
+            onDismissError={() => setError("")}
           />
         </main>
       </div>
       {creationTarget && (
         <CreationDialog
           target={creationTarget}
-          busy={workspace.busy}
-          error={workspace.error}
+          busy={busy}
+          error={error}
           parentBranchName={
             creationTarget.kind === "child-branch"
-              ? (workspace.tree?.branches.find(
+              ? (tree?.branches.find(
                   (branch) => branch.id === creationTarget.parentBranchId,
                 )?.name ?? null)
               : null
           }
           restoreFocusTarget={() => dialogOpener.current}
           onClose={() => setCreationTarget(null)}
-          onDismissError={workspace.clearError}
+          onDismissError={() => setError("")}
           onSubmit={(values) => {
             void submitCreation(values);
           }}
