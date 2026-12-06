@@ -47,6 +47,8 @@ export const tasks = sqliteTable(
       .references(() => branches.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     description: text("description"),
+    roadmapTaskKey: text("roadmap_task_key"),
+    dependencies: text("dependencies").notNull().default("[]"),
     status: text("status").notNull().default("pending"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
@@ -54,6 +56,7 @@ export const tasks = sqliteTable(
   (table) => [
     index("tasks_branch_id_idx").on(table.branchId),
     index("tasks_status_idx").on(table.status),
+    index("tasks_roadmap_task_key_idx").on(table.roadmapTaskKey),
     check(
       "tasks_status_valid",
       sql`${table.status} IN ('pending', 'working', 'blocked', 'in_review', 'completed', 'discarded')`,

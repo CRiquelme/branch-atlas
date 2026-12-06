@@ -7,13 +7,16 @@ import {
   ProjectListSchema,
   ProjectParamsSchema,
   ProjectTreeSchema,
+  RoadmapTaskListSchema,
+  RoadmapTaskParamsSchema,
   TaskParamsSchema,
+  UpsertRoadmapTaskSchema,
   UpdateTaskStatusSchema,
   type ApiError,
 } from "@branchatlas/shared";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyError, type FastifyServerOptions } from "fastify";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { BranchAtlasDb } from "./db/database.js";
 import { branches, projects, tasks } from "./db/schema.js";
@@ -49,6 +52,8 @@ function toTask(row: typeof tasks.$inferSelect) {
     title: row.title,
     ...(row.description === null ? {} : { description: row.description }),
     status: row.status,
+    ...(row.roadmapTaskKey === null ? {} : { roadmapTaskKey: row.roadmapTaskKey }),
+    dependencies: JSON.parse(row.dependencies) as string[],
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -199,6 +204,71 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
         })),
       }),
     );
+  });
+
+  app.get("/api/projects/:projectId/roadmap/tasks", async (request, reply) => {
+    const params = ProjectParamsSchema.safeParse(request.params);
+    if (!params.success) return reply.code(400).send(validationError(params.error));
+    const [project] = await db.select({ id: projects.id }).from(projects)
+      .where(eq(projects.id, params.data.projectId)).limit(1);
+    if (!project) return reply.code(404).send(notFound("PROJECT_NOT_FOUND", "No se encontró el proyecto."));
+    const rows = await db.select({ task: tasks, branchName: branches.name })
+      .from(tasks).innerJoin(branches, eq(tasks.branchId, branches.id))
+      .where(eq(branches.projectId, project.id)).orderBy(asc(tasks.createdAt));
+    return reply.send(RoadmapTaskListSchema.parse(rows
+      .filter(({ task }) => task.roadmapTaskKey !== null)
+      .map(({ task, branchName }) => ({
+        taskKey: task.roadmapTaskKey!, taskId: task.id, branchId: task.branchId,
+        branchName,
+        title: task.title,
+        ...(task.description === null ? {} : { description: task.description }),
+        dependencies: JSON.parse(task.dependencies) as string[], status: task.status,
+        createdAt: task.createdAt.toISOString(), updatedAt: task.updatedAt.toISOString(),
+      }))));
+  });
+
+  app.put("/api/projects/:projectId/roadmap/tasks/:taskKey", async (request, reply) => {
+    const params = RoadmapTaskParamsSchema.safeParse(request.params);
+    if (!params.success) return reply.code(400).send(validationError(params.error));
+    const body = UpsertRoadmapTaskSchema.safeParse(request.body);
+    if (!body.success) return reply.code(400).send(validationError(body.error));
+    if (body.data.dependencies.includes(params.data.taskKey)) {
+      return reply.code(400).send(ApiErrorSchema.parse({ error: {
+        code: "TASK_DEPENDS_ON_SELF", message: "Una tarea no puede depender de sí misma.",
+      } }));
+    }
+    const [project] = await db.select({ id: projects.id }).from(projects)
+      .where(eq(projects.id, params.data.projectId)).limit(1);
+    if (!project) return reply.code(404).send(notFound("PROJECT_NOT_FOUND", "No se encontró el proyecto."));
+    const [branch] = await db.select({ id: branches.id, name: branches.name, projectId: branches.projectId }).from(branches)
+      .where(eq(branches.id, body.data.branchId)).limit(1);
+    if (!branch) return reply.code(400).send(notFound("BRANCH_NOT_FOUND", "No se encontró la rama."));
+    if (branch.projectId !== project.id) {
+      return reply.code(400).send(ApiErrorSchema.parse({ error: {
+        code: "BRANCH_PROJECT_MISMATCH", message: "La rama debe pertenecer al proyecto indicado.",
+      } }));
+    }
+    const [existingRow] = await db.select({ task: tasks }).from(tasks)
+      .innerJoin(branches, eq(tasks.branchId, branches.id))
+      .where(and(eq(tasks.roadmapTaskKey, params.data.taskKey), eq(branches.projectId, project.id)))
+      .limit(1);
+    const existing = existingRow?.task;
+    const now = new Date();
+    const values = {
+      branchId: branch.id, title: body.data.title, description: body.data.description || null,
+      roadmapTaskKey: params.data.taskKey, dependencies: JSON.stringify(body.data.dependencies),
+      status: body.data.status, updatedAt: now,
+    };
+    const [saved] = existing
+      ? await db.update(tasks).set(values).where(eq(tasks.id, existing.id)).returning()
+      : await db.insert(tasks).values({ id: randomUUID(), ...values, createdAt: now }).returning();
+    if (!saved) throw new Error("Roadmap task upsert did not return a row");
+    return reply.code(existing ? 200 : 201).send(RoadmapTaskListSchema.element.parse({
+      taskKey: params.data.taskKey, taskId: saved.id, branchId: saved.branchId, branchName: branch.name, title: saved.title,
+      ...(saved.description === null ? {} : { description: saved.description }),
+      dependencies: JSON.parse(saved.dependencies) as string[], status: saved.status,
+      createdAt: saved.createdAt.toISOString(), updatedAt: saved.updatedAt.toISOString(),
+    }));
   });
 
   app.post("/api/projects/:projectId/branches", async (request, reply) => {
