@@ -28,3 +28,9 @@ temp/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local application data and test output
+apps/api/data/
+.tmp/
+playwright-report/
+test-results/
