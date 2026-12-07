@@ -79,4 +79,12 @@ for (const [rule, code, file] of cases) {
     throw new Error('Rule did not reject its violation fixture: ' + rule);
   }
 }
+for (const file of ['apps/web/src/types/index.ts', 'src/types/index.ts']) {
+  const messages = linter.verify('export type Central = string;', config, file);
+  if (messages.some((message) => message.ruleId === 'guardrails/no-types-outside-central')) {
+    throw new Error(
+      'Central types file should be allowed from either lint working directory: ' + file,
+    );
+  }
+}
 process.stdout.write('All ESLint guards reject their violation fixtures.\n');

@@ -523,6 +523,6 @@ describe('BranchAtlas API', () => {
       await stop();
       await rm(directory, { recursive: true, force: true });
     }
-    // Two cold starts each use a 30-second readiness poll; leave room for both under CI contention.
+    // Allow two cold starts of up to 30 seconds each plus 30 seconds for persistence under CI load.
   }, 90_000);
 });

@@ -19,7 +19,7 @@ const noTypesOutsideCentral = {
   },
   create(context) {
     const file = relativeFile(context);
-    if (file === 'apps/web/src/types/index.ts' || /\.test\.tsx?$/.test(file)) return {};
+    if (/(?:^|\/)src\/types\/index\.ts$/.test(file) || /\.test\.tsx?$/.test(file)) return {};
     const report = (node) => context.report({ node, messageId: 'forbidden' });
     return { TSTypeAliasDeclaration: report, TSInterfaceDeclaration: report };
   },

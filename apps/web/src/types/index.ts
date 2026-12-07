@@ -1,4 +1,5 @@
 import type { Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
+import type { useProjectMutations } from '../features/projects/hooks/useProjectMutations.js';
 
 export type {
   ApiError,
@@ -71,6 +72,16 @@ export type TaskRowProps = {
   disabled: boolean;
 };
 
+export type LoadErrorStateProps = { onRetry: () => void };
+export type EmptyProjectStateProps = { onCreateProject: (trigger: HTMLElement) => void };
+export type ErrorBannerProps = { error: string; onDismiss: () => void };
+export type ProjectTreeReadyProps = Omit<
+  ProjectTreeViewProps,
+  'initialLoadError' | 'error' | 'onRetry' | 'onDismissError'
+> & {
+  tree: ProjectTree;
+};
+
 export type CreationDialogProps = {
   target: CreationTarget;
   busy: boolean;
@@ -93,3 +104,19 @@ export type CreationFieldsProps = {
 };
 
 export type ButtonVariant = 'default' | 'primary';
+
+export type WorkspaceMutations = ReturnType<typeof useProjectMutations>;
+export type WorkspaceAction = <T>(action: () => Promise<T>) => Promise<T | null>;
+export type WorkspaceCreationOptions = {
+  mutations: WorkspaceMutations;
+  runAction: WorkspaceAction;
+  error: string;
+  setSelectedProjectId: (projectId: string) => void;
+  setError: (error: string) => void;
+  setCollapsedBranchIds: import('react').Dispatch<import('react').SetStateAction<Set<string>>>;
+};
+export type WorkspaceCreateValueOptions = {
+  values: CreationFormValues;
+  mutations: WorkspaceMutations;
+  runAction: WorkspaceAction;
+};

@@ -435,12 +435,24 @@ body {
   color: #7e8792;
   font-size: 13px;
 }
+.loading-skeleton {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e8edf5;
+  animation: pulse 1.4s ease-in-out infinite;
+}
 .spinner {
   animation: spin 1s linear infinite;
 }
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
   }
 }
 .error-banner {
