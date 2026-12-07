@@ -36,6 +36,16 @@ assert.match(
   'The container E2E path must own its worktree files and use a writable pnpm store.',
 );
 assert.match(
+  script,
+  /docker run[\s\S]*pnpm install --frozen-lockfile --store-dir=\/opt\/branchatlas-pnpm-store[\s\S]*\n\s{2}git diff --exit-code -- pnpm-lock\.yaml/,
+  'ci:local must fail when frozen installation changes the lockfile.',
+);
+assert.match(
+  JSON.parse(readFileSync('apps/web/package.json', 'utf8')).scripts['test:coverage'],
+  /pnpm --filter @branchatlas\/shared build && vitest run --coverage/,
+  'Coverage must build the shared workspace dependency before running web tests.',
+);
+assert.match(
   readFileSync('scripts/ci-playwright.Dockerfile', 'utf8'),
   /mkdir -p \/opt\/branchatlas-pnpm-store[\s\S]*chmod 1777 \/opt\/branchatlas-pnpm-store/,
   'The pinned Playwright image must provide a pnpm store writable by the invoking user.',

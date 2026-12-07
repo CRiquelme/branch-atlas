@@ -18,7 +18,7 @@ export default defineConfig({
     clearMocks: true,
     coverage: {
       provider: 'v8',
-      thresholds: { statements: 55, branches: 45, functions: 48, lines: 59 },
+      thresholds: { statements: 70, branches: 52, functions: 72, lines: 73 },
     },
   },
 });

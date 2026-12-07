@@ -8,4 +8,4 @@ Los componentes reutilizables de UI se ubican en `apps/web/src/components/ui` y 
 
 ## Consecuencias
 
-ESLint valida centralización de tipos y textos, límites de imports, estructura de componentes y complejidad. Las excepciones temporales se mantienen por archivo en `eslint/exceptions/` para poder retirarlas de forma independiente.
+ESLint valida centralización de tipos y textos, límites de imports, estructura de componentes y complejidad. El inventario temporal de excepciones de tamaño se retiró al completar el bloque 4; las reglas globales aplican sin excepciones.

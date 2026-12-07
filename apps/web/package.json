@@ -12,7 +12,7 @@
     "test:e2e": "playwright test",
     "test:e2e:functional": "playwright test e2e/main-flow.spec.ts",
     "test:e2e:visual": "playwright test e2e/visual-regression.spec.ts",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "pnpm --filter @branchatlas/shared build && vitest run --coverage"
   },
   "dependencies": {
     "@branchatlas/shared": "workspace:*",
