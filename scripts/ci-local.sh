@@ -11,6 +11,7 @@ pnpm format:check
 gitleaks git --config .gitleaks.toml --redact --log-opts="origin/main..HEAD"
 bash scripts/gitleaks-current-tree.sh
 pnpm check:private-patterns
+pnpm check:workflow-triggers
 python3 tools/t3-cola/test_roadmap_backlog.py
 pnpm check:ports
 pnpm check:eslint-rules
