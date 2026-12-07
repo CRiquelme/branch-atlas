@@ -34,6 +34,7 @@ const tree: ProjectTree = {
       projectId: project.id,
       parentId: null,
       name: 'Diseño',
+      description: 'Diseñar componentes',
       createdAt: '2026-01-01T00:00:00.000Z',
       tasks: [],
     },
@@ -52,6 +53,7 @@ function props(overrides: Partial<ProjectTreeViewProps> = {}): ProjectTreeViewPr
     onCreateProject: vi.fn(),
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
+    onOpenBranch: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
     onRetry: vi.fn(),
     onDismissError: vi.fn(),
@@ -89,7 +91,9 @@ describe('ProjectTreeView states', () => {
     await user.click(screen.getByRole('button', { name: 'Crear primera rama' }));
     expect(onCreateRootBranch).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
+});
 
+describe('loaded tree interactions', () => {
   it('renders a loaded branch and lets the user update a task status', async () => {
     const user = userEvent.setup();
     const onUpdateTaskStatus = vi.fn();
@@ -105,6 +109,16 @@ describe('ProjectTreeView states', () => {
     expect(onUpdateTaskStatus).toHaveBeenCalledWith(taskId, 'working');
   });
 
+  it('opens a branch from its name', async () => {
+    const user = userEvent.setup();
+    const onOpenBranch = vi.fn();
+    render(<ProjectTreeView {...props({ tree, onOpenBranch })} />);
+    await user.click(screen.getByRole('button', { name: 'Diseño' }));
+    expect(onOpenBranch).toHaveBeenCalledWith(branchId);
+  });
+});
+
+describe('tree error state', () => {
   it('announces and dismisses an action error while keeping the current state visible', async () => {
     const user = userEvent.setup();
     const onDismissError = vi.fn();

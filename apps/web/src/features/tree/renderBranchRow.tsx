@@ -10,6 +10,7 @@ export function renderBranchRow({
   toggle,
   createChild,
   createTask,
+  onOpenBranch,
   disabled,
 }: Pick<BranchNodeProps, 'branch' | 'disabled'> & {
   childBranches: BranchNodeProps['branches'];
@@ -17,6 +18,7 @@ export function renderBranchRow({
   toggle: () => void;
   createChild: (event: React.MouseEvent<HTMLButtonElement>) => void;
   createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onOpenBranch: () => void;
 }) {
   return (
     <div className="branch-row">
@@ -38,7 +40,9 @@ export function renderBranchRow({
       <span className="branch-icon">
         <GitBranch size={15} />
       </span>
-      <span className="branch-name">{branch.name}</span>
+      <button type="button" className="branch-name branch-open-button" onClick={onOpenBranch}>
+        {branch.name}
+      </button>
       <span className="branch-meta">
         {messages.branchTaskCount(childBranches.length, branch.tasks.length)}
       </span>

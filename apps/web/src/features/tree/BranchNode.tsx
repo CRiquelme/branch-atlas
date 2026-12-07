@@ -11,6 +11,7 @@ export function BranchNode({
   onToggleBranch,
   onCreateChildBranch,
   onCreateTask,
+  onOpenBranch,
   onUpdateTaskStatus,
   disabled,
 }: BranchNodeProps) {
@@ -31,6 +32,7 @@ export function BranchNode({
         toggle,
         createChild,
         createTask,
+        onOpenBranch: () => onOpenBranch(branch.id),
         disabled,
       })}
       {isCollapsed
@@ -43,6 +45,7 @@ export function BranchNode({
             onToggleBranch,
             onCreateChildBranch,
             onCreateTask,
+            onOpenBranch,
             onUpdateTaskStatus,
             disabled,
             createTask,
@@ -59,6 +62,7 @@ function renderBranchContents({
   onToggleBranch,
   onCreateChildBranch,
   onCreateTask,
+  onOpenBranch,
   onUpdateTaskStatus,
   disabled,
   createTask,
@@ -85,6 +89,7 @@ function renderBranchContents({
           onToggleBranch={onToggleBranch}
           onCreateChildBranch={onCreateChildBranch}
           onCreateTask={onCreateTask}
+          onOpenBranch={onOpenBranch}
           onUpdateTaskStatus={onUpdateTaskStatus}
           disabled={disabled}
         />

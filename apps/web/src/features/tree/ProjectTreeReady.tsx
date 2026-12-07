@@ -12,6 +12,7 @@ export function ProjectTreeReady({
   onCreateRootBranch,
   onCreateChildBranch,
   onCreateTask,
+  onOpenBranch,
   onUpdateTaskStatus,
 }: ProjectTreeReadyProps) {
   const createRoot = (event: React.MouseEvent<HTMLButtonElement>) =>
@@ -23,6 +24,7 @@ export function ProjectTreeReady({
     onToggleBranch,
     onCreateChildBranch,
     onCreateTask,
+    onOpenBranch,
     onUpdateTaskStatus,
     disabled: busy,
   };

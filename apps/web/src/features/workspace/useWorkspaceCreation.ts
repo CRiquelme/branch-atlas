@@ -72,6 +72,7 @@ async function createValue({ values, mutations, runAction }: WorkspaceCreateValu
     const created = await runAction(() =>
       mutations.createBranch.mutateAsync({
         name: values.name,
+        description: values.description,
         ...(values.parentBranchId ? { parentId: values.parentBranchId } : {}),
       }),
     );

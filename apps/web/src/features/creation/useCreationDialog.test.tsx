@@ -41,6 +41,25 @@ describe('useCreationDialog', () => {
     await waitFor(() => expect(result.current.validationError).toBeTruthy());
   });
 
+  it('requires and sends the branch description', async () => {
+    const onSubmit = vi.fn();
+    const target: CreationTarget = { kind: 'root-branch' };
+    const { result } = renderHook(() => useCreationDialog({ target, onSubmit }));
+
+    await result.current.handleSubmit(submitForm({ name: 'Core' }) as never);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await result.current.handleSubmit(
+      submitForm({ name: ' Core ', description: ' Core services ' }) as never,
+    );
+    expect(onSubmit).toHaveBeenCalledWith({
+      kind: 'branch',
+      name: 'Core',
+      description: 'Core services',
+      parentBranchId: null,
+    });
+  });
+
   it('preserves the selected branch target when submitting a task', async () => {
     const onSubmit = vi.fn();
     const target: CreationTarget = { kind: 'task', branchId: 'branch-1' };

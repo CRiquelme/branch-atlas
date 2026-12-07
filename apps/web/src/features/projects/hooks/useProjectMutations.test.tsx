@@ -51,7 +51,11 @@ describe('useProjectMutations', () => {
     const { result: mutations } = renderHook(() => useProjectMutations('p-1'), { wrapper });
 
     await act(async () => {
-      await mutations.current.createBranch.mutateAsync({ name: 'Child', parentId: 'b-1' });
+      await mutations.current.createBranch.mutateAsync({
+        name: 'Child',
+        description: 'Child work',
+        parentId: 'b-1',
+      });
     });
     await act(async () => {
       await mutations.current.createTask.mutateAsync({
@@ -61,7 +65,10 @@ describe('useProjectMutations', () => {
       });
     });
 
-    expect(apiMock.createBranch.mock.calls[0]).toEqual(['p-1', { name: 'Child', parentId: 'b-1' }]);
+    expect(apiMock.createBranch.mock.calls[0]).toEqual([
+      'p-1',
+      { name: 'Child', description: 'Child work', parentId: 'b-1' },
+    ]);
     expect(apiMock.createTask.mock.calls[0]).toEqual([
       'b-1',
       { title: 'Ship', description: 'Release' },
@@ -75,8 +82,12 @@ describe('useProjectMutations query refresh', () => {
       'branch',
       'createBranch',
       (mutations: ReturnType<typeof useProjectMutations>) =>
-        mutations.createBranch.mutateAsync({ name: 'Core' }),
-      () => expect(apiMock.createBranch.mock.calls[0]).toEqual(['p-1', { name: 'Core' }]),
+        mutations.createBranch.mutateAsync({ name: 'Core', description: 'Core work' }),
+      () =>
+        expect(apiMock.createBranch.mock.calls[0]).toEqual([
+          'p-1',
+          { name: 'Core', description: 'Core work' },
+        ]),
     ],
     [
       'task',

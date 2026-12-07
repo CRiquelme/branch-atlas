@@ -11,10 +11,7 @@ export function CreationFields(props: CreationFieldsProps) {
     case 'root-branch':
       return renderBranchFields();
     case 'child-branch':
-      return renderBranchFields({
-        parentBranchName: props.parentBranchName ?? undefined,
-        showParentHint: true,
-      });
+      return renderBranchFields(props.parentBranchName ?? undefined);
     case 'task':
       return renderTaskFields();
   }
@@ -46,13 +43,7 @@ function renderProjectFields() {
   );
 }
 
-function renderBranchFields({
-  parentBranchName,
-  showParentHint = false,
-}: {
-  parentBranchName?: string | undefined;
-  showParentHint?: boolean;
-} = {}) {
+function renderBranchFields(parentBranchName?: string) {
   return (
     <>
       <Label>
@@ -65,8 +56,18 @@ function renderBranchFields({
           placeholder={messages.branchPlaceholder}
         />
       </Label>
-      {showParentHint ? (
-        <p className="parent-hint">{messages.parentBranch(parentBranchName ?? '')}</p>
+      <Label>
+        {messages.description}
+        <Textarea
+          name="description"
+          required
+          maxLength={2000}
+          rows={3}
+          placeholder={messages.branchDescriptionPlaceholder}
+        />
+      </Label>
+      {parentBranchName ? (
+        <p className="parent-hint">{messages.parentBranch(parentBranchName)}</p>
       ) : null}
     </>
   );
