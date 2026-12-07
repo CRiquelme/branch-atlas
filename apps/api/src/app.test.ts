@@ -523,6 +523,6 @@ describe('BranchAtlas API', () => {
       await stop();
       await rm(directory, { recursive: true, force: true });
     }
-    // Two process starts each allow 30 seconds, plus a 30 second persistence margin.
+    // Allow two cold starts of up to 30 seconds each plus 30 seconds for persistence under CI load.
   }, 90_000);
 });
