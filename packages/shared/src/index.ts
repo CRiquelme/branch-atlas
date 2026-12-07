@@ -27,6 +27,7 @@ export const CreateProjectSchema = z
 export const CreateBranchSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
+    description: z.string().trim().min(1).max(2000),
     parentId: z.uuid().optional(),
   })
   .strict();
@@ -82,6 +83,7 @@ export const BranchSchema = z
     projectId: z.uuid(),
     parentId: z.uuid().nullable(),
     name: z.string(),
+    description: z.string(),
     createdAt: z.iso.datetime(),
   })
   .strict();

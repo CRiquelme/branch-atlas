@@ -29,12 +29,14 @@ function branchValues(data: FormData, target: CreationTarget): CreationFormValue
   if (target.kind !== 'root-branch' && target.kind !== 'child-branch') return null;
   const parsed = CreateBranchSchema.safeParse({
     name: text(data, 'name'),
+    description: text(data, 'description'),
     ...(target.kind === 'child-branch' ? { parentId: target.parentBranchId } : {}),
   });
   if (!parsed.success) return null;
   return {
     kind: 'branch',
     name: parsed.data.name,
+    description: parsed.data.description,
     parentBranchId: target.kind === 'child-branch' ? target.parentBranchId : null,
   };
 }

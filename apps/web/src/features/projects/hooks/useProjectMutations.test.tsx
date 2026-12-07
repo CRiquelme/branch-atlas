@@ -51,7 +51,11 @@ describe('useProjectMutations', () => {
     const { result: mutations } = renderHook(() => useProjectMutations('p-1'), { wrapper });
 
     await act(async () => {
-      await mutations.current.createBranch.mutateAsync({ name: 'Child', parentId: 'b-1' });
+      await mutations.current.createBranch.mutateAsync({
+        name: 'Child',
+        description: 'Child work',
+        parentId: 'b-1',
+      });
     });
     await act(async () => {
       await mutations.current.createTask.mutateAsync({
@@ -61,20 +65,29 @@ describe('useProjectMutations', () => {
       });
     });
 
-    expect(apiMock.createBranch.mock.calls[0]).toEqual(['p-1', { name: 'Child', parentId: 'b-1' }]);
+    expect(apiMock.createBranch.mock.calls[0]).toEqual([
+      'p-1',
+      { name: 'Child', description: 'Child work', parentId: 'b-1' },
+    ]);
     expect(apiMock.createTask.mock.calls[0]).toEqual([
       'b-1',
       { title: 'Ship', description: 'Release' },
     ]);
   });
+});
 
+describe('useProjectMutations query refresh', () => {
   it.each([
     [
       'branch',
       'createBranch',
       (mutations: ReturnType<typeof useProjectMutations>) =>
-        mutations.createBranch.mutateAsync({ name: 'Core' }),
-      () => expect(apiMock.createBranch.mock.calls[0]).toEqual(['p-1', { name: 'Core' }]),
+        mutations.createBranch.mutateAsync({ name: 'Core', description: 'Core work' }),
+      () =>
+        expect(apiMock.createBranch.mock.calls[0]).toEqual([
+          'p-1',
+          { name: 'Core', description: 'Core work' },
+        ]),
     ],
     [
       'task',
@@ -92,26 +105,26 @@ describe('useProjectMutations', () => {
     ],
   ])(
     'saves a %s and reloads the selected project tree',
-    async (_label, _method, mutate, expectedCall) => {
-      const { queryClient, wrapper } = setup();
-      apiMock.getProject.mockResolvedValue(tree);
-      const { result: projectQuery } = renderHook(() => useProjectTreeQuery('p-1'), { wrapper });
-      await waitFor(() => expect(projectQuery.current.data).toEqual(tree));
-      apiMock.getProject.mockResolvedValue({ ...tree, version: 2 });
-      apiMock.createBranch.mockResolvedValue({ id: 'b-1' });
-      apiMock.createTask.mockResolvedValue({ id: 't-1' });
-      apiMock.updateTaskStatus.mockResolvedValue({ id: 't-1', status: 'working' });
-      const { result: mutations } = renderHook(() => useProjectMutations('p-1'), { wrapper });
-
-      await act(async () => {
-        await mutate(mutations.current);
-      });
-      await waitFor(() => expect(apiMock.getProject).toHaveBeenCalledTimes(2));
-      expect(expectedCall()).toBeTruthy();
-      expect(queryClient.getQueryData(['projects', 'tree', 'p-1'])).toEqual({
-        ...tree,
-        version: 2,
-      });
-    },
+    async (_label, _method, mutate, expectedCall) => verifyMutationReload(mutate, expectedCall),
   );
 });
+
+async function verifyMutationReload(
+  mutate: (mutations: ReturnType<typeof useProjectMutations>) => Promise<unknown>,
+  expectedCall: () => unknown,
+) {
+  const { queryClient, wrapper } = setup();
+  apiMock.getProject.mockResolvedValue(tree);
+  const { result: projectQuery } = renderHook(() => useProjectTreeQuery('p-1'), { wrapper });
+  await waitFor(() => expect(projectQuery.current.data).toEqual(tree));
+  apiMock.getProject.mockResolvedValue({ ...tree, version: 2 });
+  apiMock.createBranch.mockResolvedValue({ id: 'b-1' });
+  apiMock.createTask.mockResolvedValue({ id: 't-1' });
+  apiMock.updateTaskStatus.mockResolvedValue({ id: 't-1', status: 'working' });
+  const { result: mutations } = renderHook(() => useProjectMutations('p-1'), { wrapper });
+
+  await act(async () => mutate(mutations.current));
+  await waitFor(() => expect(apiMock.getProject).toHaveBeenCalledTimes(2));
+  expect(expectedCall()).toBeTruthy();
+  expect(queryClient.getQueryData(['projects', 'tree', 'p-1'])).toEqual({ ...tree, version: 2 });
+}

@@ -43,6 +43,7 @@ function toBranch(row: typeof branches.$inferSelect) {
     projectId: row.projectId,
     parentId: row.parentId,
     name: row.name,
+    description: row.description,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -376,6 +377,7 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
       projectId: project.id,
       parentId: body.data.parentId ?? null,
       name: body.data.name,
+      description: body.data.description,
       createdAt: new Date(),
     });
     const [created] = await db.select().from(branches).where(eq(branches.id, branchId)).limit(1);
