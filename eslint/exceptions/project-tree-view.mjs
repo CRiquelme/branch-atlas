@@ -1,5 +1,5 @@
 export default {
-  files: ['apps/web/src/app.tsx'],
+  files: ['apps/web/src/features/tree/ProjectTreeView.tsx'],
   rules: {
     complexity: 'off',
     'max-lines-per-function': 'off',

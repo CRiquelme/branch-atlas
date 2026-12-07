@@ -13,7 +13,8 @@ pnpm check:ports
 pnpm check:eslint-rules
 pnpm lint
 pnpm typecheck
-pnpm test
+# Keep workspace test processes sequential to avoid starving Vitest workers in constrained WSL/Docker runs.
+pnpm --recursive --workspace-concurrency=1 --if-present test
 pnpm --filter @branchatlas/web test:coverage
 pnpm build
 command -v docker >/dev/null 2>&1 || { echo "Docker is required for E2E in the pinned Playwright image." >&2; exit 1; }
