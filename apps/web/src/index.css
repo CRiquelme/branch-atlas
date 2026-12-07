@@ -287,6 +287,61 @@ body {
 .tree-list {
   padding: 12px 0 20px;
 }
+.project-section {
+  margin: 0 0 14px;
+  border: 1px solid #e7e9ed;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.project-section-heading {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  background: #fff;
+  color: #263242;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.project-section-heading:hover {
+  background: #f8f9fb;
+}
+.project-section-count {
+  min-width: 22px;
+  height: 22px;
+  margin-left: auto;
+  border-radius: 11px;
+  background: #f0f2f5;
+  color: #596474;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 500;
+}
+.project-section-help,
+.project-section-empty {
+  margin: 0;
+  padding: 0 14px 10px 37px;
+  color: #626d7a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.project-section-empty {
+  padding: 12px 14px 15px 37px;
+}
+.project-section .tree-list {
+  padding: 0 10px 8px;
+}
+.project-section .branch-row {
+  min-height: 44px;
+}
 .tree-help {
   font-size: 11px;
   font-weight: 400;

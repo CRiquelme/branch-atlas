@@ -20,6 +20,9 @@ export type CreationTarget =
   | { kind: 'child-branch'; parentBranchId: string }
   | { kind: 'task'; branchId: string };
 
+export type BranchSectionStatus = 'active' | 'pending' | 'completed';
+export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
+
 export type CreationFormValues =
   | { kind: 'project'; name: string; description?: string }
   | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
@@ -91,6 +94,17 @@ export type ProjectTreeReadyProps = Omit<
 > & {
   tree: ProjectTree;
 };
+export type ProjectStatusSectionsProps = Pick<
+  ProjectTreeReadyProps,
+  | 'tree'
+  | 'busy'
+  | 'collapsedBranchIds'
+  | 'onToggleBranch'
+  | 'onCreateChildBranch'
+  | 'onCreateTask'
+  | 'onOpenBranch'
+  | 'onUpdateTaskStatus'
+>;
 
 export type CreationDialogProps = {
   target: CreationTarget;
