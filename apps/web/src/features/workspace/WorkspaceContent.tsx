@@ -1,0 +1,43 @@
+import { ProjectSidebar } from '../projects/ProjectSidebar.js';
+import { ProjectTreeView } from '../tree/ProjectTreeView.js';
+import type { WorkspaceState } from '../../types/index.js';
+
+export function WorkspaceContent({
+  workspace,
+  onOpenBranch,
+}: {
+  workspace: WorkspaceState;
+  onOpenBranch: (branchId: string) => void;
+}) {
+  return (
+    <div className="workspace">
+      <ProjectSidebar
+        projects={workspace.projects}
+        selectedProjectId={workspace.projectId}
+        loading={workspace.loading}
+        busy={workspace.busy}
+        onSelectProject={workspace.selectProject}
+        onCreateProject={workspace.createProject}
+      />
+      <main className="main-panel">
+        <ProjectTreeView
+          tree={workspace.tree}
+          loading={workspace.loading}
+          initialLoadError={workspace.initialLoadError}
+          error={workspace.treeError}
+          busy={workspace.busy}
+          collapsedBranchIds={workspace.collapsedBranchIds}
+          onToggleBranch={workspace.toggleBranch}
+          onCreateProject={workspace.createProject}
+          onCreateRootBranch={workspace.createRootBranch}
+          onCreateChildBranch={workspace.createChildBranch}
+          onCreateTask={workspace.createTask}
+          onOpenBranch={onOpenBranch}
+          onUpdateTaskStatus={workspace.updateTaskStatus}
+          onRetry={workspace.retry}
+          onDismissError={workspace.dismissError}
+        />
+      </main>
+    </div>
+  );
+}

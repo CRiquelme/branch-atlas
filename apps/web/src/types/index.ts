@@ -1,5 +1,6 @@
 import type { Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
 import type { useProjectMutations } from '../features/projects/hooks/useProjectMutations.js';
+import type { useWorkspace } from '../features/workspace/useWorkspace.js';
 
 export type {
   ApiError,
@@ -115,6 +116,7 @@ export type CreationFieldsProps = {
 export type ButtonVariant = 'default' | 'primary';
 
 export type WorkspaceMutations = ReturnType<typeof useProjectMutations>;
+export type WorkspaceState = ReturnType<typeof useWorkspace>;
 export type WorkspaceAction = <T>(action: () => Promise<T>) => Promise<T | null>;
 export type WorkspaceCreationOptions = {
   mutations: WorkspaceMutations;

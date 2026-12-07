@@ -91,7 +91,9 @@ describe('ProjectTreeView states', () => {
     await user.click(screen.getByRole('button', { name: 'Crear primera rama' }));
     expect(onCreateRootBranch).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
+});
 
+describe('loaded tree interactions', () => {
   it('renders a loaded branch and lets the user update a task status', async () => {
     const user = userEvent.setup();
     const onUpdateTaskStatus = vi.fn();
@@ -114,7 +116,9 @@ describe('ProjectTreeView states', () => {
     await user.click(screen.getByRole('button', { name: 'Diseño' }));
     expect(onOpenBranch).toHaveBeenCalledWith(branchId);
   });
+});
 
+describe('tree error state', () => {
   it('announces and dismisses an action error while keeping the current state visible', async () => {
     const user = userEvent.setup();
     const onDismissError = vi.fn();
