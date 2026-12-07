@@ -16,6 +16,7 @@ const tree: ProjectTree = {
     projectId: project.id,
     parentId: null,
     name: `Rama ${index + 1}`,
+    description: `Descripción de la rama ${index + 1}.`,
     createdAt: timestamp,
     tasks: [],
   })),
