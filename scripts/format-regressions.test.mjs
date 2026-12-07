@@ -13,7 +13,7 @@ try {
   writeFileSync(fixturePath, fixtureContent);
   const ciResult = spawnSync('pnpm', ['ci:local'], {
     cwd: root,
-    env: { ...process.env, CI: 'true', PR_NUMBER: '' },
+    env: { ...process.env, CI: 'true', PR_NUMBER: '', CI_LOCAL_TEST_SKIP_LOCK: '1' },
     encoding: 'utf8',
   });
   assert.notEqual(ciResult.status, 0, 'ci:local should fail when a source file is unformatted');

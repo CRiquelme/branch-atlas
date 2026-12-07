@@ -17,8 +17,10 @@ const config = [
       'guardrails/no-block-jsx-handlers': 'error',
       'guardrails/no-paired-and': 'error',
       'guardrails/no-trivial-component': 'error',
-      'max-lines-per-function': ['error', { max: 120 }],
-      complexity: ['error', 12],
+      'max-lines': ['error', { max: 150 }],
+      'max-lines-per-function': ['error', { max: 60 }],
+      complexity: ['error', 10],
+      'react/jsx-max-depth': ['error', { max: 5 }],
       'react/no-multi-comp': ['error', { ignoreStateless: false }],
       'react/jsx-key': 'error',
       'no-restricted-imports': ['error', { patterns: ['**/lib/api*', '@/lib/api*'] }],
@@ -29,11 +31,13 @@ const tooLong =
   'function Large() {\n' +
   Array.from({ length: 124 }, (_, i) => '  const value' + i + ' = ' + i + ';').join('\n') +
   '\n  return null;\n}';
+const tooManyFileLines = Array.from({ length: 151 }, () => '// line').join('\n');
 const tooComplex =
   'function Branches(value) {\n' +
   Array.from({ length: 14 }, (_, i) => '  if (value === ' + i + ') return ' + i + ';').join('\n') +
   '\n  return -1;\n}';
 const cases = [
+  ['max-lines', tooManyFileLines, 'apps/web/src/features/file-too-long.ts'],
   ['guardrails/no-types-outside-central', 'type Local = string;', 'apps/web/src/features/x.ts'],
   [
     'guardrails/no-hardcoded-ui-text',
@@ -57,6 +61,11 @@ const cases = [
   ],
   ['max-lines-per-function', tooLong, 'apps/web/src/features/large.ts'],
   ['complexity', tooComplex, 'apps/web/src/features/complex.ts'],
+  [
+    'react/jsx-max-depth',
+    'export const Deep = () => <a><b><c><d><e><f><g /></f></e></d></c></b></a>;',
+    'apps/web/src/features/deep.tsx',
+  ],
   [
     'react/no-multi-comp',
     'export function First(){return <div/>;} export function Second(){return <span/>;}',
