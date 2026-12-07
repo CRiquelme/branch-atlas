@@ -1,5 +1,7 @@
 # Instrucciones para agentes
 
+CI = solo pnpm ci:local; GitHub Actions está desactivado, no lo uses
+
 ## Restricción permanente de modelos
 
 - No utilizar GPT Sol ni ninguna variante Sol, incluyendo `gpt-6.1-sol`.
