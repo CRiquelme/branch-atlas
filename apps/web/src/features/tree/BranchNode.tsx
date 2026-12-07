@@ -1,4 +1,4 @@
-import { renderBranchRow } from './renderBranchRow.js';
+import { BranchRow } from './renderBranchRow.js';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import { TaskRow } from './TaskRow.js';
@@ -25,16 +25,16 @@ export function BranchNode({
 
   return (
     <section className="branch-node">
-      {renderBranchRow({
-        branch,
-        childBranches,
-        isCollapsed,
-        toggle,
-        createChild,
-        createTask,
-        onOpenBranch: () => onOpenBranch(branch.id),
-        disabled,
-      })}
+      <BranchRow
+        branch={branch}
+        childBranches={childBranches}
+        isCollapsed={isCollapsed}
+        toggle={toggle}
+        createChild={createChild}
+        createTask={createTask}
+        onOpenBranch={() => onOpenBranch(branch.id)}
+        disabled={disabled}
+      />
       {isCollapsed
         ? null
         : renderBranchContents({
