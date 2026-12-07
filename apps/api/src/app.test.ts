@@ -523,5 +523,6 @@ describe('BranchAtlas API', () => {
       await stop();
       await rm(directory, { recursive: true, force: true });
     }
-  }, 30_000);
+    // Two process starts each allow 30 seconds, plus a 30 second persistence margin.
+  }, 90_000);
 });
