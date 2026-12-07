@@ -32,8 +32,13 @@ assert.match(
 );
 assert.match(
   script,
-  /docker run --rm --user "\$\(id -u\):\$\(id -g\)"[\s\S]*uid=\$\(id -u\),gid=\$\(id -g\)/,
-  'The container E2E path must write test artifacts with the worktree owner.',
+  /docker run --rm --user "\$\(id -u\):\$\(id -g\)"[\s\S]*uid=\$\(id -u\),gid=\$\(id -g\)[\s\S]*pnpm install --frozen-lockfile --store-dir=\/opt\/branchatlas-pnpm-store/,
+  'The container E2E path must own its worktree files and use a writable pnpm store.',
+);
+assert.match(
+  readFileSync('scripts/ci-playwright.Dockerfile', 'utf8'),
+  /mkdir -p \/opt\/branchatlas-pnpm-store[\s\S]*chmod 1777 \/opt\/branchatlas-pnpm-store/,
+  'The pinned Playwright image must provide a pnpm store writable by the invoking user.',
 );
 assert.match(
   script,
