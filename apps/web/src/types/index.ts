@@ -72,6 +72,16 @@ export type TaskRowProps = {
   disabled: boolean;
 };
 
+export type LoadErrorStateProps = { onRetry: () => void };
+export type EmptyProjectStateProps = { onCreateProject: (trigger: HTMLElement) => void };
+export type ErrorBannerProps = { error: string; onDismiss: () => void };
+export type ProjectTreeReadyProps = Omit<
+  ProjectTreeViewProps,
+  'initialLoadError' | 'error' | 'onRetry' | 'onDismissError'
+> & {
+  tree: ProjectTree;
+};
+
 export type CreationDialogProps = {
   target: CreationTarget;
   busy: boolean;
