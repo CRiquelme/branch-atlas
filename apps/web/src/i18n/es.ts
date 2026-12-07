@@ -65,7 +65,8 @@ export const messages = {
     completed: 'Las ramas completadas aparecerán aquí.',
   },
   branchCount: (n: number) => `${n} ${n === 1 ? 'rama' : 'ramas'}`,
-  branchTaskCount: (b: number, t: number) => `${b} subramas · ${t} ${t === 1 ? 'tarea' : 'tareas'}`,
+  branchTaskCount: (branches: number, tasks: number) =>
+    `${branches} ${branches === 1 ? 'subrama' : 'subramas'} · ${tasks} ${tasks === 1 ? 'tarea' : 'tareas'}`,
   statusHeading: 'ESTADO',
   updatedOnSave: 'Actualizado al guardar',
   noBranches: 'Aún no hay ramas en este proyecto.',
