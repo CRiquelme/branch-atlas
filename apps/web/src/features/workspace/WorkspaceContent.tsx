@@ -1,6 +1,7 @@
 import { ProjectSidebar } from '../projects/ProjectSidebar.js';
 import { ProjectTreeView } from '../tree/ProjectTreeView.js';
 import type { WorkspaceState } from '../../types/index.js';
+import { ObjectivePanel } from '../objectives/ObjectivePanel.js';
 
 export function WorkspaceContent({
   workspace,
@@ -20,6 +21,7 @@ export function WorkspaceContent({
         onCreateProject={workspace.createProject}
       />
       <main className="main-panel">
+        {workspace.projectId ? <ObjectivePanel projectId={workspace.projectId} /> : null}
         <ProjectTreeView
           tree={workspace.tree}
           loading={workspace.loading}

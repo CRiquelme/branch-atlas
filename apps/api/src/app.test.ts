@@ -62,6 +62,74 @@ describe('BranchAtlas API', () => {
     );
   });
 
+  it('creates objectives and derives checklist status and progress without saving progress', async () => {
+    const projectResponse = await app.inject({
+      method: 'POST',
+      url: '/api/projects',
+      payload: { name: 'Objetivos' },
+    });
+    const project = responseJson<{ id: string }>(projectResponse.body);
+    const created = await app.inject({
+      method: 'POST',
+      url: `/api/projects/${project.id}/objectives`,
+      payload: {
+        title: 'Publicar la primera versión',
+        description: 'Entrega inicial',
+        doneWhen: 'La versión está disponible',
+        tasks: [
+          {
+            title: 'Implementar API',
+            type: 'implementation',
+            branch: 'feat/api',
+            validation: 'pnpm test',
+          },
+          { title: 'Probar flujo', type: 'test' },
+        ],
+      },
+    });
+    expect(created.statusCode).toBe(201);
+    const objective = responseJson<{
+      id: string;
+      tasks: { id: string; completed: boolean }[];
+      progress: { percent: number };
+      status: string;
+    }>(created.body);
+    expect(objective.progress.percent).toBe(0);
+    expect(objective.status).toBe('pending');
+    const marked = await app.inject({
+      method: 'PATCH',
+      url: `/api/objective-tasks/${objective.id}/status`,
+      payload: { taskId: objective.tasks[0]!.id, completed: true },
+    });
+    expect(marked.statusCode).toBe(200);
+    const list = await app.inject({ method: 'GET', url: `/api/projects/${project.id}/objectives` });
+    expect(list.statusCode).toBe(200);
+    expect(list.json()[0]).toMatchObject({
+      status: 'in_progress',
+      progress: { completed: 1, total: 2, percent: 50 },
+    });
+    const completed = await app.inject({
+      method: 'PATCH',
+      url: `/api/objective-tasks/${objective.id}/status`,
+      payload: { taskId: objective.tasks[1]!.id, completed: true },
+    });
+    expect(completed.statusCode).toBe(200);
+    const finished = await app.inject({
+      method: 'GET',
+      url: `/api/projects/${project.id}/objectives`,
+    });
+    expect(finished.json()[0]).toMatchObject({
+      status: 'completed',
+      progress: { completed: 2, total: 2, percent: 100 },
+    });
+    const invalid = await app.inject({
+      method: 'POST',
+      url: `/api/projects/${project.id}/objectives`,
+      payload: { title: 'x', doneWhen: '', tasks: [] },
+    });
+    expect(invalid.statusCode).toBe(400);
+  });
+
   it('preserves branch hierarchy and associates tasks with their branch', async () => {
     const projectResponse = await app.inject({
       method: 'POST',

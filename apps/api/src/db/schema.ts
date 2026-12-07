@@ -67,3 +67,27 @@ export const tasks = sqliteTable(
     ),
   ],
 );
+
+export const objectives = sqliteTable('objectives', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id')
+    .notNull()
+    .references(() => projects.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  description: text('description'),
+  doneWhen: text('done_when').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+});
+
+export const objectiveTasks = sqliteTable('objective_tasks', {
+  id: text('id').primaryKey(),
+  objectiveId: text('objective_id')
+    .notNull()
+    .references(() => objectives.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  type: text('type').notNull(),
+  branch: text('branch'),
+  validation: text('validation'),
+  completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+});
