@@ -800,8 +800,14 @@ body {
     margin-left: 12px;
     padding-left: 10px;
   }
-  .tree-toolbar span:last-child {
-    display: none;
+  .tree-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+  }
+  .tree-help {
+    margin: 0;
   }
   .task-row {
     gap: 7px;
