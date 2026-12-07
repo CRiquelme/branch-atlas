@@ -5,6 +5,7 @@ export const messages = {
   newProject: 'Nuevo proyecto',
   projectHeading: 'PROYECTO',
   projectTree: 'ÁRBOL DEL PROYECTO',
+  treeHelp: 'Expande las ramas para explorar tareas y subramas.',
   branchCount: (count: number) => `${count} ramas`,
   branchTaskCount: (branches: number, tasks: number) => `${branches} subramas · ${tasks} tareas`,
   statusHeading: 'ESTADO',
@@ -24,6 +25,12 @@ export const messages = {
   retry: 'Reintentar',
   newBranch: 'Nueva rama',
   closeDialog: 'Cerrar',
+  dialogHelp: (kind: string) =>
+    kind === 'project'
+      ? 'Añade un nombre para crear un espacio de trabajo.'
+      : kind === 'task'
+        ? 'Describe el trabajo que debe realizarse en esta rama.'
+        : 'Añade una rama para organizar el trabajo del proyecto.',
   expand: (name: string) => `Expandir ${name}`,
   collapse: (name: string) => `Colapsar ${name}`,
   addChildBranch: 'Añadir subrama',
@@ -42,6 +49,7 @@ export const messages = {
     discarded: 'Descartada',
   },
   spaces: 'ESPACIOS',
+  spacesHelp: 'Elige un proyecto para ver su estructura de trabajo.',
   projectsAppearHere: 'Tus proyectos aparecerán aquí.',
   savedHere: 'Datos guardados en este espacio',
   createBranch: 'Crear rama',

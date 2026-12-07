@@ -27,6 +27,7 @@ export function CreationDialog({
           onCloseAutoFocus={handleRestoreFocus(restoreFocusTarget)}
         >
           {renderDialogHeading({ target })}
+          <p className="dialog-help">{messages.dialogHelp(target.kind)}</p>
           {renderDialogErrors({ error, validationError, onDismissError })}
           <form className="form-stack" onSubmit={handleSubmit}>
             <CreationFields target={target} parentBranchName={parentBranchName} />

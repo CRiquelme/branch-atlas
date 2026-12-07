@@ -16,7 +16,10 @@ export function ProjectSidebar({
     onCreateProject(event.currentTarget);
   return (
     <aside className="sidebar">
-      <div className="side-label">{messages.spaces}</div>
+      <div className="side-label">
+        <span>{messages.spaces}</span>
+        <p>{messages.spacesHelp}</p>
+      </div>
       <div className="project-list">
         {projects.map((project) => {
           const handleSelectProject = () => onSelectProject(project.id);
