@@ -26,6 +26,7 @@ export const branches = sqliteTable(
       onDelete: 'cascade',
     }),
     name: text('name').notNull(),
+    description: text('description').notNull().default(''),
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
   },
   (table) => [

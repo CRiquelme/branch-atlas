@@ -30,6 +30,7 @@ const projectTree: ProjectTree = {
       projectId: project.id,
       parentId: null,
       name: 'Producto',
+      description: 'Coordinar el alcance y la entrega de producto.',
       createdAt: timestamp,
       tasks: [
         task(randomUUID(), rootBranchId, 'Definir alcance', 'pending'),
@@ -45,6 +46,7 @@ const projectTree: ProjectTree = {
       projectId: project.id,
       parentId: rootBranchId,
       name: 'Diseño',
+      description: 'Diseñar la experiencia del producto.',
       createdAt: timestamp,
       tasks: [task(randomUUID(), childBranchId, 'Ajustar navegación', 'working')],
     },

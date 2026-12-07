@@ -10,8 +10,15 @@ export function useProjectMutations(projectId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.lists() }),
   });
   const createBranch = useMutation({
-    mutationFn: ({ name, parentId }: { name: string; parentId?: string }) =>
-      api.createBranch(projectId, { name, ...(parentId ? { parentId } : {}) }),
+    mutationFn: ({
+      name,
+      description,
+      parentId,
+    }: {
+      name: string;
+      description: string;
+      parentId?: string;
+    }) => api.createBranch(projectId, { name, description, ...(parentId ? { parentId } : {}) }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.tree(projectId) }),
   });
   const createTask = useMutation({

@@ -220,6 +220,12 @@ body {
   font-weight: 700;
   letter-spacing: 0.8px;
 }
+.tree-help {
+  margin: 9px 0 14px;
+  color: #626d7a;
+  font-size: 12px;
+  line-height: 1.45;
+}
 .tree-toolbar b {
   color: #566171;
   font-size: 11px;
@@ -273,6 +279,17 @@ body {
   font-size: 13px;
   font-weight: 600;
   color: #263242;
+}
+.branch-open-button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.branch-open-button:hover {
+  color: #315dd6;
+  text-decoration: underline;
 }
 .branch-meta {
   font-size: 11px;
@@ -466,6 +483,90 @@ body {
   inset: 0;
   z-index: 5;
   background: #18223366;
+}
+.sheet-backdrop {
+  z-index: 10;
+}
+.branch-sheet {
+  position: fixed;
+  z-index: 11;
+  inset: 0 0 0 auto;
+  width: min(100%, 480px);
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 24px;
+  background: #fff;
+  box-shadow: -15px 0 45px #131e3020;
+}
+.branch-sheet .modal-heading {
+  margin-bottom: 8px;
+}
+.branch-sheet .modal-heading h2 {
+  margin: 5px 0 0;
+  font-size: 21px;
+}
+.sheet-help {
+  margin: 0 0 20px;
+  color: #626d7a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.sheet-section {
+  border-top: 1px solid #e7e9ed;
+  padding: 16px 0;
+}
+.sheet-section h3 {
+  margin: 0 0 9px;
+  color: #495361;
+  font-size: 12px;
+}
+.sheet-section p {
+  margin: 0;
+  color: #626d7a;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.sheet-section p.section-help {
+  margin: -3px 0 8px;
+  color: #626d7a;
+  font-size: 11px;
+}
+.sheet-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.sheet-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #344054;
+  font-size: 13px;
+}
+.sheet-list li b,
+.status-summary b {
+  font-size: 11px;
+  color: #66717f;
+  font-weight: 500;
+}
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.sheet-branch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  padding: 3px 0;
+  color: #315dd6;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
 .modal {
   position: fixed;

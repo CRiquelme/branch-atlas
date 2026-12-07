@@ -44,6 +44,16 @@ export function CreationFields({ target, parentBranchName }: CreationFieldsProps
             placeholder={messages.branchPlaceholder}
           />
         </Label>
+        <Label>
+          {messages.description}
+          <Textarea
+            name="description"
+            required
+            maxLength={2000}
+            rows={3}
+            placeholder={messages.branchDescriptionPlaceholder}
+          />
+        </Label>
         {target.kind === 'child-branch' ? (
           <p className="parent-hint">{messages.parentBranch(parentBranchName)}</p>
         ) : null}

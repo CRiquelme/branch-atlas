@@ -20,7 +20,7 @@ export type CreationTarget =
 
 export type CreationFormValues =
   | { kind: 'project'; name: string; description?: string }
-  | { kind: 'branch'; name: string; parentBranchId: string | null }
+  | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
   | { kind: 'task'; branchId: string; title: string; description?: string };
 
 export type ProjectSidebarProps = {
@@ -49,6 +49,7 @@ export type ProjectTreeViewProps = {
   onCreateProject: (trigger: HTMLElement) => void;
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
+  onOpenBranch: (branchId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onRetry: () => void;
   onDismissError: () => void;
@@ -61,6 +62,7 @@ export type BranchNodeProps = {
   onToggleBranch: (branchId: string) => void;
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
+  onOpenBranch: (branchId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   disabled: boolean;
 };
@@ -69,6 +71,13 @@ export type TaskRowProps = {
   task: Task;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
   disabled: boolean;
+};
+
+export type BranchDetailSheetProps = {
+  tree: ProjectTree;
+  branchId: string;
+  onClose: () => void;
+  onOpenBranch: (branchId: string) => void;
 };
 
 export type CreationDialogProps = {

@@ -8,6 +8,7 @@ import { useSelectProject } from './features/projects/hooks/useSelectProject.js'
 import { useProjectTreeQuery } from './features/projects/hooks/useProjectTreeQuery.js';
 import { ProjectTreeView } from './features/tree/ProjectTreeView.js';
 import { WorkspaceHeader } from './features/workspace/WorkspaceHeader.js';
+import { BranchDetailSheet } from './features/tree/BranchDetailSheet.js';
 import { messages } from './i18n/es.js';
 
 export function App() {
@@ -30,6 +31,7 @@ export function App() {
   const busy =
     actionBusy || selectionBusy || Object.values(mutations).some((mutation) => mutation.isPending);
   const [creationTarget, setCreationTarget] = useState<CreationTarget | null>(null);
+  const [openBranchId, setOpenBranchId] = useState<string | null>(null);
   const [collapsedBranchIds, setCollapsedBranchIds] = useState<Set<string>>(new Set());
   const dialogOpener = useRef<HTMLElement | null>(null);
   const selectionSequence = useRef(0);
@@ -80,6 +82,7 @@ export function App() {
       const created = await runAction(() =>
         mutations.createBranch.mutateAsync({
           name: values.name,
+          description: values.description,
           ...(values.parentBranchId ? { parentId: values.parentBranchId } : {}),
         }),
       );
@@ -157,6 +160,7 @@ export function App() {
             onCreateRootBranch={createRootBranch}
             onCreateChildBranch={createChildBranch}
             onCreateTask={createTask}
+            onOpenBranch={setOpenBranchId}
             onUpdateTaskStatus={(taskId: string, status: TaskStatus) => {
               void runAction(() => mutations.updateTaskStatus.mutateAsync({ taskId, status }));
             }}
@@ -189,6 +193,14 @@ export function App() {
           onSubmit={(values) => {
             void submitCreation(values);
           }}
+        />
+      )}
+      {tree && openBranchId && (
+        <BranchDetailSheet
+          tree={tree}
+          branchId={openBranchId}
+          onClose={() => setOpenBranchId(null)}
+          onOpenBranch={setOpenBranchId}
         />
       )}
     </div>

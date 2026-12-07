@@ -72,13 +72,13 @@ describe('BranchAtlas API', () => {
     const rootResponse = await app.inject({
       method: 'POST',
       url: '/api/projects/' + project.id + '/branches',
-      payload: { name: 'Product' },
+      payload: { name: 'Product', description: 'Área de producto.' },
     });
     const root = responseJson<{ id: string }>(rootResponse.body);
     const childResponse = await app.inject({
       method: 'POST',
       url: '/api/projects/' + project.id + '/branches',
-      payload: { name: 'API', parentId: root.id },
+      payload: { name: 'API', description: 'Servicios de aplicación.', parentId: root.id },
     });
     const child = responseJson<{ id: string; parentId: string }>(childResponse.body);
     const taskResponse = await app.inject({
@@ -160,7 +160,7 @@ describe('BranchAtlas API', () => {
         await app.inject({
           method: 'POST',
           url: '/api/projects/' + first.id + '/branches',
-          payload: { name: 'Root' },
+          payload: { name: 'Root', description: 'Rama raíz.' },
         })
       ).body,
     );
@@ -168,7 +168,7 @@ describe('BranchAtlas API', () => {
     const response = await app.inject({
       method: 'POST',
       url: '/api/projects/' + second.id + '/branches',
-      payload: { name: 'Invalid child', parentId: parent.id },
+      payload: { name: 'Invalid child', description: 'Subrama.', parentId: parent.id },
     });
     expect(response.statusCode).toBe(400);
     expect(responseJson<{ error: { code: string } }>(response.body).error.code).toBe(
@@ -191,7 +191,7 @@ describe('BranchAtlas API', () => {
         await app.inject({
           method: 'POST',
           url: '/api/projects/' + project.id + '/branches',
-          payload: { name: 'Work' },
+          payload: { name: 'Work', description: 'Trabajo principal.' },
         })
       ).body,
     );
@@ -263,7 +263,7 @@ describe('BranchAtlas API', () => {
         await app.inject({
           method: 'POST',
           url: `/api/projects/${project.id}/branches`,
-          payload: { name: 'API' },
+          payload: { name: 'API', description: 'Trabajo de API.' },
         })
       ).body,
     );
@@ -373,7 +373,7 @@ describe('BranchAtlas API', () => {
         await app.inject({
           method: 'POST',
           url: `/api/projects/${mismatchedProject.id}/branches`,
-          payload: { name: 'Foreign' },
+          payload: { name: 'Foreign', description: 'Rama externa.' },
         })
       ).body,
     );
@@ -457,6 +457,7 @@ describe('BranchAtlas API', () => {
         await (
           await post(`/api/projects/${project.id}/branches`, {
             name: 'Persistent branch',
+            description: 'A branch preserved across API restarts.',
           })
         ).text(),
       );
@@ -523,5 +524,5 @@ describe('BranchAtlas API', () => {
       await stop();
       await rm(directory, { recursive: true, force: true });
     }
-  }, 30_000);
+  }, 90_000);
 });

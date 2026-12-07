@@ -25,6 +25,7 @@ export function ProjectTreeView({
   onCreateProject,
   onCreateChildBranch,
   onCreateTask,
+  onOpenBranch,
   onUpdateTaskStatus,
   onRetry,
   onDismissError,
@@ -79,6 +80,7 @@ export function ProjectTreeView({
               {messages.statusHeading} <b>{messages.updatedOnSave}</b>
             </span>
           </div>
+          <p className="tree-help">{messages.branchHelp}</p>
           {roots.length === 0 ? (
             <div className="empty-tree">
               <div className="empty-icon">
@@ -105,6 +107,7 @@ export function ProjectTreeView({
                   onToggleBranch={onToggleBranch}
                   onCreateChildBranch={onCreateChildBranch}
                   onCreateTask={onCreateTask}
+                  onOpenBranch={onOpenBranch}
                   onUpdateTaskStatus={onUpdateTaskStatus}
                   disabled={busy}
                 />
@@ -136,6 +139,7 @@ function BranchNode({
   onToggleBranch,
   onCreateChildBranch,
   onCreateTask,
+  onOpenBranch,
   onUpdateTaskStatus,
   disabled,
 }: BranchNodeProps) {
@@ -164,7 +168,9 @@ function BranchNode({
         <span className="branch-icon">
           <GitBranch size={15} />
         </span>
-        <span className="branch-name">{branch.name}</span>
+        <button className="branch-name branch-open-button" onClick={() => onOpenBranch(branch.id)}>
+          {branch.name}
+        </button>
         <span className="branch-meta">
           {messages.branchTaskCount(childBranches.length, branchTasks.length)}
         </span>
@@ -206,6 +212,7 @@ function BranchNode({
               onToggleBranch={onToggleBranch}
               onCreateChildBranch={onCreateChildBranch}
               onCreateTask={onCreateTask}
+              onOpenBranch={onOpenBranch}
               onUpdateTaskStatus={onUpdateTaskStatus}
               disabled={disabled}
             />

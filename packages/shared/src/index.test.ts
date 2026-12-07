@@ -17,13 +17,16 @@ describe('shared request contracts', () => {
     expect(CreateProjectSchema.safeParse({ name: 'Atlas', extra: true }).success).toBe(false);
   });
 
-  it('validates branch names and optional parent IDs', () => {
-    expect(CreateBranchSchema.safeParse({ name: 'Product', parentId: 'not-an-id' }).success).toBe(
-      false,
-    );
+  it('requires a branch description and validates optional parent IDs', () => {
+    expect(CreateBranchSchema.safeParse({ name: 'Product' }).success).toBe(false);
+    expect(
+      CreateBranchSchema.safeParse({ name: 'Product', description: 'Scope', parentId: 'not-an-id' })
+        .success,
+    ).toBe(false);
     expect(
       CreateBranchSchema.safeParse({
         name: 'Product',
+        description: 'Product area',
         parentId: randomUUID(),
       }).success,
     ).toBe(true);
