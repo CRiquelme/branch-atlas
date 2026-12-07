@@ -1,0 +1,107 @@
+import { renderBranchRow } from './renderBranchRow.js';
+import { Button } from '../../components/ui/button.js';
+import { messages } from '../../i18n/es.js';
+import { TaskRow } from './TaskRow.js';
+import type { BranchNodeProps } from '../../types/index.js';
+
+export function BranchNode({
+  branch,
+  branches,
+  collapsedBranchIds,
+  onToggleBranch,
+  onCreateChildBranch,
+  onCreateTask,
+  onOpenBranch,
+  onUpdateTaskStatus,
+  disabled,
+}: BranchNodeProps) {
+  const childBranches = branches.filter((candidate) => candidate.parentId === branch.id);
+  const isCollapsed = collapsedBranchIds.has(branch.id);
+  const toggle = () => onToggleBranch(branch.id);
+  const createChild = (event: React.MouseEvent<HTMLButtonElement>) =>
+    onCreateChildBranch(branch.id, event.currentTarget);
+  const createTask = (event: React.MouseEvent<HTMLButtonElement>) =>
+    onCreateTask(branch.id, event.currentTarget);
+
+  return (
+    <section className="branch-node">
+      {renderBranchRow({
+        branch,
+        childBranches,
+        isCollapsed,
+        toggle,
+        createChild,
+        createTask,
+        onOpenBranch: () => onOpenBranch(branch.id),
+        disabled,
+      })}
+      {isCollapsed
+        ? null
+        : renderBranchContents({
+            branch,
+            childBranches,
+            branches,
+            collapsedBranchIds,
+            onToggleBranch,
+            onCreateChildBranch,
+            onCreateTask,
+            onOpenBranch,
+            onUpdateTaskStatus,
+            disabled,
+            createTask,
+          })}
+    </section>
+  );
+}
+
+function renderBranchContents({
+  branch,
+  childBranches,
+  branches,
+  collapsedBranchIds,
+  onToggleBranch,
+  onCreateChildBranch,
+  onCreateTask,
+  onOpenBranch,
+  onUpdateTaskStatus,
+  disabled,
+  createTask,
+}: BranchNodeProps & {
+  childBranches: BranchNodeProps['branches'];
+  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
+}) {
+  return (
+    <div className="branch-children">
+      {branch.tasks.map((task) => (
+        <TaskRow
+          key={task.id}
+          task={task}
+          onStatusChange={onUpdateTaskStatus}
+          disabled={disabled}
+        />
+      ))}
+      {childBranches.map((child) => (
+        <BranchNode
+          key={child.id}
+          branch={child}
+          branches={branches}
+          collapsedBranchIds={collapsedBranchIds}
+          onToggleBranch={onToggleBranch}
+          onCreateChildBranch={onCreateChildBranch}
+          onCreateTask={onCreateTask}
+          onOpenBranch={onOpenBranch}
+          onUpdateTaskStatus={onUpdateTaskStatus}
+          disabled={disabled}
+        />
+      ))}
+      {!branch.tasks.length && !childBranches.length ? (
+        <div className="branch-empty">
+          {messages.noTasksOrChildren}
+          <Button disabled={disabled} onClick={createTask}>
+            {messages.addTaskAction}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
