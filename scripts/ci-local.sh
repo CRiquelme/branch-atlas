@@ -23,8 +23,8 @@ pnpm build
 if [[ "${CI_LOCAL_FORCE_LOCAL:-}" != "1" ]] && command -v docker >/dev/null 2>&1 && timeout 10s docker info >/dev/null 2>&1; then
   docker build --tag branchatlas-playwright-ci:1.65.2 --file scripts/ci-playwright.Dockerfile scripts/
   docker run --rm --user "$(id -u):$(id -g)" --ipc=host --tmpfs "/workspace/node_modules:rw,exec,size=2g,uid=$(id -u),gid=$(id -g)" -e HOME=/tmp -e CI=true -e API_PORT="$api_port" -e WEB_PORT="$web_port" -e UPDATE_VISUAL_BASELINES -v "$PWD:/workspace" -w /workspace branchatlas-playwright-ci:1.65.2 bash -lc 'pnpm install --frozen-lockfile --store-dir=/opt/branchatlas-pnpm-store && pnpm --filter @branchatlas/web exec playwright --version | grep -Fx "Version 1.65.2" && if [ "$UPDATE_VISUAL_BASELINES" = "true" ]; then pnpm --filter @branchatlas/web exec playwright test e2e/visual-regression.spec.ts --update-snapshots; fi && pnpm --filter @branchatlas/web test:e2e'
-  git diff --exit-code -- pnpm-lock.yaml
 else
+  pnpm install --frozen-lockfile
   local_playwright_version="$(pnpm --filter @branchatlas/web exec playwright --version)"
   [[ "$local_playwright_version" == "Version 1.65.2" ]] || {
     echo "Docker is unavailable and local Playwright must be version 1.65.2; found: $local_playwright_version" >&2
@@ -57,6 +57,7 @@ PY
   fi
   pnpm --filter @branchatlas/web test:e2e
 fi
+git diff --exit-code -- pnpm-lock.yaml
 if [[ -n "${PR_NUMBER:-}" ]]; then
   CI_DURATION_SECONDS="$SECONDS" bash scripts/post-ci-comment.sh "$PR_NUMBER"
 else
