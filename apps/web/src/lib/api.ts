@@ -1,11 +1,16 @@
 import {
   ApiErrorSchema,
+  CreateObjectiveSchema,
+  ObjectiveListSchema,
+  ObjectiveSchema,
   BranchSchema,
   ProjectListSchema,
   ProjectSchema,
   ProjectTreeSchema,
   TaskSchema,
   type CreateProjectInput,
+  type CreateObjectiveInput,
+  type Objective,
   type CreateBranchInput,
   type CreateTaskInput,
   type Project,
@@ -35,6 +40,19 @@ async function request<T>(
 
 export const api = {
   listProjects: () => request('/api/projects', ProjectListSchema),
+  listObjectives: (projectId: string) =>
+    request(`/api/projects/${projectId}/objectives`, ObjectiveListSchema),
+  createObjective: (projectId: string, input: CreateObjectiveInput) =>
+    request(`/api/projects/${projectId}/objectives`, ObjectiveSchema, {
+      method: 'POST',
+      body: JSON.stringify(CreateObjectiveSchema.parse(input)),
+    }),
+  updateObjectiveTask: (objectiveId: string, taskId: string, completed: boolean) =>
+    request(
+      `/api/objective-tasks/${objectiveId}/status`,
+      { parse: (value: unknown) => value as { id: string; completed: boolean } },
+      { method: 'PATCH', body: JSON.stringify({ taskId, completed }) },
+    ),
   getProject: (id: string) => request(`/api/projects/${id}`, ProjectTreeSchema),
   createProject: (input: CreateProjectInput) =>
     request('/api/projects', ProjectSchema, {
@@ -59,4 +77,4 @@ export const api = {
     }),
 };
 
-export type { Project, ProjectTree, Task };
+export type { Objective, Project, ProjectTree, Task };

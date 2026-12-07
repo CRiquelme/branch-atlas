@@ -8,6 +8,8 @@ export const TaskStatusSchema = z.enum([
   'completed',
   'discarded',
 ]);
+export const ObjectiveStatusSchema = z.enum(['pending', 'in_progress', 'completed']);
+export const ObjectiveTaskTypeSchema = z.enum(['implementation', 'design', 'test', 'docs']);
 export const TaskProfileSchema = z.enum(['impl', 'mecanico']);
 export const TaskProviderSchema = z.enum(['auto', 'codex', 'opencode', 'cursor']);
 export const GitBranchSchema = z
@@ -39,6 +41,26 @@ export const CreateTaskSchema = z
   })
   .strict();
 
+export const CreateObjectiveSchema = z
+  .object({
+    title: z.string().trim().min(1).max(180),
+    description: z.string().trim().max(2000).optional(),
+    doneWhen: z.string().trim().min(1).max(2000),
+    tasks: z
+      .array(
+        z
+          .object({
+            title: z.string().trim().min(1).max(180),
+            type: ObjectiveTaskTypeSchema,
+            branch: GitBranchSchema.optional(),
+            validation: z.string().trim().max(1000).optional(),
+          })
+          .strict(),
+      )
+      .max(100),
+  })
+  .strict();
+
 export const UpdateTaskStatusSchema = z.object({ status: TaskStatusSchema }).strict();
 
 export const RoadmapTaskKeySchema = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
@@ -65,6 +87,7 @@ export const UpsertRoadmapTaskSchema = z
   .strict();
 
 export const ProjectParamsSchema = z.object({ projectId: z.uuid() }).strict();
+export const ObjectiveParamsSchema = z.object({ objectiveId: z.uuid() }).strict();
 export const BranchParamsSchema = z.object({ branchId: z.uuid() }).strict();
 export const TaskParamsSchema = z.object({ taskId: z.uuid() }).strict();
 
@@ -129,6 +152,37 @@ export const RoadmapHealthSchema = z
 
 export const ProjectListSchema = z.array(ProjectSchema);
 
+export const ObjectiveTaskSchema = z
+  .object({
+    id: z.uuid(),
+    title: z.string(),
+    type: ObjectiveTaskTypeSchema,
+    branch: GitBranchSchema.optional(),
+    validation: z.string().optional(),
+    completed: z.boolean(),
+  })
+  .strict();
+export const ObjectiveSchema = z
+  .object({
+    id: z.uuid(),
+    projectId: z.uuid(),
+    title: z.string(),
+    description: z.string().optional(),
+    doneWhen: z.string(),
+    status: ObjectiveStatusSchema,
+    tasks: z.array(ObjectiveTaskSchema),
+    progress: z
+      .object({
+        completed: z.number().int().nonnegative(),
+        total: z.number().int().nonnegative(),
+        percent: z.number().int().min(0).max(100),
+      })
+      .strict(),
+    createdAt: z.iso.datetime(),
+  })
+  .strict();
+export const ObjectiveListSchema = z.array(ObjectiveSchema);
+
 export const ProjectTreeSchema = z
   .object({
     project: ProjectSchema,
@@ -149,6 +203,9 @@ export const ApiErrorSchema = z
   .strict();
 
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
+export type ObjectiveTaskType = z.infer<typeof ObjectiveTaskTypeSchema>;
+export type Objective = z.infer<typeof ObjectiveSchema>;
+export type CreateObjectiveInput = z.infer<typeof CreateObjectiveSchema>;
 export type CreateProjectInput = z.infer<typeof CreateProjectSchema>;
 export type CreateBranchInput = z.infer<typeof CreateBranchSchema>;
 export type CreateTaskInput = z.infer<typeof CreateTaskSchema>;

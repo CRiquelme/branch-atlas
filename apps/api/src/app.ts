@@ -1,5 +1,9 @@
 import {
   ApiErrorSchema,
+  CreateObjectiveSchema,
+  ObjectiveListSchema,
+  ObjectiveParamsSchema,
+  ObjectiveSchema,
   BranchParamsSchema,
   CreateBranchSchema,
   CreateProjectSchema,
@@ -21,7 +25,8 @@ import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BranchAtlasDb } from './db/database.js';
-import { branches, projects, tasks } from './db/schema.js';
+import { branches, objectiveTasks, objectives, projects, tasks } from './db/schema.js';
+import { calculateObjectiveProgress } from './objectiveProgress.js';
 
 export type BuildAppOptions = {
   db: BranchAtlasDb;
@@ -125,6 +130,162 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
   app.get('/api/projects', async (_request, reply) => {
     const rows = await db.select().from(projects).orderBy(asc(projects.createdAt));
     return reply.send(ProjectListSchema.parse(rows.map(toProject)));
+  });
+
+  app.get('/api/projects/:projectId/objectives', async (request, reply) => {
+    const params = ProjectParamsSchema.safeParse(request.params);
+    if (!params.success) return reply.code(400).send(validationError(params.error));
+    const [project] = await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.id, params.data.projectId));
+    if (!project)
+      return reply.code(404).send(notFound('PROJECT_NOT_FOUND', 'No se encontró el proyecto.'));
+    const rows = await db
+      .select()
+      .from(objectives)
+      .where(eq(objectives.projectId, project.id))
+      .orderBy(asc(objectives.createdAt));
+    const taskRows = rows.length
+      ? await db
+          .select()
+          .from(objectiveTasks)
+          .where(
+            inArray(
+              objectiveTasks.objectiveId,
+              rows.map((row) => row.id),
+            ),
+          )
+          .orderBy(asc(objectiveTasks.createdAt))
+      : [];
+    return reply.send(
+      ObjectiveListSchema.parse(
+        rows.map((row) => {
+          const related = taskRows.filter((task) => task.objectiveId === row.id);
+          const tasks = related.map(({ id, title, type, branch, validation, completed }) => ({
+            id,
+            title,
+            type,
+            ...(branch === null ? {} : { branch }),
+            ...(validation === null ? {} : { validation }),
+            completed,
+          }));
+          const progress = calculateObjectiveProgress(tasks);
+          return {
+            id: row.id,
+            projectId: row.projectId,
+            title: row.title,
+            ...(row.description === null ? {} : { description: row.description }),
+            doneWhen: row.doneWhen,
+            status:
+              progress.total > 0 && progress.completed === progress.total
+                ? 'completed'
+                : progress.completed
+                  ? 'in_progress'
+                  : 'pending',
+            tasks,
+            progress,
+            createdAt: row.createdAt.toISOString(),
+          };
+        }),
+      ),
+    );
+  });
+
+  app.post('/api/projects/:projectId/objectives', async (request, reply) => {
+    const params = ProjectParamsSchema.safeParse(request.params);
+    const body = CreateObjectiveSchema.safeParse(request.body);
+    if (!params.success) return reply.code(400).send(validationError(params.error));
+    if (!body.success) return reply.code(400).send(validationError(body.error));
+    const [project] = await db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.id, params.data.projectId));
+    if (!project)
+      return reply.code(404).send(notFound('PROJECT_NOT_FOUND', 'No se encontró el proyecto.'));
+    const now = new Date();
+    const id = randomUUID();
+    await db.insert(objectives).values({
+      id,
+      projectId: project.id,
+      title: body.data.title,
+      description: body.data.description || null,
+      doneWhen: body.data.doneWhen,
+      createdAt: now,
+    });
+    if (body.data.tasks.length)
+      await db.insert(objectiveTasks).values(
+        body.data.tasks.map((task) => ({
+          id: randomUUID(),
+          objectiveId: id,
+          title: task.title,
+          type: task.type,
+          branch: task.branch || null,
+          validation: task.validation || null,
+          completed: false,
+          createdAt: now,
+        })),
+      );
+    const created = await db.select().from(objectives).where(eq(objectives.id, id)).limit(1);
+    const taskRows = await db
+      .select()
+      .from(objectiveTasks)
+      .where(eq(objectiveTasks.objectiveId, id))
+      .orderBy(asc(objectiveTasks.createdAt));
+    if (!created[0]) throw new Error('Objective insert did not return a row');
+    const value = created[0];
+    const mappedTasks = taskRows.map(
+      ({ id: taskId, title, type, branch, validation, completed }) => ({
+        id: taskId,
+        title,
+        type,
+        ...(branch === null ? {} : { branch }),
+        ...(validation === null ? {} : { validation }),
+        completed,
+      }),
+    );
+    const progress = calculateObjectiveProgress(mappedTasks);
+    return reply.code(201).send(
+      ObjectiveSchema.parse({
+        id,
+        projectId: project.id,
+        title: value.title,
+        ...(value.description === null ? {} : { description: value.description }),
+        doneWhen: value.doneWhen,
+        status: 'pending',
+        tasks: mappedTasks,
+        progress,
+        createdAt: now.toISOString(),
+      }),
+    );
+  });
+
+  app.patch('/api/objective-tasks/:objectiveId/status', async (request, reply) => {
+    const params = ObjectiveParamsSchema.safeParse(request.params);
+    const body = z
+      .object({ taskId: z.uuid(), completed: z.boolean() })
+      .strict()
+      .safeParse(request.body);
+    if (!params.success) return reply.code(400).send(validationError(params.error));
+    if (!body.success) return reply.code(400).send(validationError(body.error));
+    const [task] = await db
+      .select()
+      .from(objectiveTasks)
+      .where(
+        and(
+          eq(objectiveTasks.id, body.data.taskId),
+          eq(objectiveTasks.objectiveId, params.data.objectiveId),
+        ),
+      );
+    if (!task)
+      return reply
+        .code(404)
+        .send(notFound('OBJECTIVE_TASK_NOT_FOUND', 'No se encontró la tarea del objetivo.'));
+    await db
+      .update(objectiveTasks)
+      .set({ completed: body.data.completed })
+      .where(eq(objectiveTasks.id, task.id));
+    return reply.send({ id: task.id, completed: body.data.completed });
   });
 
   app.post('/api/projects', async (request, reply) => {
