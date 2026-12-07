@@ -21,6 +21,21 @@ export type CreationTarget =
   | { kind: 'task'; branchId: string };
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
+export type ProjectView = 'status' | 'tree' | 'goal';
+export type ProjectAlternateViewProps = Pick<
+  ProjectTreeReadyProps,
+  | 'busy'
+  | 'collapsedBranchIds'
+  | 'onToggleBranch'
+  | 'onCreateChildBranch'
+  | 'onCreateTask'
+  | 'onOpenBranch'
+  | 'onUpdateTaskStatus'
+> & { view: 'tree' | 'goal'; tree: ProjectTree };
+export type ProjectViewContentProps = Omit<ProjectAlternateViewProps, 'view'>;
+export type ProjectGoalBranchProps = Omit<ProjectAlternateViewProps, 'view'> & {
+  branch: ProjectTree['branches'][number];
+};
 export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
 
 export type CreationFormValues =

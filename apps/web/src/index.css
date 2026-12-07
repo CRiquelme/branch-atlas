@@ -425,7 +425,7 @@ body {
   font-size: 14px;
 }
 .tree-toolbar {
-  min-height: 39px;
+  min-height: 72px;
   flex: none;
   border-bottom: 1px solid #e5e8ec;
   display: flex;
@@ -435,6 +435,38 @@ body {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.8px;
+}
+.tree-toolbar-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.view-toggle {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e2e6eb;
+  border-radius: 8px;
+  background: #f4f6f8;
+}
+.view-toggle button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #596474;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.view-toggle button.selected {
+  background: #fff;
+  color: #315dd6;
+  box-shadow: 0 1px 3px #17202a1c;
 }
 .tree-help {
   margin: 9px 0 14px;
@@ -475,6 +507,55 @@ body {
 }
 .tree-list {
   padding: 12px 0 20px;
+}
+.tree-view-list {
+  padding-top: 12px;
+}
+.goal-view {
+  padding: 12px 0 20px;
+}
+.goal-section {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid #e7e9ed;
+  border-radius: 8px;
+  background: #fff;
+}
+.goal-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 8px;
+  color: #263242;
+  font-size: 13px;
+}
+.goal-section h2 span {
+  margin-left: auto;
+  color: #626d7a;
+  font-size: 11px;
+  font-weight: 500;
+}
+.goal-section-help {
+  margin: 0 0 8px;
+  color: #626d7a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.goal-branch {
+  border-bottom: 1px solid #eff0f2;
+}
+.goal-branch-description {
+  margin: -2px 8px 8px 68px;
+  color: #626d7a;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.alternate-empty {
+  margin: 0;
+  padding: 10px 8px;
+  color: #626d7a;
+  font-size: 12px;
+  line-height: 1.5;
 }
 .project-section {
   margin: 0 0 14px;
@@ -1045,10 +1126,21 @@ body {
     padding-left: 10px;
   }
   .tree-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding: 8px 0;
+  }
+  .tree-toolbar-heading {
     align-items: flex-start;
     flex-direction: column;
-    gap: 4px;
-    padding: 8px 0;
+  }
+  .view-toggle {
+    width: 100%;
+  }
+  .view-toggle button {
+    flex: 1;
+    padding: 0 4px;
   }
   .tree-help {
     margin: 0;
@@ -1058,5 +1150,8 @@ body {
   }
   .task-row select {
     max-width: 115px;
+  }
+  .goal-branch-description {
+    margin-left: 43px;
   }
 }

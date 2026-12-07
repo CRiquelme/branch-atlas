@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { BranchNodeProps } from '../../types/index.js';
 
-export function renderBranchRow({
+export function BranchRow({
   branch,
   childBranches,
   isCollapsed,

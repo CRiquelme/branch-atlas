@@ -1,7 +1,8 @@
 import { CirclePlus, GitBranch } from 'lucide-react';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
-import { ProjectStatusSections } from './ProjectStatusSections.js';
+import { ProjectViewContent } from './ProjectViewContent.js';
+import { ProjectViewSelector } from './ProjectViewSelector.js';
 import type { ProjectTreeReadyProps } from '../../types/index.js';
 import {
   ScrollArea,
@@ -26,13 +27,13 @@ export function ProjectTreeReady({
   return (
     <>
       {renderProjectHeading({ tree, busy, onCreateRoot: createRoot })}
-      {renderTreeToolbar({ branchCount: tree.branches.length })}
+      <ProjectViewSelector branchCount={tree.branches.length} />
       {tree.branches.length === 0 ? (
         renderEmptyTree({ busy, onCreateRoot: createRoot })
       ) : (
         <ScrollArea className="branch-scroll-area">
           <ScrollAreaViewport className="branch-scroll-viewport" aria-label={messages.projectTree}>
-            <ProjectStatusSections
+            <ProjectViewContent
               tree={tree}
               busy={busy}
               collapsedBranchIds={collapsedBranchIds}
@@ -91,17 +92,6 @@ function renderEmptyTree({
       <Button variant="primary" disabled={busy} onClick={onCreateRoot}>
         <CirclePlus size={16} /> {messages.createFirstBranch}
       </Button>
-    </div>
-  );
-}
-
-function renderTreeToolbar({ branchCount }: { branchCount: number }) {
-  return (
-    <div className="tree-toolbar">
-      <span>
-        {messages.projectTree} <b>{messages.branchCount(branchCount)}</b>
-      </span>
-      <span className="tree-help">{messages.treeHelp}</span>
     </div>
   );
 }
