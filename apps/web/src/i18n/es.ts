@@ -6,6 +6,21 @@ export const messages = {
   projectHeading: 'PROYECTO',
   projectTree: 'ÁRBOL DEL PROYECTO',
   treeHelp: 'Expande las ramas para explorar tareas y subramas.',
+  sectionNames: {
+    active: 'Activas',
+    pending: 'Pendientes',
+    completed: 'Completas',
+  },
+  sectionHelp: {
+    active: 'Ramas con trabajo en curso o en revisión.',
+    pending: 'Ramas que todavía esperan trabajo.',
+    completed: 'Ramas con todas sus tareas completadas.',
+  },
+  sectionEmpty: {
+    active: 'Cuando una tarea comience o pase a revisión, la rama aparecerá aquí.',
+    pending: 'Crea una rama o añade una tarea para organizar el próximo trabajo.',
+    completed: 'Las ramas completadas aparecerán aquí.',
+  },
   branchCount: (count: number) => `${count} ramas`,
   branchTaskCount: (branches: number, tasks: number) => `${branches} subramas · ${tasks} tareas`,
   statusHeading: 'ESTADO',
