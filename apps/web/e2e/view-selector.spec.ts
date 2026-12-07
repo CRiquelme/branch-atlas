@@ -78,3 +78,15 @@ test('Por objetivo groups branches by their descriptions', async ({ page }) => {
   await expect(page.getByText('Objetivo pendiente', { exact: true })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/i);
 });
+
+test('all view choices fit the mobile viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  for (const view of ['Árbol', 'Por objetivo', 'Por estado']) {
+    await page.getByRole('button', { name: view }).click();
+    await expect(page.getByText(/Ramas agrupadas|Sigue las ramas|Agrupa las ramas/)).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true);
+  }
+});
