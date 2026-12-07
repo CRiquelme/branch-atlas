@@ -48,6 +48,7 @@ export function CreationDialog({
             </Dialog.Title>
             <Dialog.Close asChild>
               <Button type="button" className="icon-button" aria-label={messages.closeDialog}>
+                {/* eslint-disable-next-line react/jsx-max-depth -- Pendiente dividir la estructura del diálogo. */}
                 <X size={14} aria-hidden="true" />
               </Button>
             </Dialog.Close>
