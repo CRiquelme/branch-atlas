@@ -56,6 +56,12 @@ assert.match(
   'The local E2E fallback must avoid ports already used by development servers.',
 );
 
+assert.match(
+  readFileSync('apps/web/playwright.config.ts', 'utf8'),
+  /\.\.\.\(process\.env\.CI\s*\?\s*\{\s*workers:\s*1\s*\}\s*:\s*\{\s*\}\)/,
+  'Playwright must limit CI concurrency because E2E workers share Vite and API servers.',
+);
+
 const tempDir = mkdtempSync(join(tmpdir(), 'branchatlas-ci-lock-'));
 const repoDirs = [join(tempDir, 'repo-one'), join(tempDir, 'repo-two')];
 const lockScriptPath = join(process.cwd(), 'scripts/ci-local-lock.sh');
