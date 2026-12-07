@@ -139,6 +139,7 @@ body {
 }
 .project-list {
   display: grid;
+  align-content: start;
   gap: 3px;
   min-height: 0;
   flex: 1;
