@@ -1,3 +1,5 @@
+import { countMessages } from './es-counts';
+
 export const messages = {
   brandName: 'BranchAtlas',
   brandHome: 'BranchAtlas inicio',
@@ -64,8 +66,7 @@ export const messages = {
     pending: 'Crea una rama o añade una tarea para organizar el próximo trabajo.',
     completed: 'Las ramas completadas aparecerán aquí.',
   },
-  branchCount: (count: number) => `${count} ramas`,
-  branchTaskCount: (branches: number, tasks: number) => `${branches} subramas · ${tasks} tareas`,
+  ...countMessages,
   statusHeading: 'ESTADO',
   updatedOnSave: 'Actualizado al guardar',
   noBranches: 'Aún no hay ramas en este proyecto.',
