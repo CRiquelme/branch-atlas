@@ -53,6 +53,7 @@ export function CreationDialog({
               </Button>
             </Dialog.Close>
           </div>
+          <p className="dialog-help">{messages.dialogHelp(target.kind)}</p>
           {error ? (
             <div className="error-banner" role="alert">
               {error}
