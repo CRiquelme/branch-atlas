@@ -1,8 +1,0 @@
-[
-  "apps/web/src/features/creation/CreationDialog.tsx",
-  "apps/web/src/features/creation/CreationFields.tsx",
-  "apps/web/src/features/projects/hooks/useProjectMutations.test.tsx",
-  "apps/web/src/features/tree/BranchNode.tsx",
-  "apps/web/src/features/tree/ProjectTreeReady.tsx",
-  "apps/web/src/features/workspace/useWorkspace.ts"
-]

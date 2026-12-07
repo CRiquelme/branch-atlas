@@ -4,53 +4,75 @@ import { Textarea } from '../../components/ui/textarea.js';
 import { messages } from '../../i18n/es.js';
 import type { CreationFieldsProps } from '../../types/index.js';
 
-export function CreationFields({ target, parentBranchName }: CreationFieldsProps) {
-  if (target.kind === 'project') {
-    return (
-      <>
-        <Label>
-          {messages.name}
-          <Input
-            name="name"
-            required
-            maxLength={120}
-            autoFocus
-            placeholder={messages.projectPlaceholder}
-          />
-        </Label>
-        <Label>
-          {messages.description} <span className="optional">{messages.optional}</span>
-          <Textarea
-            name="description"
-            rows={3}
-            maxLength={2000}
-            placeholder={messages.goalPlaceholder}
-          />
-        </Label>
-      </>
-    );
+export function CreationFields(props: CreationFieldsProps) {
+  switch (props.target.kind) {
+    case 'project':
+      return renderProjectFields();
+    case 'root-branch':
+      return renderBranchFields();
+    case 'child-branch':
+      return renderBranchFields({
+        parentBranchName: props.parentBranchName ?? undefined,
+        showParentHint: true,
+      });
+    case 'task':
+      return renderTaskFields();
   }
+}
 
-  if (target.kind === 'root-branch' || target.kind === 'child-branch') {
-    return (
-      <>
-        <Label>
-          {messages.branchName}
-          <Input
-            name="name"
-            required
-            maxLength={120}
-            autoFocus
-            placeholder={messages.branchPlaceholder}
-          />
-        </Label>
-        {target.kind === 'child-branch' ? (
-          <p className="parent-hint">{messages.parentBranch(parentBranchName)}</p>
-        ) : null}
-      </>
-    );
-  }
+function renderProjectFields() {
+  return (
+    <>
+      <Label>
+        {messages.name}
+        <Input
+          name="name"
+          required
+          maxLength={120}
+          autoFocus
+          placeholder={messages.projectPlaceholder}
+        />
+      </Label>
+      <Label>
+        {messages.description} <span className="optional">{messages.optional}</span>
+        <Textarea
+          name="description"
+          rows={3}
+          maxLength={2000}
+          placeholder={messages.goalPlaceholder}
+        />
+      </Label>
+    </>
+  );
+}
 
+function renderBranchFields({
+  parentBranchName,
+  showParentHint = false,
+}: {
+  parentBranchName?: string | undefined;
+  showParentHint?: boolean;
+} = {}) {
+  return (
+    <>
+      <Label>
+        {messages.branchName}
+        <Input
+          name="name"
+          required
+          maxLength={120}
+          autoFocus
+          placeholder={messages.branchPlaceholder}
+        />
+      </Label>
+      {showParentHint ? (
+        <p className="parent-hint">{messages.parentBranch(parentBranchName ?? '')}</p>
+      ) : null}
+    </>
+  );
+}
+
+function renderTaskFields() {
   return (
     <>
       <Label>
