@@ -43,10 +43,10 @@ export function parseWorkflowTriggers(source) {
     if (indent === 0) break;
     if (indent !== 2) throw new Error(`unsupported trigger indentation on line ${cursor + 1}`);
     const event = line.match(
-      /^  (?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*:\s*(?:#.*)?$/,
+      /^ {2}(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*:\s*(?:#.*)?$/,
     );
     const listItem = line.match(
-      /^  -\s*(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*$/,
+      /^ {2}-\s*(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*$/,
     );
     if (event) triggers.push(event[1] ?? event[2] ?? event[3]);
     else if (listItem) triggers.push(listItem[1] ?? listItem[2] ?? listItem[3]);
@@ -81,7 +81,7 @@ async function main() {
       failed = true;
     }
   }
-  if (!failed) console.log(`Workflow trigger policy passed (${files.length} file(s)).`);
+  if (!failed) process.stdout.write(`Workflow trigger policy passed (${files.length} file(s)).\n`);
   else process.exitCode = 1;
 }
 

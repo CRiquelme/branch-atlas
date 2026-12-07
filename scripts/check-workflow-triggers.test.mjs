@@ -28,4 +28,4 @@ for (const source of [
   assert.throws(() => parseWorkflowTriggers(source));
 }
 
-console.log('Workflow trigger regression tests passed.');
+process.stdout.write('Workflow trigger regression tests passed.\n');
