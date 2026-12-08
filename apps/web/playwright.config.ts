@@ -10,6 +10,7 @@ const databasePath = resolve(tmpdir(), 'branchatlas-playwright-' + process.pid +
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
+  ...(process.env.CI ? { workers: 1 } : {}),
   retries: 0,
   timeout: 90_000,
   reporter: 'list',
