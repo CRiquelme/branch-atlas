@@ -4,4 +4,8 @@ Actualiza `resolver-pr` para leer el recibo local gitignored de `ci:local`, iden
 
 ## Reporte
 
-Pendiente.
+- Implementado en rama `tarea/029-resolver-pr-registro-local` (commit `56bfe97`).
+- PR: https://github.com/CRiquelme/branch-atlas/pull/36
+- Cambios: `tools/resolver-pr.mjs`, `tools/resolver-pr.test.mjs`, `scripts/ci-local.sh` (escribe `.ci-local-receipts/<sha>.json` con `sha/result/durationSeconds/attempts/finishedAt`, trap en fallo), `.gitignore` agrega `.ci-local-receipts/`, `package.json` agrega script `resolver-pr` y test en `check:private-patterns`.
+- Evidencia: `node tools/resolver-pr.test.mjs` OK; `pnpm check:private-patterns` OK; `pnpm lint` OK; `pnpm typecheck` OK. Push realizado; pre-push hooks ejecutados en el flujo de push.
+- Nota: no merge desde este hilo; revisión visual (skill `revisar`) no aplica directamente a cambios de tooling/scripts.
