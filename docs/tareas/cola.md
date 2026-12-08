@@ -1,14 +1,15 @@
 # Cola de tareas Roadmap
 # Campos: nnn, archivo, depende-de, toca, estado, hilo, rama
-# estado: pendiente | en-curso | hecha | bloqueada
+# estado: pendiente | en-curso | hecha | bloqueada | cancelada
 
 - nnn: 026
   archivo: docs/tareas/026-diseno-paper-b-c.md
   depende-de: —
   toca: apps/web/src/**,apps/web/e2e/**,docs/decisiones/**
-  estado: bloqueada
+  estado: cancelada
   hilo: —
   rama: tarea/026-diseno-paper-b-c
+  nota: Cancelada por decisión del CTO; reemplazada por el bloque Doop 032 -> 033.
 
 - nnn: 027
   archivo: docs/tareas/027-guard-actions-no-triggers.md
@@ -65,3 +66,11 @@
   estado: pendiente
   hilo: —
   rama: tarea/034-regla-revision-ui-doop
+
+- nnn: 035
+  archivo: docs/tareas/035-014b-componentes-restantes.md
+  depende-de: 014a
+  toca: apps/web/src/**,apps/web/e2e/**
+  estado: pendiente
+  hilo: —
+  rama: tarea/035-014b-componentes-restantes
