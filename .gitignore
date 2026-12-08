@@ -42,3 +42,6 @@ test-results/
 
 # Local task queue and reports
 docs/tareas/
+
+# CI local receipts (gitignored)
+.ci-local-receipts/

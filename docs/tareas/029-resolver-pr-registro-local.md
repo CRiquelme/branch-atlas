@@ -4,4 +4,7 @@ Actualiza `resolver-pr` para leer el recibo local gitignored de `ci:local`, iden
 
 ## Reporte
 
-Pendiente.
+- Implementado en rama `tarea/029-resolver-pr-registro-local` (SHA trabajo: ver `git rev-parse HEAD`).
+- Cambios: `tools/resolver-pr.mjs`, `tools/resolver-pr.test.mjs`, `scripts/ci-local.sh` (escribe `.ci-local-receipts/<sha>.json` con `sha/result/durationSeconds/attempts/finishedAt`, trap en fallo), `.gitignore` agrega `.ci-local-receipts/`, `package.json` agrega script `resolver-pr` y test en `check:private-patterns`.
+- Evidencia: `node tools/resolver-pr.test.mjs` OK; `pnpm check:private-patterns` OK; `pnpm lint` OK; `pnpm typecheck` OK.
+- Pendiente para cierre: PR abierto/referenciado y verificación final según flujo del repo (no merge desde este hilo).

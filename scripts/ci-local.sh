@@ -1,11 +1,39 @@
 #!/usr/bin/env bash
 set -euo pipefail
 source scripts/ci-local-lock.sh
+
+CI_LOCAL_SHA="${CI_LOCAL_SHA:-$(git rev-parse HEAD)}"
+CI_LOCAL_ATTEMPT="${CI_LOCAL_ATTEMPT:-1}"
+RECEIPTS_DIR=".ci-local-receipts"
+mkdir -p "$RECEIPTS_DIR"
+
+write_receipt() {
+  local result="$1"
+  local duration="$2"
+  node -e "
+    const fs = require('fs');
+    const p = process.env.RECEIPT_PATH;
+    const data = {
+      sha: process.env.CI_LOCAL_SHA,
+      result: process.env.RECEIPT_RESULT,
+      durationSeconds: Number(process.env.RECEIPT_DURATION || '0'),
+      attempts: Number(process.env.CI_LOCAL_ATTEMPT || '1'),
+      finishedAt: new Date().toISOString(),
+    };
+    fs.mkdirSync(require('path').dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n');
+  "
+}
+
+RECEIPT_PATH="$RECEIPTS_DIR/$CI_LOCAL_SHA.json"
+export RECEIPT_PATH CI_LOCAL_SHA CI_LOCAL_ATTEMPT
+
+trap 'code=$?; RECEIPT_RESULT=fail RECEIPT_DURATION="$SECONDS" write_receipt fail "$SECONDS"; exit $code' ERR
+
 requested_api_port="${API_PORT:-}"
 requested_web_port="${WEB_PORT:-}"
 api_port="${API_PORT:-3201}"
 web_port="${WEB_PORT:-5273}"
-playwright_image="mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5"
 export API_PORT="$api_port" WEB_PORT="$web_port"
 pnpm format:check
 gitleaks git --config .gitleaks.toml --redact --log-opts="origin/main..HEAD"
@@ -17,7 +45,6 @@ pnpm check:ports
 pnpm check:eslint-rules
 pnpm lint
 pnpm typecheck
-# Keep workspace test processes sequential to avoid starving Vitest workers in constrained WSL/Docker runs.
 pnpm --recursive --workspace-concurrency=1 --if-present test
 pnpm --filter @branchatlas/web test:coverage
 pnpm build
@@ -64,3 +91,5 @@ if [[ -n "${PR_NUMBER:-}" ]]; then
 else
   echo "PR comment privacy preflight skipped; PR_NUMBER is unset."
 fi
+
+RECEIPT_RESULT=pass RECEIPT_DURATION="$SECONDS" write_receipt pass "$SECONDS"
