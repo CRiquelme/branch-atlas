@@ -16,6 +16,23 @@ async function workflowFiles(directory) {
   return files;
 }
 
+function parseInlineTriggers(inline) {
+  const scalar = inline.match(/^(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))$/);
+  if (scalar) return [scalar[1] ?? scalar[2] ?? scalar[3]];
+  const list = inline.match(/^\[(.*)\]$/);
+  if (!list) return null;
+  const inner = list[1].trim();
+  if (inner === '') return [];
+  const items = [];
+  for (const part of inner.split(',')) {
+    const trimmed = part.trim();
+    const item = trimmed.match(/^(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))$/);
+    if (!item) return null;
+    items.push(item[1] ?? item[2] ?? item[3]);
+  }
+  return items;
+}
+
 export function parseWorkflowTriggers(source) {
   const lines = source.split(/\r?\n/);
   const triggerLines = [];
@@ -29,10 +46,12 @@ export function parseWorkflowTriggers(source) {
   const { index, inline } = triggerLines[0];
   if (inline === '{}' || inline === '') {
     if (inline === '{}') return [];
-  } else if (inline === 'workflow_dispatch' || inline === '[workflow_dispatch]') {
-    return ['workflow_dispatch'];
   } else {
-    throw new Error(`unsupported trigger declaration: ${inline}`);
+    const inlineTriggers = parseInlineTriggers(inline);
+    if (inlineTriggers === null) {
+      throw new Error(`unsupported trigger declaration: ${inline}`);
+    }
+    return inlineTriggers;
   }
 
   const triggers = [];
@@ -41,9 +60,15 @@ export function parseWorkflowTriggers(source) {
     if (!line.trim() || line.trimStart().startsWith('#')) continue;
     const indent = line.match(/^ */)[0].length;
     if (indent === 0) break;
+    if (indent > 2) {
+      if (triggers.length === 0) {
+        throw new Error(`unsupported trigger indentation on line ${cursor + 1}`);
+      }
+      continue;
+    }
     if (indent !== 2) throw new Error(`unsupported trigger indentation on line ${cursor + 1}`);
     const event = line.match(
-      /^ {2}(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*:\s*(?:#.*)?$/,
+      /^ {2}(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*:.*$/,
     );
     const listItem = line.match(
       /^ {2}-\s*(?:'([A-Za-z0-9_-]+)'|"([A-Za-z0-9_-]+)"|([A-Za-z0-9_-]+))\s*$/,
@@ -69,10 +94,9 @@ async function main() {
   for (const file of files) {
     try {
       const triggers = parseWorkflowTriggers(await readFile(file, 'utf8'));
-      const forbidden = triggers.filter((event) => event !== 'workflow_dispatch');
-      if (forbidden.length > 0) {
+      if (triggers.length > 0) {
         console.error(
-          `${path.relative(process.cwd(), file)}: forbidden triggers: ${forbidden.join(', ')}`,
+          `${path.relative(process.cwd(), file)}: forbidden triggers: ${triggers.join(', ')}`,
         );
         failed = true;
       }
