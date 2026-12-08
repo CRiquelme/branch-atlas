@@ -33,3 +33,4 @@ CI = solo pnpm ci:local; GitHub Actions está desactivado, no lo uses
 - No hacer commit hasta revisar los archivos preparados, secretos, datos privados y exclusiones. No incluir `.env`, llaves, tokens, perfiles locales, archivos de editor ni salidas generadas.
 - No usar `git push --force`. No hacer merge sin revisión y pruebas satisfactorias.
 - Las tareas técnicas deben tener criterios de aceptación observables y verificaciones correspondientes. No dar una tarea por completa solo porque compila; ejecutar pruebas del flujo y persistencia pertinentes.
+- el workflow de GitHub Actions esta desactivado a proposito; nunca lo reactives
