@@ -5,10 +5,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const script = readFileSync('scripts/ci-local.sh', 'utf8');
+const playwrightConfig = readFileSync('apps/web/playwright.config.ts', 'utf8');
 assert.match(
   script,
   /pnpm --recursive --workspace-concurrency=1 --if-present test/,
   'ci:local must run workspace unit-test suites sequentially to protect worker startup under constrained environments',
+);
+assert.match(
+  playwrightConfig,
+  /\.\.\.\(process\.env\.CI\s*\?\s*\{\s*workers:\s*1\s*\}\s*:\s*\{\}\)/,
+  'Playwright must use one worker in constrained CI runs to keep API requests within their timeouts.',
 );
 assert.match(
   script,
