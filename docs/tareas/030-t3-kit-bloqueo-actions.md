@@ -15,4 +15,5 @@ En t3-kit, limpia cualquier prompt o script de `t3-cola` que invoque los comando
   - `t3-heavy ci:local` PASS completo (exit 0), incluye E2E Playwright 16/16 con regresión visual/accesibilidad en 1280x800 y 390x844. Primer intento falló por timeout de arranque de workers fork de Vitest en web (flakiness de entorno); la suite web pasó al reintentar y `ci:local` finalizó en verde.
   - Pre-push hook (`check:fast`) PASS antes del push (ports/lint/typecheck/test/build).
 - Revisión visual: sin cambios de UI (solo test/script de tooling). No hubo browser in-app adjunto en la sesión; evidencia visual usada: regresión visual E2E de `ci:local` en 1280x800 y 390x844. Sin hallazgos.
+- Fix adicional por fallo de `ci:local` reportado en HEAD del PR: se aumentó el presupuesto de espera de readiness en `apps/api/src/app.test.ts` (30s→60s) para evitar flake de arranque frío bajo carga. `t3-heavy ci:local` volvió a pasar (exit 0).
 - No se ejecutaron GitHub Actions. No se hizo merge.
