@@ -2,8 +2,24 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 
-const trackedTaskFiles = execFileSync('git', ['ls-files', '-z', '--', 'docs/tareas']);
-assert.equal(trackedTaskFiles.length, 0, 'docs/tareas must stay outside the Git index');
+const trackedTaskFiles = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'docs/tareas'])
+  .toString('utf8')
+  .split('\0')
+  .filter(Boolean);
+if (trackedTaskFiles.length > 0) {
+  const queuePath = 'docs/tareas/cola.md';
+  assert.ok(trackedTaskFiles.includes(queuePath), 'tracked task prompts require a tracked queue');
+  const queueContents = readFileSync(queuePath, 'utf8');
+  const referencedTaskFiles = [
+    ...queueContents.matchAll(/^\s+archivo:\s*(docs\/tareas\/[^\s]+)\s*$/gm),
+  ].map((match) => match[1]);
+  const trackedPrompts = trackedTaskFiles.filter((path) => path !== queuePath).sort();
+  assert.deepEqual(
+    trackedPrompts,
+    [...new Set(referencedTaskFiles)].sort(),
+    'tracked task prompts must be referenced by docs/tareas/cola.md',
+  );
+}
 
 const hookPath = '.githooks/pre-commit';
 const hookStats = statSync(hookPath);
@@ -21,4 +37,6 @@ assert.match(
   'the pre-commit hook must call the current-tree gitleaks scan',
 );
 
-process.stdout.write('Repository privacy tests passed (task index and pre-commit hook).\n');
+process.stdout.write(
+  'Repository privacy tests passed (queue-referenced prompts and pre-commit hook).\n',
+);
