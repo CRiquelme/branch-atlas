@@ -1,0 +1,75 @@
+--- a/cola-dispatcher.py
++++ b/cola-dispatcher.py
+@@ -51,0 +52,12 @@
++def resolve_t3_executable(name, local_bin=None, lookup=shutil.which):
++    """Resolve kit wrappers without depending on an interactive PATH."""
++    local_bin = Path(local_bin) if local_bin is not None else Path.home() / ".local/bin"
++    candidate = local_bin / name
++    if candidate.is_file() and os.access(candidate, os.X_OK):
++        return str(candidate)
++    resolved = lookup(name)
++    if resolved:
++        return resolved
++    raise FileNotFoundError("could not resolve T3 executable: " + name)
++
++
+@@ -1206 +1226 @@
+-        result = subprocess.run(["t3-heavy", "ci:local"], cwd=str(worktree),
++        result = subprocess.run([resolve_t3_executable("t3-heavy"), "ci:local"], cwd=str(worktree),
+@@ -1308 +1329 @@
+-    command = ["t3-merge-guard", str(number), "--repo", repository,
++    command = [resolve_t3_executable("t3-merge-guard"), str(number), "--repo", repository,
+@@ -2264,0 +2295,22 @@
++        minimal_bin = root / "local-bin"
++        minimal_bin.mkdir()
++        heavy_mock = minimal_bin / "t3-heavy"
++        guard_mock = minimal_bin / "t3-merge-guard"
++        for executable in (heavy_mock, guard_mock):
++            executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
++            executable.chmod(0o700)
++        prior_path = os.environ.get("PATH")
++        os.environ["PATH"] = "/usr/bin:/bin"
++        try:
++            missing_from_path = lambda _name: None
++            resolved_heavy = resolve_t3_executable(
++                "t3-heavy", local_bin=minimal_bin, lookup=missing_from_path)
++            resolved_guard = resolve_t3_executable(
++                "t3-merge-guard", local_bin=minimal_bin, lookup=missing_from_path)
++            if resolved_heavy != str(heavy_mock) or resolved_guard != str(guard_mock):
++                raise AssertionError("kit wrappers must resolve with a minimal PATH")
++        finally:
++            if prior_path is None:
++                os.environ.pop("PATH", None)
++            else:
++                os.environ["PATH"] = prior_path
+@@ -2533 +2585 @@
+-        expected_merge = (["t3-merge-guard", "42", "--repo", "owner/repo",
++        expected_merge = ([str(Path.home() / ".local/bin/t3-merge-guard"), "42", "--repo", "owner/repo",
+@@ -2537,0 +2590,27 @@
++        # Exercise the local CI wrapper dispatch with a minimal service-like PATH.
++        prior_path = os.environ.get("PATH")
++        os.environ["PATH"] = "/usr/bin:/bin"
++        old_prepare_ci_worktree = globals()["prepare_ci_worktree"]
++        original_subprocess_run = subprocess.run
++        ci_calls = []
++        def fake_ci_run(args, **kwargs):
++            ci_calls.append(list(args))
++            if args[:4] == ["git", "-C", str(registry_repo), "rev-parse"]:
++                return subprocess.CompletedProcess(args, 0, stdout=tested_sha + "\n", stderr="")
++            return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
++        try:
++            globals()["prepare_ci_worktree"] = lambda *_args, **_kwargs: registry_repo
++            subprocess.run = fake_ci_run
++            ci_record = run_ci_local_for_head(registry_repo, "task", tested_sha)
++        finally:
++            globals()["prepare_ci_worktree"] = old_prepare_ci_worktree
++            subprocess.run = original_subprocess_run
++            if prior_path is None:
++                os.environ.pop("PATH", None)
++            else:
++                os.environ["PATH"] = prior_path
++        if not ci_record or ci_record.get("result") != "PASS" or not ci_calls:
++            raise AssertionError("minimal PATH local ci:local dispatch must preserve the receipt")
++        if [str(Path.home() / ".local/bin/t3-heavy"), "ci:local"] not in [call[:2] for call in ci_calls]:
++            raise AssertionError("queue local ci:local must resolve t3-heavy outside PATH")
++
