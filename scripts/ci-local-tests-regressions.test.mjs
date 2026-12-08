@@ -43,8 +43,18 @@ assert.match(
 );
 assert.match(
   script,
-  /docker run[\s\S]*pnpm install --frozen-lockfile --store-dir=\/opt\/branchatlas-pnpm-store[\s\S]*\n\s{2}git diff --exit-code -- pnpm-lock\.yaml/,
-  'ci:local must fail when frozen installation changes the lockfile.',
+  /docker run[\s\S]*pnpm install --frozen-lockfile --store-dir=\/opt\/branchatlas-pnpm-store/,
+  'The Docker E2E path must install dependencies with a frozen lockfile.',
+);
+assert.match(
+  script,
+  /else\n\s+pnpm install --frozen-lockfile\n\s+local_playwright_version=/,
+  'The local E2E path must install dependencies with a frozen lockfile when Docker is unavailable.',
+);
+assert.match(
+  script,
+  /\nfi\n+git diff --exit-code -- pnpm-lock\.yaml\n/,
+  'ci:local must fail when frozen installation changes the lockfile in either E2E mode.',
 );
 assert.match(
   JSON.parse(readFileSync('apps/web/package.json', 'utf8')).scripts['test:coverage'],
