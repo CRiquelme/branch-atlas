@@ -61,6 +61,8 @@ function props(onOpenBranch: ProjectViewContentProps['onOpenBranch']): ProjectVi
     tree,
     busy: false,
     collapsedBranchIds: new Set(),
+    selectedNode: null,
+    onSelectNode: vi.fn(),
     onToggleBranch: vi.fn(),
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),

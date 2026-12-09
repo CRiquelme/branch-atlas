@@ -3,6 +3,7 @@ import { countMessages } from './es-counts';
 import { explorationMessages } from './es-exploration';
 import { headerMessages } from './es-header';
 import { inspectorMessages } from './es-inspector';
+import { treeMessages } from './es-tree.js';
 
 export const messages = {
   ...headerMessages,
@@ -146,4 +147,5 @@ export const messages = {
   creationFailed: 'No se pudo guardar el cambio.',
   creationValidation: 'Revisa los datos e intenta nuevamente.',
   branchCreateFailed: 'La API no devolvió la rama creada.',
+  ...treeMessages,
 } as const;

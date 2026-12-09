@@ -15,6 +15,8 @@ export function ProjectStatusSections(props: ProjectStatusSectionsProps) {
   const treeProps = {
     branches: props.tree.branches,
     collapsedBranchIds: props.collapsedBranchIds,
+    selectedNode: props.selectedNode,
+    onSelectNode: props.onSelectNode,
     onToggleBranch: props.onToggleBranch,
     onCreateChildBranch: props.onCreateChildBranch,
     onCreateTask: props.onCreateTask,

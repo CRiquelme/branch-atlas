@@ -1,5 +1,6 @@
 import type { ProjectTree, TaskStatus } from '@branchatlas/shared';
 
+export type SelectedNode = { kind: 'branch'; id: string } | { kind: 'task'; id: string } | null;
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
 export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
 export type ProjectView = 'status' | 'tree' | 'goal' | 'canvas';
@@ -21,6 +22,8 @@ export type ProjectAlternateViewProps = {
   tree: ProjectTree;
   busy: boolean;
   collapsedBranchIds: Set<string>;
+  selectedNode: SelectedNode;
+  onSelectNode: (node: SelectedNode) => void;
   onToggleBranch: (branchId: string) => void;
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
@@ -40,6 +43,8 @@ export type ProjectTreeItemsProps = Pick<
   | 'tree'
   | 'busy'
   | 'collapsedBranchIds'
+  | 'selectedNode'
+  | 'onSelectNode'
   | 'onToggleBranch'
   | 'onCreateChildBranch'
   | 'onCreateTask'
@@ -56,6 +61,8 @@ export type ProjectStatusSectionsProps = Pick<
   | 'tree'
   | 'busy'
   | 'collapsedBranchIds'
+  | 'selectedNode'
+  | 'onSelectNode'
   | 'onToggleBranch'
   | 'onCreateChildBranch'
   | 'onCreateTask'

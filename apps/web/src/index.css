@@ -553,7 +553,15 @@ body {
 .exploration-controls button {
   cursor: pointer;
 }
-.exploration-content.is-compact .branch-node {
+.instrument-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(var(--ui-size-245px), var(--ui-size-320px));
+  gap: var(--ui-size-16px);
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+}
+.branch-node {
   margin-block: var(--ui-size-4px);
 }
 .exploration-content.is-compact .branch-row,
@@ -1318,6 +1326,9 @@ body {
     width: 100%;
     min-width: 0;
   }
+  .instrument-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .tree-toolbar-heading {
     width: 100%;
     flex: none;
@@ -1372,6 +1383,89 @@ body {
 }
 .inspector-panel {
   min-width: 0;
+}
+.instrument-inspector-panel {
+  border: var(--ui-size-1px) solid var(--ui-color-e7e9ed);
+  border-radius: var(--ui-size-8px);
+  background: var(--ui-color-fff);
+  padding: var(--ui-size-16px);
+  min-height: 0;
+  overflow: auto;
+}
+.inspector-body {
+  margin-top: var(--ui-size-10px);
+  display: grid;
+  gap: var(--ui-size-10px);
+}
+.inspector-kind {
+  margin: 0;
+  color: var(--ui-color-66717f);
+  font-size: var(--ui-size-11px);
+}
+.inspector-title {
+  margin: 0;
+  color: var(--ui-color-263242);
+  font-size: var(--ui-size-16px);
+}
+.inspector-meta {
+  margin: 0;
+  display: grid;
+  gap: var(--ui-size-8px);
+}
+.inspector-meta div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ui-size-10px);
+  font-size: var(--ui-size-12px);
+}
+.inspector-meta dt {
+  color: var(--ui-color-66717f);
+}
+.inspector-meta dd {
+  margin: 0;
+  color: var(--ui-color-344054);
+  font-weight: 600;
+  text-align: right;
+}
+.dependency-map {
+  display: grid;
+  grid-template-columns: var(--ui-size-24px) minmax(0, 1fr);
+  gap: var(--ui-size-8px);
+  align-items: start;
+}
+.dependency-connectors {
+  width: var(--ui-size-24px);
+  height: auto;
+  color: var(--ui-color-6079bb);
+  overflow: visible;
+}
+.dependency-connectors path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.branch-row.selected,
+.task-row.selected {
+  background: var(--ui-color-edf2ff);
+  box-shadow: inset var(--ui-size-3px) 0 0 var(--ui-color-4169de);
+}
+.task-select {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--ui-size-24px);
+  height: var(--ui-size-28px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-size-5px);
+  background: transparent;
+  cursor: pointer;
+}
+.task-select:focus-visible {
+  outline: var(--ui-size-2px) solid var(--ui-color-4169de);
+  outline-offset: var(--ui-size-2px);
 }
 .inspector-section {
   padding: var(--ui-size-14px) 0;

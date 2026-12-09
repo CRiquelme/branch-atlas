@@ -1,6 +1,7 @@
 import type { Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
 import type { useProjectMutations } from '../features/projects/hooks/useProjectMutations.js';
 import type { useWorkspace } from '../features/workspace/useWorkspace.js';
+import type { SelectedNode } from './tree-view.types.js';
 
 export type {
   ApiError,
@@ -34,6 +35,7 @@ export type {
   ProjectGoalBranchProps,
   ProjectStatusSectionsProps,
   ProjectTreeItemsProps,
+  SelectedNode,
   ProjectView,
   ProjectViewContentProps,
 } from './tree-view.types.js';
@@ -63,6 +65,8 @@ export type ProjectTreeViewProps = {
   error: string;
   busy: boolean;
   collapsedBranchIds: Set<string>;
+  selectedNode: SelectedNode;
+  onSelectNode: (node: SelectedNode) => void;
   onToggleBranch: (branchId: string) => void;
   onCreateRootBranch: (trigger: HTMLElement) => void;
   onCreateProject: (trigger: HTMLElement) => void;
@@ -79,6 +83,8 @@ export type BranchNodeProps = {
   branch: ProjectTree['branches'][number];
   branches: ProjectTree['branches'];
   collapsedBranchIds: Set<string>;
+  selectedNode: SelectedNode;
+  onSelectNode: (node: SelectedNode) => void;
   onToggleBranch: (branchId: string) => void;
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
@@ -89,11 +95,38 @@ export type BranchNodeProps = {
   focusContextIds?: Set<string> | undefined;
 };
 
+export type BranchRowProps = {
+  branch: ProjectTree['branches'][number];
+  childBranches: ProjectTree['branches'];
+  isCollapsed: boolean;
+  isSelected: boolean;
+  toggle: () => void;
+  onSelect: () => void;
+  createChild: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onOpenBranch: () => void;
+  disabled: boolean;
+};
+
+export type BranchChildrenProps = BranchNodeProps & {
+  childBranches: BranchNodeProps['branches'];
+  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
+};
+
 export type TaskRowProps = {
   task: Task;
+  selected: boolean;
+  onSelect: () => void;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
   onOpenTask: (taskId: string) => void;
   disabled: boolean;
+};
+
+export type ProjectInspectorProps = {
+  tree: ProjectTree;
+  selectedNode: SelectedNode;
+  onOpenBranch: (branchId: string) => void;
+  onSelectNode: (node: SelectedNode) => void;
 };
 
 export type InspectorProps = {
