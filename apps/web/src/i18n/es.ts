@@ -1,5 +1,5 @@
-import { countMessages } from './es-counts';
 import { canvasMessages, projectViews, viewHelp } from './es-views';
+import { countMessages } from './es-counts';
 
 export const messages = {
   brandName: 'BranchAtlas',
