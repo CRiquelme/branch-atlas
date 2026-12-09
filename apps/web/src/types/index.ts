@@ -69,6 +69,7 @@ export type ProjectTreeViewProps = {
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onRetry: () => void;
   onDismissError: () => void;
@@ -82,6 +83,7 @@ export type BranchNodeProps = {
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   disabled: boolean;
   focusContextIds?: Set<string> | undefined;
@@ -90,14 +92,16 @@ export type BranchNodeProps = {
 export type TaskRowProps = {
   task: Task;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
+  onOpenTask: (taskId: string) => void;
   disabled: boolean;
 };
 
-export type BranchDetailSheetProps = {
+export type InspectorProps = {
   tree: ProjectTree;
-  branchId: string;
+  selection: { kind: 'branch'; id: string } | { kind: 'task'; id: string };
   onClose: () => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
 };
 
 export type LoadErrorStateProps = { onRetry: () => void };
@@ -109,6 +113,7 @@ export type ProjectTreeReadyProps = Omit<
 > & {
   tree: ProjectTree;
 };
+
 export type CreationDialogProps = {
   target: CreationTarget;
   busy: boolean;

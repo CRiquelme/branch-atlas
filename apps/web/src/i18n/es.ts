@@ -2,6 +2,7 @@ import { canvasMessages, projectViews, viewHelp } from './es-views';
 import { countMessages } from './es-counts';
 import { explorationMessages } from './es-exploration';
 import { headerMessages } from './es-header';
+import { inspectorMessages } from './es-inspector';
 
 export const messages = {
   ...headerMessages,
@@ -65,8 +66,7 @@ export const messages = {
     completed: 'Las ramas completadas aparecerán aquí.',
   },
   ...countMessages,
-  statusHeading: 'ESTADO',
-  updatedOnSave: 'Actualizado al guardar',
+  ...inspectorMessages,
   noBranches: 'Aún no hay ramas en este proyecto.',
   createFirstBranch: 'Crear primera rama',
   noBranchHeading: 'Empieza por una rama',

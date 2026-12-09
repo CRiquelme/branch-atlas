@@ -61,6 +61,7 @@ function contentProps(overrides: Partial<ProjectViewContentProps> = {}): Project
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
     onOpenBranch: vi.fn(),
+    onOpenTask: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
     ...overrides,
   };
@@ -80,6 +81,7 @@ function viewProps(overrides: Partial<ProjectTreeViewProps> = {}): ProjectTreeVi
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
     onOpenBranch: vi.fn(),
+    onOpenTask: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
     onRetry: vi.fn(),
     onDismissError: vi.fn(),

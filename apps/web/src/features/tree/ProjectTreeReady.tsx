@@ -16,6 +16,7 @@ export function ProjectTreeReady({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
 }: ProjectTreeReadyProps) {
   const [query, setQuery] = useState('');
@@ -54,6 +55,7 @@ export function ProjectTreeReady({
           onCreateChildBranch={onCreateChildBranch}
           onCreateTask={onCreateTask}
           onOpenBranch={onOpenBranch}
+          onOpenTask={onOpenTask}
           onUpdateTaskStatus={onUpdateTaskStatus}
           query={query}
           branchFilter={branchFilter}

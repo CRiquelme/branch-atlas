@@ -50,6 +50,7 @@ function props(overrides: Partial<ProjectViewContentProps> = {}): ProjectViewCon
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
     onOpenBranch: vi.fn(),
+    onOpenTask: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
     ...overrides,
   };

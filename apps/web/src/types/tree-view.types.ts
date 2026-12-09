@@ -25,6 +25,7 @@ export type ProjectAlternateViewProps = {
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   focusContextIds?: Set<string> | undefined;
 };
@@ -43,6 +44,7 @@ export type ProjectTreeItemsProps = Pick<
   | 'onCreateChildBranch'
   | 'onCreateTask'
   | 'onOpenBranch'
+  | 'onOpenTask'
   | 'onUpdateTaskStatus'
 > &
   Pick<ProjectViewContentProps, 'query' | 'branchFilter' | 'focusBranchId' | 'compact'>;
@@ -58,5 +60,6 @@ export type ProjectStatusSectionsProps = Pick<
   | 'onCreateChildBranch'
   | 'onCreateTask'
   | 'onOpenBranch'
+  | 'onOpenTask'
   | 'onUpdateTaskStatus'
 > & { focusContextIds?: Set<string> | undefined };

@@ -3,7 +3,7 @@ import { Label } from '../../components/ui/label.js';
 import { messages } from '../../i18n/es.js';
 import type { TaskRowProps } from '../../types/index.js';
 
-export function TaskRow({ task, onStatusChange, disabled }: TaskRowProps) {
+export function TaskRow({ task, onStatusChange, onOpenTask, disabled }: TaskRowProps) {
   const changeStatus = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const parsed = TaskStatusSchema.safeParse(event.target.value);
     if (parsed.success) onStatusChange(task.id, parsed.data);
@@ -13,7 +13,9 @@ export function TaskRow({ task, onStatusChange, disabled }: TaskRowProps) {
     <article className="task-row">
       <span className={`task-status-dot status-${task.status}`} />
       <div className="task-copy">
-        <strong>{task.title}</strong>
+        <button type="button" className="task-open-button" onClick={() => onOpenTask(task.id)}>
+          {task.title}
+        </button>
         {task.description ? <p>{task.description}</p> : null}
       </div>
       <Label className="sr-only" htmlFor={`status-${task.id}`}>
