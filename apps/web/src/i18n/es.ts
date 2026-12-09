@@ -1,9 +1,11 @@
 import { countMessages } from './es-counts';
-import { headerMessages } from './es-header';
 import { canvasMessages, projectViews, viewHelp } from './es-views';
 
 export const messages = {
-  ...headerMessages,
+  brandName: 'BranchAtlas',
+  brandHome: 'BranchAtlas inicio',
+  headerNote: 'Un mapa claro para el trabajo en curso',
+  newProject: 'Nuevo proyecto',
   objectives: 'Objetivos',
   objectivesHelp: 'Define resultados concretos y sigue su checklist de trabajo.',
   newObjective: 'Nuevo objetivo',
