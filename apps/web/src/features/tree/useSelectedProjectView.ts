@@ -12,6 +12,14 @@ export function useSelectedProjectView() {
 }
 
 function readProjectView(): ProjectView {
-  const view = new URLSearchParams(window.location.search).get('vista');
-  return view === 'arbol' ? 'tree' : view === 'objetivo' ? 'goal' : 'status';
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('vista');
+  const proposal = params.get('propuesta');
+  return proposal === 'lienzo' || (proposal === null && view === 'lienzo')
+    ? 'canvas'
+    : view === 'arbol'
+      ? 'tree'
+      : view === 'objetivo'
+        ? 'goal'
+        : 'status';
 }
