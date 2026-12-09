@@ -15,14 +15,19 @@ export type {
 } from '@branchatlas/shared';
 
 export type CreationTarget =
-  | { kind: 'project' }
-  | { kind: 'root-branch' }
+  | { kind: 'project' | 'root-branch' }
   | { kind: 'child-branch'; parentBranchId: string }
   | { kind: 'task'; branchId: string };
+
+export type CreationFormValues =
+  | { kind: 'project'; name: string; description?: string }
+  | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
+  | { kind: 'task'; branchId: string; title: string; description?: string };
 
 export type {
   BranchFilter,
   BranchSectionStatus,
+  BranchStatusSignals,
   ExplorationControlState,
   ExplorationOptions,
   ProjectAlternateViewProps,
@@ -31,7 +36,7 @@ export type {
   ProjectTreeItemsProps,
   ProjectView,
   ProjectViewContentProps,
-} from '../features/tree/tree-view.types.js';
+} from './tree-view.types.js';
 
 export type ProjectSidebarProps = {
   projects: Project[];

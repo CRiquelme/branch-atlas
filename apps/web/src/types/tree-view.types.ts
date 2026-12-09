@@ -1,6 +1,7 @@
 import type { ProjectTree, TaskStatus } from '@branchatlas/shared';
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
+export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
 export type ProjectView = 'status' | 'tree' | 'goal' | 'canvas';
 export type BranchFilter = 'all' | 'root' | 'child';
 export type ExplorationOptions = {
