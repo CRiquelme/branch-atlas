@@ -496,7 +496,7 @@ describe('BranchAtlas API', () => {
       // The API is started twice in this test. Allow cold TypeScript startup
       // under concurrent workspace tests, and poll at a steady interval even
       // when the socket answers before the health route is ready.
-      for (let attempt = 0; attempt < 300; attempt += 1) {
+      for (let attempt = 0; attempt < 600; attempt += 1) {
         if (child.exitCode !== null) throw new Error('API process exited before becoming ready');
         try {
           const health = await fetch(`http://127.0.0.1:${port}/api/health`);
