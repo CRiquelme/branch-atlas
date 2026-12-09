@@ -1,0 +1,82 @@
+export const theme = {
+  color: {
+    canvas: '#0d1015',
+    surface: '#121821',
+    surface2: '#171f2a',
+    surface3: '#1d2733',
+    line: '#232e3b',
+    lineStrong: '#30404f',
+    text: '#e7edf5',
+    textMuted: '#93a1b2',
+    textFaint: '#5d6b7c',
+    accent: '#3ed6c2',
+    accentSoft: '#62e8d6',
+    status: {
+      pending: '#93a1b2',
+      working: '#4fb6ff',
+      review: '#f2c14e',
+      blocked: '#ff7f8f',
+      done: '#4ade80',
+      discarded: '#7c8798',
+    },
+    branch: {
+      main: '#3ed6c2',
+      secondary: '#7aa2ff',
+      experimental: '#c08bff',
+      discarded: '#7c8798',
+    },
+    focus: 'rgba(62, 214, 194, 0.28)',
+    overlay: 'rgba(0, 0, 0, 0.9)',
+  },
+  typography: {
+    fontFamily: {
+      sans: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+      mono: "ui-monospace, 'SF Mono', 'Cascadia Code', 'Cascadia Mono', Consolas, monospace",
+    },
+    fontSize: {
+      xs: '10px',
+      sm: '11px',
+      md: '13px',
+      lg: '14px',
+      xl: '18px',
+      xxl: '22px',
+    },
+    lineHeight: {
+      tight: 1.2,
+      normal: 1.45,
+      relaxed: 1.6,
+    },
+    fontWeight: {
+      regular: 400,
+      medium: 500,
+      semibold: 600,
+      bold: 700,
+    },
+    letterSpacing: {
+      tight: '-0.02em',
+      normal: '0',
+      wide: '0.08em',
+      label: '0.14em',
+    },
+  },
+  spacing: {
+    0: '0px',
+    1: '4px',
+    2: '8px',
+    3: '12px',
+    4: '16px',
+    5: '20px',
+    6: '24px',
+    8: '32px',
+    10: '40px',
+  },
+  radius: {
+    sm: '6px',
+    md: '8px',
+    lg: '10px',
+    xl: '13px',
+    pill: '999px',
+  },
+} as const;
+
+export type Theme = typeof theme;

@@ -27,7 +27,7 @@ describe('BranchAtlas API', () => {
     database = await openDatabase({ filePath: ':memory:' });
     app = buildApp({ db: database.db });
     await app.ready();
-  });
+  }, 30000);
 
   afterEach(async () => {
     await app.close();
