@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Preserve max-width media-query syntax for Chromium's responsive layout checks.
+  build: { cssMinify: 'esbuild' },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
