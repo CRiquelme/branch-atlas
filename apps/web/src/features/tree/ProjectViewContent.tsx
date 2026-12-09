@@ -3,7 +3,11 @@ import { ProjectAlternateViews } from './ProjectAlternateViews.js';
 import { ProjectStatusSections } from './ProjectStatusSections.js';
 import { useSelectedProjectView } from './useSelectedProjectView.js';
 import { useMemo } from 'react';
-import { filterExplorationBranches, getFocusContextIds } from './exploration.js';
+import {
+  filterExplorationBranches,
+  getExpandedBranchIds,
+  getFocusContextIds,
+} from './exploration.js';
 
 export function ProjectViewContent(props: ProjectViewContentProps) {
   const view = useSelectedProjectView();
@@ -19,29 +23,27 @@ export function ProjectViewContent(props: ProjectViewContentProps) {
     () => getFocusContextIds(props.tree, props.focusBranchId),
     [props.tree, props.focusBranchId],
   );
-  const collapsedBranchIds = useMemo(() => {
-    const active = Boolean(
-      props.query?.trim() ||
-      (props.branchFilter && props.branchFilter !== 'all') ||
+  const collapsedBranchIds = useMemo(
+    () =>
+      getExpandedBranchIds(
+        props.collapsedBranchIds,
+        branches,
+        focusContextIds,
+        Boolean(
+          props.query?.trim() ||
+          (props.branchFilter && props.branchFilter !== 'all') ||
+          props.focusBranchId,
+        ),
+      ),
+    [
+      branches,
+      focusContextIds,
+      props.branchFilter,
+      props.collapsedBranchIds,
       props.focusBranchId,
-    );
-    if (!active) return props.collapsedBranchIds;
-    const expanded = new Set(props.collapsedBranchIds);
-    const expandIds = props.focusBranchId
-      ? focusContextIds
-      : new Set(branches.map((branch) => branch.id));
-    for (const id of expandIds ?? []) expanded.delete(id);
-    for (const branch of branches)
-      if (expandIds?.has(branch.id) && branch.parentId) expanded.delete(branch.parentId);
-    return expanded;
-  }, [
-    branches,
-    focusContextIds,
-    props.branchFilter,
-    props.collapsedBranchIds,
-    props.focusBranchId,
-    props.query,
-  ]);
+      props.query,
+    ],
+  );
   const tree = useMemo(() => ({ ...props.tree, branches }), [props.tree, branches]);
   const contentProps = { ...props, tree, focusContextIds, collapsedBranchIds };
   return (

@@ -38,6 +38,17 @@ export function getFocusContextIds(tree: ProjectTree, focusBranchId?: string) {
   return context;
 }
 
+export function getExpandedBranchIds(
+  collapsedBranchIds: Set<string>,
+  branches: ProjectTree['branches'],
+  focusContextIds: Set<string> | undefined,
+  active: boolean,
+) {
+  if (!active) return collapsedBranchIds;
+  const expandedIds = focusContextIds ?? new Set(branches.map((branch) => branch.id));
+  return new Set([...collapsedBranchIds].filter((id) => !expandedIds.has(id)));
+}
+
 function getBranchDescendants(tree: ProjectTree, branchId: string) {
   const context = new Set([branchId]);
   let changed = true;
