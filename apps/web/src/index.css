@@ -39,13 +39,14 @@ body {
   overflow: hidden;
 }
 .topbar {
-  height: var(--ui-size-64px);
-  background: white;
-  border-bottom: var(--ui-size-1px) solid var(--ui-color-e7e9ed);
+  height: var(--theme-size-header-height);
+  background: var(--theme-color-surface-header);
+  border-bottom: var(--ui-size-1px) solid var(--theme-color-border-header);
   display: flex;
   align-items: center;
-  padding: 0 var(--ui-size-28px);
-  gap: var(--ui-size-20px);
+  padding: 0 var(--theme-size-header-padding);
+  gap: var(--theme-size-header-gap);
+  min-width: 0;
 }
 .brand {
   font-size: var(--ui-size-17px);
@@ -70,6 +71,89 @@ body {
   color: var(--ui-color-66717f);
   font-size: var(--ui-size-13px);
   flex: 1;
+}
+.project-switcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: var(--ui-size-260px);
+  flex: 0 1 var(--ui-size-230px);
+}
+.project-switcher select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: var(--theme-size-control-height);
+  padding: 0 var(--ui-size-34px) 0 var(--ui-size-11px);
+  border: var(--ui-size-1px) solid var(--theme-color-border-header);
+  border-radius: var(--theme-size-control-radius);
+  background: var(--theme-color-surface-header);
+  color: var(--theme-color-text-header);
+  font: inherit;
+  font-size: var(--ui-size-13px);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.project-switcher select:focus-visible,
+.proposal-switcher button:focus-visible {
+  outline: var(--ui-size-2px) solid var(--theme-color-accent-header);
+  outline-offset: var(--ui-size-2px);
+}
+.project-switcher select:disabled {
+  color: var(--theme-color-muted-header);
+  cursor: not-allowed;
+}
+.project-switcher-chevron {
+  position: absolute;
+  right: var(--ui-size-10px);
+  color: var(--theme-color-muted-header);
+  pointer-events: none;
+}
+.global-activity {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-size-7px);
+  color: var(--theme-color-muted-header);
+  font-size: var(--ui-size-12px);
+  white-space: nowrap;
+}
+.activity-indicator {
+  width: var(--ui-size-7px);
+  height: var(--ui-size-7px);
+  border-radius: 50%;
+  background: var(--theme-color-activity-header);
+}
+.proposal-switcher {
+  display: flex;
+  align-items: center;
+  padding: var(--ui-size-3px);
+  border: var(--ui-size-1px) solid var(--theme-color-border-header);
+  border-radius: var(--ui-size-9px);
+  background: var(--theme-color-hover-header);
+  white-space: nowrap;
+}
+.proposal-switcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-size-5px);
+  min-height: var(--ui-size-30px);
+  padding: 0 var(--ui-size-9px);
+  border: 0;
+  border-radius: var(--ui-size-6px);
+  background: transparent;
+  color: var(--theme-color-muted-header);
+  font: inherit;
+  font-size: var(--ui-size-12px);
+  font-weight: 600;
+  cursor: pointer;
+}
+.proposal-switcher button.selected {
+  background: var(--theme-color-surface-header);
+  color: var(--theme-color-accent-header);
+  box-shadow: 0 var(--ui-size-1px) var(--ui-size-2px) var(--ui-color-15223840);
 }
 .button {
   border: var(--ui-size-1px) solid var(--ui-color-dce0e6);
@@ -1099,6 +1183,40 @@ body {
 @media (max-width: 760px) {
   .topbar {
     padding: 0 var(--ui-size-15px);
+    gap: var(--ui-size-8px);
+  }
+  .brand {
+    gap: var(--ui-size-6px);
+    font-size: var(--ui-size-15px);
+  }
+  .brand-mark {
+    width: var(--ui-size-26px);
+    height: var(--ui-size-26px);
+  }
+  .brand-name,
+  .new-project-label {
+    display: none;
+  }
+  .project-switcher {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+  .project-switcher select {
+    font-size: var(--ui-size-11px);
+    padding-left: var(--ui-size-7px);
+  }
+  .global-activity {
+    display: none;
+  }
+  .proposal-switcher button {
+    min-height: var(--ui-size-30px);
+    padding: 0 var(--ui-size-6px);
+    font-size: var(--ui-size-11px);
+  }
+  .topbar > .button {
+    min-height: var(--ui-size-36px);
+    padding: 0 var(--ui-size-8px);
+    font-size: var(--ui-size-11px);
   }
   .topbar-note {
     display: none;
