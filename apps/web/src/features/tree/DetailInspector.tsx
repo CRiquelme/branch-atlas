@@ -6,7 +6,12 @@ import { InspectorDialog } from './InspectorDialog.js';
 import { TaskInspectorPanel } from './TaskInspectorPanel.js';
 
 export function DetailInspector(props: InspectorProps) {
-  const [active, setActive] = useState<string>(messages.summary);
+  const [selectedTab, setSelectedTab] = useState({
+    kind: props.selection.kind,
+    label: messages.summary,
+  });
+  const active = selectedTab.kind === props.selection.kind ? selectedTab.label : messages.summary;
+  const setActive = (label: string) => setSelectedTab({ kind: props.selection.kind, label });
   const task = findSelectedTask(props);
   const branch = findSelectedBranch(props);
   if (!task && !branch) return null;

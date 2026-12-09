@@ -47,7 +47,7 @@ const tree: ProjectTree = {
           title: 'Prepare storage',
           status: 'pending',
           roadmapTaskKey: 'dep-1',
-          dependencies: [],
+          dependencies: ['task-1'],
           profile: 'impl',
           provider: 'auto',
           createdAt: '2026-01-01T00:00:00.000Z',
@@ -100,5 +100,33 @@ describe('DetailInspector', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Dependencias' }));
     fireEvent.click(screen.getByRole('button', { name: 'Prepare storage' }));
     expect(onOpenTask).toHaveBeenCalledWith('related-task-id');
+  });
+
+  it('resets to the task summary when a branch dependency opens another entity type', () => {
+    const onOpenTask = vi.fn();
+    const { rerender } = render(
+      <DetailInspector
+        tree={tree}
+        selection={{ kind: 'branch', id: 'child-id' }}
+        onClose={vi.fn()}
+        onOpenBranch={vi.fn()}
+        onOpenTask={onOpenTask}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Dependencias externas' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add persistence' }));
+    expect(onOpenTask).toHaveBeenCalledWith('task-id');
+    rerender(
+      <DetailInspector
+        tree={tree}
+        selection={{ kind: 'task', id: 'task-id' }}
+        onClose={vi.fn()}
+        onOpenBranch={vi.fn()}
+        onOpenTask={onOpenTask}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Resumen' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('Sin descripción registrada.')).toBeInTheDocument();
   });
 });
