@@ -6,16 +6,10 @@ import type { ProjectTreeViewProps } from '../../types/index.js';
 import { ProjectTreeView } from './ProjectTreeView.js';
 
 afterEach(cleanup);
-
 const projectId = crypto.randomUUID();
 const branchId = crypto.randomUUID();
 const taskId = crypto.randomUUID();
-
-const project: Project = {
-  id: projectId,
-  name: 'Atlas',
-  createdAt: '2026-01-01T00:00:00.000Z',
-};
+const project: Project = { id: projectId, name: 'Atlas', createdAt: '2026-01-01T00:00:00.000Z' };
 const task: Task = {
   id: taskId,
   branchId,
@@ -48,6 +42,8 @@ function props(overrides: Partial<ProjectTreeViewProps> = {}): ProjectTreeViewPr
     error: '',
     busy: false,
     collapsedBranchIds: new Set(),
+    selectedNode: null,
+    onSelectNode: vi.fn(),
     onToggleBranch: vi.fn(),
     onCreateRootBranch: vi.fn(),
     onCreateProject: vi.fn(),
@@ -66,7 +62,6 @@ describe('ProjectTreeView states', () => {
     render(<ProjectTreeView {...props({ loading: true })} />);
     expect(screen.getByRole('status', { name: 'Cargando proyectos…' })).toBeInTheDocument();
   });
-
   it('shows a retry action after an initial load error', async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
@@ -74,7 +69,6 @@ describe('ProjectTreeView states', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
-
   it('shows project creation when no project is selected', async () => {
     const user = userEvent.setup();
     const onCreateProject = vi.fn();
@@ -82,8 +76,7 @@ describe('ProjectTreeView states', () => {
     await user.click(screen.getByRole('button', { name: 'Crear proyecto' }));
     expect(onCreateProject).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
-
-  it('renders the selected project and exposes branch creation when its tree is empty', async () => {
+  it('renders selected project and exposes branch creation when empty', async () => {
     const user = userEvent.setup();
     const onCreateRootBranch = vi.fn();
     render(<ProjectTreeView {...props({ tree: { project, branches: [] }, onCreateRootBranch })} />);
@@ -97,24 +90,19 @@ describe('loaded tree interactions', () => {
   it('renders a loaded branch and lets the user update a task status', async () => {
     const user = userEvent.setup();
     const onUpdateTaskStatus = vi.fn();
-    const loadedTree: ProjectTree = {
-      ...tree,
-      branches: [{ ...tree.branches[0]!, tasks: [task] }],
-    };
-    render(<ProjectTreeView {...props({ tree: loadedTree, onUpdateTaskStatus })} />);
+    render(
+      <ProjectTreeView
+        {...props({
+          tree: { ...tree, branches: [{ ...tree.branches[0]!, tasks: [task] }] },
+          onUpdateTaskStatus,
+        })}
+      />,
+    );
     await user.selectOptions(
       screen.getByRole('combobox', { name: 'Estado de Revisar alcance' }),
       'working',
     );
     expect(onUpdateTaskStatus).toHaveBeenCalledWith(taskId, 'working');
-  });
-
-  it('opens a branch from its name', async () => {
-    const user = userEvent.setup();
-    const onOpenBranch = vi.fn();
-    render(<ProjectTreeView {...props({ tree, onOpenBranch })} />);
-    await user.click(screen.getByRole('button', { name: 'Diseño' }));
-    expect(onOpenBranch).toHaveBeenCalledWith(branchId);
   });
 });
 

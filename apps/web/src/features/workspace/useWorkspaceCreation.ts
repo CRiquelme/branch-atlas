@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import type {
   CreationFormValues,
   CreationTarget,
-  WorkspaceCreateValueOptions,
+  WorkspaceAction,
   WorkspaceCreationOptions,
+  WorkspaceMutations,
 } from '../../types/index.js';
 
 export function useWorkspaceCreation({
@@ -22,7 +23,7 @@ export function useWorkspaceCreation({
   };
 
   const submit = async (values: CreationFormValues) => {
-    const created = await createValue({ values, mutations, runAction });
+    const created = await createValue(values, mutations, runAction);
     if (!created) return;
     if (values.kind === 'project' && typeof created === 'string') setSelectedProjectId(created);
     if (values.kind === 'branch' && values.parentBranchId) {
@@ -58,7 +59,11 @@ export function useWorkspaceCreation({
   };
 }
 
-async function createValue({ values, mutations, runAction }: WorkspaceCreateValueOptions) {
+async function createValue(
+  values: CreationFormValues,
+  mutations: WorkspaceMutations,
+  runAction: WorkspaceAction,
+) {
   if (values.kind === 'project') {
     const created = await runAction(() =>
       mutations.createProject.mutateAsync({

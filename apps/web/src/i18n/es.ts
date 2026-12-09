@@ -1,4 +1,5 @@
 import { countMessages } from './es-counts';
+import { treeMessages } from './es-tree.js';
 
 export const messages = {
   brandName: 'BranchAtlas',
@@ -51,11 +52,7 @@ export const messages = {
   },
   goalPresentEmpty: 'Añade una descripción a una rama para definir su objetivo.',
   goalMissingEmpty: 'Todas las ramas tienen un objetivo descrito.',
-  sectionNames: {
-    active: 'Activas',
-    pending: 'Pendientes',
-    completed: 'Completas',
-  },
+  sectionNames: { active: 'Activas', pending: 'Pendientes', completed: 'Completas' },
   sectionHelp: {
     active: 'Ramas con trabajo en curso o en revisión.',
     pending: 'Ramas que todavía esperan trabajo.',
@@ -94,6 +91,7 @@ export const messages = {
   collapse: (name: string) => `Colapsar ${name}`,
   addChildBranch: 'Añadir subrama',
   addTask: 'Añadir tarea',
+  ...treeMessages,
   addTaskAction: 'Añadir una tarea',
   childBranch: 'Subrama',
   task: 'Tarea',

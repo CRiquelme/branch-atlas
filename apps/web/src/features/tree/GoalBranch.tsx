@@ -18,7 +18,9 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
         branch={branch}
         childBranches={children}
         isCollapsed={collapsed}
+        isSelected={props.selectedNode?.kind === 'branch' && props.selectedNode.id === branch.id}
         toggle={() => setCollapsed((value) => !value)}
+        onSelect={() => props.onSelectNode({ kind: 'branch', id: branch.id })}
         createChild={createChild}
         createTask={createTask}
         onOpenBranch={() => props.onOpenBranch(branch.id)}
@@ -31,6 +33,8 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
             <TaskRow
               key={task.id}
               task={task}
+              selected={props.selectedNode?.kind === 'task' && props.selectedNode.id === task.id}
+              onSelect={() => props.onSelectNode({ kind: 'task', id: task.id })}
               onStatusChange={props.onUpdateTaskStatus}
               disabled={props.busy}
             />

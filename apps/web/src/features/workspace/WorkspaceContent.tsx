@@ -29,6 +29,8 @@ export function WorkspaceContent({
           error={workspace.treeError}
           busy={workspace.busy}
           collapsedBranchIds={workspace.collapsedBranchIds}
+          selectedNode={workspace.selectedNode}
+          onSelectNode={workspace.setSelectedNode}
           onToggleBranch={workspace.toggleBranch}
           onCreateProject={workspace.createProject}
           onCreateRootBranch={workspace.createRootBranch}

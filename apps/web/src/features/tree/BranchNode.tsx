@@ -8,6 +8,8 @@ export function BranchNode({
   branch,
   branches,
   collapsedBranchIds,
+  selectedNode,
+  onSelectNode,
   onToggleBranch,
   onCreateChildBranch,
   onCreateTask,
@@ -29,7 +31,9 @@ export function BranchNode({
         branch={branch}
         childBranches={childBranches}
         isCollapsed={isCollapsed}
+        isSelected={selectedNode?.kind === 'branch' && selectedNode.id === branch.id}
         toggle={toggle}
+        onSelect={() => onSelectNode({ kind: 'branch', id: branch.id })}
         createChild={createChild}
         createTask={createTask}
         onOpenBranch={() => onOpenBranch(branch.id)}
@@ -42,6 +46,8 @@ export function BranchNode({
             childBranches,
             branches,
             collapsedBranchIds,
+            selectedNode,
+            onSelectNode,
             onToggleBranch,
             onCreateChildBranch,
             onCreateTask,
@@ -59,6 +65,8 @@ function renderBranchContents({
   childBranches,
   branches,
   collapsedBranchIds,
+  selectedNode,
+  onSelectNode,
   onToggleBranch,
   onCreateChildBranch,
   onCreateTask,
@@ -76,6 +84,8 @@ function renderBranchContents({
         <TaskRow
           key={task.id}
           task={task}
+          selected={selectedNode?.kind === 'task' && selectedNode.id === task.id}
+          onSelect={() => onSelectNode({ kind: 'task', id: task.id })}
           onStatusChange={onUpdateTaskStatus}
           disabled={disabled}
         />
@@ -86,6 +96,8 @@ function renderBranchContents({
           branch={child}
           branches={branches}
           collapsedBranchIds={collapsedBranchIds}
+          selectedNode={selectedNode}
+          onSelectNode={onSelectNode}
           onToggleBranch={onToggleBranch}
           onCreateChildBranch={onCreateChildBranch}
           onCreateTask={onCreateTask}

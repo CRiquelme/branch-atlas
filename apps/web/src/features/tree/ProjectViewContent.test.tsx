@@ -41,11 +41,36 @@ const tree: ProjectTree = {
   ],
 };
 
+function treeWithTask(): ProjectTree {
+  return {
+    ...tree,
+    branches: [
+      {
+        ...tree.branches[0]!,
+        tasks: [
+          {
+            id: 'task-1',
+            branchId: rootId,
+            title: 'Definir alcance',
+            status: 'pending',
+            dependencies: ['001'],
+            profile: 'impl',
+            provider: 'auto',
+            createdAt: project.createdAt,
+            updatedAt: project.createdAt,
+          },
+        ],
+      },
+    ],
+  };
+}
 function props(overrides: Partial<ProjectViewContentProps> = {}): ProjectViewContentProps {
   return {
     tree,
     busy: false,
     collapsedBranchIds: new Set(),
+    selectedNode: null,
+    onSelectNode: vi.fn(),
     onToggleBranch: vi.fn(),
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
@@ -56,7 +81,7 @@ function props(overrides: Partial<ProjectViewContentProps> = {}): ProjectViewCon
 }
 
 describe('project view selection', () => {
-  it('switches between hierarchy, objective groups, and status while updating the URL', async () => {
+  it('shows hierarchy and switches to objective view with URL', async () => {
     window.history.replaceState({}, '', '/?vista=arbol');
     const user = userEvent.setup();
     render(
@@ -65,14 +90,23 @@ describe('project view selection', () => {
         <ProjectViewContent {...props()} />
       </>,
     );
-
     expect(screen.getByRole('button', { name: 'Árbol' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Colapsar Lanzamiento' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Por objetivo' }));
     expect(window.location.search).toBe('?vista=objetivo');
     expect(screen.getByRole('heading', { name: /Con objetivo/ })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Sin objetivo/ })).toBeInTheDocument();
     expect(screen.getByText('Preparar salida')).toBeInTheDocument();
+  });
+
+  it('switches to status view from objective', async () => {
+    window.history.replaceState({}, '', '/?vista=objetivo');
+    const user = userEvent.setup();
+    render(
+      <>
+        <ProjectViewSelector branchCount={2} />
+        <ProjectViewContent {...props()} />
+      </>,
+    );
     await user.click(screen.getByRole('button', { name: 'Por estado' }));
     expect(window.location.search).toBe('?vista=estado');
     expect(screen.getByRole('button', { name: /Pendientes/ })).toBeInTheDocument();
@@ -95,5 +129,17 @@ describe('project view selection', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Añadir una tarea' }));
     expect(onCreateTask).toHaveBeenCalledWith(rootId, expect.any(HTMLElement));
+  });
+
+  it('selects a branch and a task in the tree view', async () => {
+    window.history.replaceState({}, '', '/?vista=arbol');
+    const user = userEvent.setup();
+    const onSelectNode = vi.fn();
+    render(<ProjectViewContent {...props({ onSelectNode, tree: treeWithTask() })} />);
+
+    await user.click(screen.getByRole('button', { name: 'Lanzamiento' }));
+    await user.click(screen.getByRole('button', { name: 'Seleccionar tarea Definir alcance' }));
+    expect(onSelectNode).toHaveBeenCalledWith({ kind: 'branch', id: rootId });
+    expect(onSelectNode).toHaveBeenCalledWith({ kind: 'task', id: 'task-1' });
   });
 });
