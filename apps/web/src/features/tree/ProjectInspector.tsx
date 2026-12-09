@@ -5,7 +5,7 @@ import type { ProjectInspectorProps } from '../../types/index.js';
 export function ProjectInspector(props: ProjectInspectorProps) {
   const selected = getSelected(props);
   return (
-    <aside className="inspector-panel" aria-label={messages.inspector}>
+    <aside className="inspector-panel instrument-inspector-panel" aria-label={messages.inspector}>
       <div className="eyebrow">{messages.inspector}</div>
       {!selected ? <p className="inspector-empty">{messages.inspectorEmpty}</p> : null}
       {selected?.kind === 'branch' ? renderBranch({ ...props, branchId: selected.id }) : null}

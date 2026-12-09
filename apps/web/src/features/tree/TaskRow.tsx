@@ -18,18 +18,17 @@ export function TaskRow({
 
   return (
     <article className={selected ? 'task-row selected' : 'task-row'} data-task-id={task.id}>
-      <span className={`task-status-dot status-${task.status}`} />
+      <button
+        type="button"
+        className="task-select"
+        aria-pressed={selected}
+        aria-label={messages.selectTask(task.title)}
+        onClick={onSelect}
+      >
+        <span className={`task-status-dot status-${task.status}`} />
+      </button>
       <div className="task-copy">
-        <button
-          type="button"
-          className="task-open-button"
-          aria-pressed={selected}
-          aria-label={messages.selectTask(task.title)}
-          onClick={() => {
-            onSelect();
-            onOpenTask(task.id);
-          }}
-        >
+        <button type="button" className="task-open-button" onClick={() => onOpenTask(task.id)}>
           {task.title}
         </button>
         {task.description ? <p>{task.description}</p> : null}
