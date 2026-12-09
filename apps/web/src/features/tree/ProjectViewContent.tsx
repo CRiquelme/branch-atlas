@@ -1,4 +1,5 @@
 import type { ProjectViewContentProps } from '../../types/index.js';
+import { CanvasBoard } from './CanvasBoard.js';
 import { ProjectAlternateViews } from './ProjectAlternateViews.js';
 import { ProjectStatusSections } from './ProjectStatusSections.js';
 import { useSelectedProjectView } from './useSelectedProjectView.js';
@@ -10,7 +11,7 @@ import {
 } from './exploration.js';
 
 export function ProjectViewContent(props: ProjectViewContentProps) {
-  const view = useSelectedProjectView();
+  const [view] = useSelectedProjectView();
   const branches = useMemo(
     () =>
       filterExplorationBranches(props.tree, {
@@ -46,13 +47,18 @@ export function ProjectViewContent(props: ProjectViewContentProps) {
   );
   const tree = useMemo(() => ({ ...props.tree, branches }), [props.tree, branches]);
   const contentProps = { ...props, tree, focusContextIds, collapsedBranchIds };
+  const content =
+    view === 'canvas' ? (
+      <CanvasBoard {...contentProps} />
+    ) : view === 'status' ? (
+      <ProjectStatusSections {...contentProps} />
+    ) : (
+      <ProjectAlternateViews {...contentProps} view={view} />
+    );
+
   return (
     <div className={props.compact ? 'exploration-content is-compact' : 'exploration-content'}>
-      {view === 'status' ? (
-        <ProjectStatusSections {...contentProps} />
-      ) : (
-        <ProjectAlternateViews {...contentProps} view={view} />
-      )}
+      {content}
     </div>
   );
 }

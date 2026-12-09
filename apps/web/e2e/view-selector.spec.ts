@@ -82,11 +82,45 @@ test('Por objetivo groups branches by their descriptions', async ({ page }) => {
 test('all view choices fit the mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  for (const view of ['Árbol', 'Por objetivo', 'Por estado']) {
-    await page.getByRole('button', { name: view }).click();
-    await expect(page.getByText(/Ramas agrupadas|Sigue las ramas|Agrupa las ramas/)).toBeVisible();
+  const viewSelector = page.getByRole('group', { name: 'Vista del proyecto' });
+  for (const view of ['Árbol', 'Por objetivo', 'Por estado', 'Lienzo']) {
+    await viewSelector.getByRole('button', { name: view }).click();
+    await expect(
+      page.getByText(/Ramas agrupadas|Sigue las ramas|Agrupa las ramas|Explora tareas/),
+    ).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
   }
+});
+
+test('desktop view selector leaves space for its help text', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const toggle = await page.getByRole('group', { name: 'Vista del proyecto' }).boundingBox();
+  const help = await page.locator('.tree-help').boundingBox();
+  if (!toggle || !help) throw new Error('The view selector and help text should be visible.');
+  expect(help.x).toBeGreaterThanOrEqual(toggle.x + toggle.width + 8);
+});
+
+test('canvas board can scroll horizontally through every status column', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?vista=lienzo');
+  const viewport = page.locator('.branch-scroll-viewport');
+  const dimensions = await viewport.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+
+  await viewport.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  const viewportBox = await viewport.boundingBox();
+  const lastColumnBox = await page.getByRole('heading', { name: /Descartada/ }).boundingBox();
+  if (!viewportBox || !lastColumnBox) throw new Error('The final board column should be visible.');
+  expect(lastColumnBox.x).toBeGreaterThanOrEqual(viewportBox.x);
+  expect(lastColumnBox.x + lastColumnBox.width).toBeLessThanOrEqual(
+    viewportBox.x + viewportBox.width,
+  );
 });

@@ -21,7 +21,7 @@ export type CreationTarget =
   | { kind: 'task'; branchId: string };
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
-export type ProjectView = 'status' | 'tree' | 'goal';
+export type ProjectView = 'status' | 'tree' | 'goal' | 'canvas';
 export type BranchFilter = 'all' | 'root' | 'child';
 export type ExplorationOptions = {
   query?: string | undefined;

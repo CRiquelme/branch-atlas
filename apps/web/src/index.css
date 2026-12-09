@@ -517,6 +517,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--ui-size-12px);
   color: var(--ui-color-626d7a);
   font-size: var(--ui-size-9px);
   font-weight: 700;
@@ -566,7 +567,8 @@ body {
   opacity: 0.3;
 }
 .tree-toolbar-heading {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -598,7 +600,9 @@ body {
   box-shadow: 0 var(--ui-size-1px) var(--ui-size-3px) var(--ui-color-17202a1c);
 }
 .tree-help {
-  margin: var(--ui-size-9px) 0 var(--ui-size-14px);
+  flex: 0 1 var(--ui-size-245px);
+  min-width: 0;
+  margin: 0;
   color: var(--ui-color-626d7a);
   font-size: var(--ui-size-12px);
   line-height: 1.45;
@@ -617,7 +621,11 @@ body {
   overflow: hidden;
 }
 .branch-scroll-viewport {
+  display: block;
   height: 100%;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto !important;
   overflow-y: auto !important;
 }
 .branch-scrollbar {
@@ -1311,6 +1319,8 @@ body {
     min-width: 0;
   }
   .tree-toolbar-heading {
+    width: 100%;
+    flex: none;
     align-items: flex-start;
     flex-direction: column;
   }
@@ -1322,7 +1332,8 @@ body {
     padding: 0 var(--ui-size-4px);
   }
   .tree-help {
-    margin: 0;
+    flex: none;
+    max-width: none;
   }
   .task-row {
     gap: var(--ui-size-7px);
