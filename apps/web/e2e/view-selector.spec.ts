@@ -102,3 +102,25 @@ test('desktop view selector leaves space for its help text', async ({ page }) =>
   if (!toggle || !help) throw new Error('The view selector and help text should be visible.');
   expect(help.x).toBeGreaterThanOrEqual(toggle.x + toggle.width + 8);
 });
+
+test('canvas board can scroll horizontally through every status column', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?vista=lienzo');
+  const viewport = page.locator('.branch-scroll-viewport');
+  const dimensions = await viewport.evaluate((element) => ({
+    clientWidth: element.clientWidth,
+    scrollWidth: element.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeGreaterThan(dimensions.clientWidth);
+
+  await viewport.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  const viewportBox = await viewport.boundingBox();
+  const lastColumnBox = await page.getByRole('heading', { name: /Descartada/ }).boundingBox();
+  if (!viewportBox || !lastColumnBox) throw new Error('The final board column should be visible.');
+  expect(lastColumnBox.x).toBeGreaterThanOrEqual(viewportBox.x);
+  expect(lastColumnBox.x + lastColumnBox.width).toBeLessThanOrEqual(
+    viewportBox.x + viewportBox.width,
+  );
+});
