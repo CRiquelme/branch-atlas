@@ -67,8 +67,12 @@ for (const viewport of [
           return row.scrollWidth > row.clientWidth;
         });
       expect(rowOverflow).toBe(false);
-      await expect(page.getByText('Principal', { exact: true })).toBeVisible();
-      await expect(page.getByText('En curso', { exact: true }).first()).toBeVisible();
+      await expect(page.locator('.branch-row').first().locator('.branch-kind')).toHaveText(
+        'Principal',
+      );
+      await expect(
+        page.locator('.branch-row').first().locator('.state-indicator:not(.branch-kind)'),
+      ).toHaveText('En curso');
     }
   });
 }
