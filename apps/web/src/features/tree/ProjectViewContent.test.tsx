@@ -115,3 +115,18 @@ describe('project view selection', () => {
     expect(onCreateTask).toHaveBeenCalledWith(rootId, expect.any(HTMLElement));
   });
 });
+
+it('defaults to the status view when no view is selected in the URL', () => {
+  render(
+    <>
+      <ProjectViewSelector branchCount={2} />
+      <ProjectViewContent {...props()} />
+    </>,
+  );
+
+  expect(screen.getByRole('button', { name: 'Por estado' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(screen.getByRole('button', { name: /Pendientes/ })).toBeInTheDocument();
+});

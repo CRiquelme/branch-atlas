@@ -9,7 +9,14 @@ export function App() {
   const [openBranchId, setOpenBranchId] = useState<string | null>(null);
   return (
     <div className="app-shell">
-      <WorkspaceHeader busy={workspace.busy} onCreateProject={workspace.createProject} />
+      <WorkspaceHeader
+        busy={workspace.busy}
+        projects={workspace.projects}
+        selectedProjectId={workspace.projectId}
+        tree={workspace.tree}
+        onSelectProject={workspace.selectProject}
+        onCreateProject={workspace.createProject}
+      />
       <WorkspaceContent workspace={workspace} onOpenBranch={setOpenBranchId} />
       <WorkspaceDialogs
         workspace={workspace}

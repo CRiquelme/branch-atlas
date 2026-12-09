@@ -82,8 +82,9 @@ test('Por objetivo groups branches by their descriptions', async ({ page }) => {
 test('all view choices fit the mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  const viewSelector = page.getByRole('group', { name: 'Vista del proyecto' });
   for (const view of ['Árbol', 'Por objetivo', 'Por estado', 'Lienzo']) {
-    await page.getByRole('button', { name: view }).click();
+    await viewSelector.getByRole('button', { name: view }).click();
     await expect(
       page.getByText(/Ramas agrupadas|Sigue las ramas|Agrupa las ramas|Explora tareas/),
     ).toBeVisible();

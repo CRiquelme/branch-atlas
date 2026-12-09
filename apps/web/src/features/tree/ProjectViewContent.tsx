@@ -5,7 +5,7 @@ import { ProjectStatusSections } from './ProjectStatusSections.js';
 import { useSelectedProjectView } from './useSelectedProjectView.js';
 
 export function ProjectViewContent(props: ProjectViewContentProps) {
-  const view = useSelectedProjectView();
+  const [view] = useSelectedProjectView();
   return view === 'canvas' ? (
     <CanvasBoard {...props} />
   ) : view === 'status' ? (
