@@ -1,4 +1,6 @@
+import { canvasMessages, projectViews, viewHelp } from './es-views';
 import { countMessages } from './es-counts';
+import { explorationMessages } from './es-exploration';
 import { headerMessages } from './es-header';
 import { inspectorMessages } from './es-inspector';
 
@@ -33,15 +35,13 @@ export const messages = {
   objectivesEmpty: 'Crea un objetivo para definir un resultado y organizar su checklist.',
   objectiveNoTasks: 'Este objetivo aún no tiene tareas de checklist.',
   projectHeading: 'PROYECTO',
+  ...explorationMessages,
   projectTree: 'ÁRBOL DEL PROYECTO',
   treeHelp: 'Expande las ramas para explorar tareas y subramas.',
   viewSelectorLabel: 'Vista del proyecto',
-  projectViews: { status: 'Por estado', tree: 'Árbol', goal: 'Por objetivo' },
-  viewHelp: {
-    status: 'Ramas agrupadas según el estado de sus tareas.',
-    tree: 'Sigue las ramas y subramas para explorar cómo se conecta el trabajo.',
-    goal: 'Agrupa las ramas según tengan una descripción de su alcance o no.',
-  },
+  projectViews,
+  viewHelp,
+  ...canvasMessages,
   goalPresent: 'Con objetivo',
   goalMissing: 'Sin objetivo',
   goalSectionHelp: {

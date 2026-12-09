@@ -65,5 +65,6 @@ function branchProps(props: ProjectAlternateViewProps) {
     onOpenTask: props.onOpenTask,
     onUpdateTaskStatus: props.onUpdateTaskStatus,
     disabled: props.busy,
+    focusContextIds: props.focusContextIds,
   };
 }

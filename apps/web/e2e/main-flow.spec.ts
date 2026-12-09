@@ -34,7 +34,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
     .fill('Definir el alcance y el valor del producto.');
   await page.getByRole('button', { name: 'Crear rama' }).last().focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Producto', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Producto', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Producto', exact: true }).click();
   const branchPanel = page.getByRole('dialog');
@@ -52,17 +52,17 @@ test('creates a project, branch, and task, updates its state, and reloads persis
     .fill('Resolver la experiencia y el sistema visual.');
   await page.getByRole('button', { name: 'Crear rama' }).last().focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Diseño', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Diseño', exact: true })).toBeVisible();
 
   const collapseProduct = page.getByRole('button', {
     name: 'Colapsar Producto',
   });
   await collapseProduct.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Diseño', { exact: true })).not.toBeVisible();
+  await expect(page.getByRole('button', { name: 'Diseño', exact: true })).not.toBeVisible();
   await page.getByRole('button', { name: 'Expandir Producto' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Diseño', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Diseño', exact: true })).toBeVisible();
 
   await page.getByTitle('Añadir tarea').last().focus();
   await page.keyboard.press('Enter');
@@ -78,7 +78,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'Proyecto E2E' })).toBeVisible();
-  await expect(page.getByText('Producto', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Producto', exact: true })).toBeVisible();
   await expect(page.getByText('Diseñar el flujo', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Estado de Diseñar el flujo')).toHaveValue('working');
   await page.getByRole('button', { name: 'Producto', exact: true }).click();

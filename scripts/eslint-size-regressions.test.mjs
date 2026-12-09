@@ -9,6 +9,7 @@ const eslint = new ESLint();
 const webConfig = await eslint.calculateConfigForFile(
   'apps/web/src/features/creation/CreationDialog.tsx',
 );
+const typesConfig = await eslint.calculateConfigForFile('apps/web/src/types/index.ts');
 const globalRules = [
   ['max-lines', 150, 1],
   ['max-lines-per-function', 60, 1],
@@ -37,5 +38,10 @@ assert.deepEqual(
   violations,
   [],
   `No frontend size exceptions are allowed:\n${violations.join('\n')}`,
+);
+assert.equal(
+  typesConfig.rules['max-lines'][1].max,
+  180,
+  'Central frontend types have a bounded line budget.',
 );
 process.stdout.write('Global size rules remain enabled and the exception inventory is absent.\n');

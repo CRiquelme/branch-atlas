@@ -22,6 +22,7 @@ export function ProjectStatusSections(props: ProjectStatusSectionsProps) {
     onOpenTask: props.onOpenTask,
     onUpdateTaskStatus: props.onUpdateTaskStatus,
     disabled: props.busy,
+    focusContextIds: props.focusContextIds,
   };
 
   return (
