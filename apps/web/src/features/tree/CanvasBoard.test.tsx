@@ -65,6 +65,7 @@ function props(onOpenBranch: ProjectViewContentProps['onOpenBranch']): ProjectVi
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
     onOpenBranch,
+    onOpenTask: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
   };
 }

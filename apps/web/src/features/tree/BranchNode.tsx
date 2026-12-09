@@ -12,8 +12,10 @@ export function BranchNode({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
   disabled,
+  focusContextIds,
 }: BranchNodeProps) {
   const childBranches = branches.filter((candidate) => candidate.parentId === branch.id);
   const isCollapsed = collapsedBranchIds.has(branch.id);
@@ -24,7 +26,9 @@ export function BranchNode({
     onCreateTask(branch.id, event.currentTarget);
 
   return (
-    <section className="branch-node">
+    <section
+      className={`branch-node${focusContextIds && !focusContextIds.has(branch.id) ? ' branch-node-dimmed' : ''}`}
+    >
       <BranchRow
         branch={branch}
         childBranches={childBranches}
@@ -46,9 +50,11 @@ export function BranchNode({
             onCreateChildBranch,
             onCreateTask,
             onOpenBranch,
+            onOpenTask,
             onUpdateTaskStatus,
             disabled,
             createTask,
+            focusContextIds,
           })}
     </section>
   );
@@ -63,9 +69,11 @@ function renderBranchContents({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
   disabled,
   createTask,
+  focusContextIds,
 }: BranchNodeProps & {
   childBranches: BranchNodeProps['branches'];
   createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -77,6 +85,7 @@ function renderBranchContents({
           key={task.id}
           task={task}
           onStatusChange={onUpdateTaskStatus}
+          onOpenTask={onOpenTask}
           disabled={disabled}
         />
       ))}
@@ -90,8 +99,10 @@ function renderBranchContents({
           onCreateChildBranch={onCreateChildBranch}
           onCreateTask={onCreateTask}
           onOpenBranch={onOpenBranch}
+          onOpenTask={onOpenTask}
           onUpdateTaskStatus={onUpdateTaskStatus}
           disabled={disabled}
+          focusContextIds={focusContextIds}
         />
       ))}
       {!branch.tasks.length && !childBranches.length ? (

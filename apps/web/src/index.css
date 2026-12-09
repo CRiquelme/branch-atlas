@@ -523,6 +523,49 @@ body {
   font-weight: 700;
   letter-spacing: var(--ui-size-0-8px);
 }
+
+.exploration-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-2) 0;
+}
+.exploration-controls label {
+  display: grid;
+  gap: var(--ui-size-4px);
+  color: var(--ui-color-626d7a);
+  font-size: var(--theme-font-size-sm);
+}
+.exploration-controls input,
+.exploration-controls select,
+.exploration-controls button {
+  min-height: var(--ui-size-36px);
+  padding: var(--ui-size-4px) var(--theme-space-2);
+  color: var(--ui-color-344054);
+  background: var(--ui-color-fff);
+  border: var(--ui-size-1px) solid var(--ui-color-dce0e6);
+  border-radius: var(--ui-size-6px);
+}
+.exploration-controls input {
+  min-width: var(--ui-size-320px);
+}
+.exploration-controls button {
+  cursor: pointer;
+}
+.exploration-content.is-compact .branch-node {
+  margin-block: var(--ui-size-4px);
+}
+.exploration-content.is-compact .branch-row,
+.exploration-content.is-compact .project-section .branch-row {
+  min-height: var(--ui-size-36px);
+}
+.exploration-content.is-compact .branch-children {
+  padding-block: var(--ui-size-4px);
+}
+.branch-node-dimmed {
+  opacity: 0.3;
+}
 .tree-toolbar-heading {
   flex: 1;
   min-width: 0;
@@ -1260,6 +1303,21 @@ body {
     gap: var(--ui-size-7px);
     padding: var(--ui-size-8px) 0;
   }
+  .exploration-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .exploration-controls > label:first-child {
+    grid-column: 1 / -1;
+  }
+  .exploration-controls label,
+  .exploration-controls input,
+  .exploration-controls select,
+  .exploration-controls button {
+    width: 100%;
+    min-width: 0;
+  }
   .tree-toolbar-heading {
     width: 100%;
     flex: none;
@@ -1286,4 +1344,102 @@ body {
   .goal-branch-description {
     margin-left: var(--ui-size-43px);
   }
+}
+
+.inspector-tabs {
+  display: flex;
+  gap: var(--ui-size-4px);
+  overflow-x: auto;
+  border-bottom: var(--ui-size-1px) solid var(--ui-color-e7e9ed);
+  margin: 0 calc(var(--ui-size-negative-24px)) var(--ui-size-16px);
+  padding: 0 var(--ui-size-24px);
+}
+.inspector-tabs button {
+  flex: 0 0 auto;
+  border: 0;
+  border-bottom: var(--ui-size-2px) solid transparent;
+  padding: var(--ui-size-10px) var(--ui-size-8px);
+  color: var(--ui-color-626d7a);
+  background: transparent;
+  font: inherit;
+  font-size: var(--ui-size-12px);
+  cursor: pointer;
+}
+.inspector-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--ui-color-315dd6);
+  color: var(--ui-color-315dd6);
+  font-weight: 600;
+}
+.inspector-panel {
+  min-width: 0;
+}
+.inspector-section {
+  padding: var(--ui-size-14px) 0;
+  border-bottom: var(--ui-size-1px) solid var(--ui-color-e7e9ed);
+}
+.inspector-section h3 {
+  margin: 0 0 var(--ui-size-8px);
+  color: var(--ui-color-495361);
+  font-size: var(--ui-size-12px);
+}
+.inspector-section p,
+.inspector-empty {
+  margin: 0;
+  color: var(--ui-color-626d7a);
+  font-size: var(--ui-size-13px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.inspector-empty {
+  padding: var(--ui-size-12px);
+  border-radius: var(--ui-size-7px);
+}
+.inspector-dependencies {
+  display: grid;
+  gap: var(--ui-size-8px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.inspector-dependencies li {
+  display: grid;
+  gap: var(--ui-size-3px);
+  min-width: 0;
+  padding: var(--ui-size-9px) var(--ui-size-10px);
+  border: var(--ui-size-1px) solid var(--ui-color-e7e9ed);
+  border-radius: var(--ui-size-7px);
+  overflow-wrap: anywhere;
+}
+.inspector-dependencies button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-size-6px);
+  width: fit-content;
+  max-width: 100%;
+  border: 0;
+  padding: 0;
+  color: var(--ui-color-315dd6);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.inspector-dependencies small {
+  color: var(--ui-color-66717f);
+  font-size: var(--ui-size-11px);
+}
+.task-open-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ui-color-344054);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.task-open-button:hover,
+.inspector-dependencies button:hover {
+  text-decoration: underline;
 }
