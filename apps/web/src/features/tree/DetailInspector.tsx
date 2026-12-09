@@ -6,11 +6,17 @@ import { InspectorDialog } from './InspectorDialog.js';
 import { TaskInspectorPanel } from './TaskInspectorPanel.js';
 
 export function DetailInspector(props: InspectorProps) {
-  const [selectedTab, setSelectedTab] = useState({
+  const [selectedTab, setSelectedTab] = useState<{
+    kind: InspectorProps['selection']['kind'];
+    label: string;
+  }>({
     kind: props.selection.kind,
     label: messages.summary,
   });
-  const active = selectedTab.kind === props.selection.kind ? selectedTab.label : messages.summary;
+  const active = resolveActiveTab({
+    selectedTab,
+    selectedKind: props.selection.kind,
+  });
   const setActive = (label: string) => setSelectedTab({ kind: props.selection.kind, label });
   const task = findSelectedTask(props);
   const branch = findSelectedBranch(props);
@@ -71,4 +77,14 @@ function getTabs(isTask: boolean) {
         messages.activity,
       ]
     : [messages.summary, messages.externalDependencies, messages.activity];
+}
+
+function resolveActiveTab({
+  selectedTab,
+  selectedKind,
+}: {
+  selectedTab: { kind: InspectorProps['selection']['kind']; label: string };
+  selectedKind: InspectorProps['selection']['kind'];
+}) {
+  return selectedTab.kind === selectedKind ? selectedTab.label : messages.summary;
 }

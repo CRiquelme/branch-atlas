@@ -101,7 +101,9 @@ describe('DetailInspector', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Prepare storage' }));
     expect(onOpenTask).toHaveBeenCalledWith('related-task-id');
   });
+});
 
+describe('DetailInspector entity navigation', () => {
   it('resets to the task summary when a branch dependency opens another entity type', () => {
     const onOpenTask = vi.fn();
     const { rerender } = render(
@@ -113,7 +115,6 @@ describe('DetailInspector', () => {
         onOpenTask={onOpenTask}
       />,
     );
-
     fireEvent.click(screen.getByRole('tab', { name: 'Dependencias externas' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add persistence' }));
     expect(onOpenTask).toHaveBeenCalledWith('task-id');
