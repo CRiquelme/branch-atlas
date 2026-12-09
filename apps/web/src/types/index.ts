@@ -20,58 +20,18 @@ export type CreationTarget =
   | { kind: 'child-branch'; parentBranchId: string }
   | { kind: 'task'; branchId: string };
 
-export type BranchSectionStatus = 'active' | 'pending' | 'completed';
-export type ProjectView = 'status' | 'tree' | 'goal' | 'canvas';
-export type BranchFilter = 'all' | 'root' | 'child';
-export type ExplorationOptions = {
-  query?: string | undefined;
-  branchFilter?: BranchFilter | undefined;
-};
-export type ExplorationControlState = {
-  branches: ProjectTree['branches'];
-  query: [string, (value: string) => void];
-  branchFilter: [BranchFilter, (value: BranchFilter) => void];
-  focusBranchId: [string, (value: string) => void];
-  compact: [boolean, (value: boolean) => void];
-  onToggleAll: () => void;
-};
-export type ProjectAlternateViewProps = Pick<
-  ProjectTreeReadyProps,
-  | 'busy'
-  | 'collapsedBranchIds'
-  | 'onToggleBranch'
-  | 'onCreateChildBranch'
-  | 'onCreateTask'
-  | 'onOpenBranch'
-  | 'onUpdateTaskStatus'
-> & { view: 'tree' | 'goal'; tree: ProjectTree; focusContextIds?: Set<string> | undefined };
-export type ProjectViewContentProps = Omit<ProjectAlternateViewProps, 'view'> &
-  ExplorationOptions & {
-    focusBranchId?: string;
-    compact?: boolean;
-    focusContextIds?: Set<string> | undefined;
-  };
-export type ProjectTreeItemsProps = Pick<
-  ProjectTreeReadyProps,
-  | 'tree'
-  | 'busy'
-  | 'collapsedBranchIds'
-  | 'onToggleBranch'
-  | 'onCreateChildBranch'
-  | 'onCreateTask'
-  | 'onOpenBranch'
-  | 'onUpdateTaskStatus'
-> &
-  Pick<ProjectViewContentProps, 'query' | 'branchFilter' | 'focusBranchId' | 'compact'>;
-export type ProjectGoalBranchProps = Omit<ProjectAlternateViewProps, 'view'> & {
-  branch: ProjectTree['branches'][number];
-};
-export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
-
-export type CreationFormValues =
-  | { kind: 'project'; name: string; description?: string }
-  | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
-  | { kind: 'task'; branchId: string; title: string; description?: string };
+export type {
+  BranchFilter,
+  BranchSectionStatus,
+  ExplorationControlState,
+  ExplorationOptions,
+  ProjectAlternateViewProps,
+  ProjectGoalBranchProps,
+  ProjectStatusSectionsProps,
+  ProjectTreeItemsProps,
+  ProjectView,
+  ProjectViewContentProps,
+} from '../features/tree/tree-view.types.js';
 
 export type ProjectSidebarProps = {
   projects: Project[];
@@ -144,18 +104,6 @@ export type ProjectTreeReadyProps = Omit<
 > & {
   tree: ProjectTree;
 };
-export type ProjectStatusSectionsProps = Pick<
-  ProjectTreeReadyProps,
-  | 'tree'
-  | 'busy'
-  | 'collapsedBranchIds'
-  | 'onToggleBranch'
-  | 'onCreateChildBranch'
-  | 'onCreateTask'
-  | 'onOpenBranch'
-  | 'onUpdateTaskStatus'
-> & { focusContextIds?: Set<string> | undefined };
-
 export type CreationDialogProps = {
   target: CreationTarget;
   busy: boolean;
