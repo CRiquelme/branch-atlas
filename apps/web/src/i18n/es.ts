@@ -1,4 +1,5 @@
 import { countMessages } from './es-counts';
+import { stateMessages } from './state-messages';
 
 export const messages = {
   brandName: 'BranchAtlas',
@@ -99,14 +100,7 @@ export const messages = {
   task: 'Tarea',
   noTasksOrChildren: 'Aún no hay tareas ni subramas.',
   taskStatus: (title: string) => `Estado de ${title}`,
-  taskStatuses: {
-    pending: 'Pendiente',
-    working: 'En curso',
-    blocked: 'Bloqueada',
-    in_review: 'En revisión',
-    completed: 'Completada',
-    discarded: 'Descartada',
-  },
+  ...stateMessages,
   spaces: 'ESPACIOS',
   spacesHelp: 'Elige un proyecto para ver su estructura de trabajo.',
   projectsAppearHere: 'Tus proyectos aparecerán aquí.',

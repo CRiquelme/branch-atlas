@@ -61,7 +61,8 @@ describe('BranchDetailSheet', () => {
     expect(screen.getByText('Build the platform foundations.')).toBeInTheDocument();
     expect(screen.getByText('Deliver a reliable release.')).toBeInTheDocument();
     expect(screen.getByText('Add persistence')).toBeInTheDocument();
-    expect(screen.getByText('En curso')).toBeInTheDocument();
+    expect(screen.getAllByText('En curso')).toHaveLength(2);
+    expect(screen.getByText('Principal')).toBeInTheDocument();
     expect(screen.getAllByText('No disponible en esta versión')).toHaveLength(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Storage' }));

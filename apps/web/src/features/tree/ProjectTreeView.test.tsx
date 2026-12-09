@@ -71,6 +71,7 @@ describe('ProjectTreeView states', () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     render(<ProjectTreeView {...props({ initialLoadError: true, onRetry })} />);
+    expect(screen.getByText('Error')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
@@ -79,6 +80,7 @@ describe('ProjectTreeView states', () => {
     const user = userEvent.setup();
     const onCreateProject = vi.fn();
     render(<ProjectTreeView {...props({ onCreateProject })} />);
+    expect(screen.getByText('Vacío')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Crear proyecto' }));
     expect(onCreateProject).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
@@ -94,6 +96,17 @@ describe('ProjectTreeView states', () => {
 });
 
 describe('loaded tree interactions', () => {
+  it('shows task and branch status and kind indicators in the tree', () => {
+    const loadedTree: ProjectTree = {
+      ...tree,
+      branches: [{ ...tree.branches[0]!, tasks: [{ ...task, status: 'blocked' }] }],
+    };
+    const { container } = render(<ProjectTreeView {...props({ tree: loadedTree })} />);
+    expect(screen.getByText('Principal')).toBeInTheDocument();
+    expect(container.querySelectorAll('.state-blocked')).toHaveLength(2);
+    expect(screen.getByText('Listo')).toBeInTheDocument();
+  });
+
   it('renders a loaded branch and lets the user update a task status', async () => {
     const user = userEvent.setup();
     const onUpdateTaskStatus = vi.fn();

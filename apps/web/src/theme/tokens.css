@@ -1,5 +1,16 @@
 /* Shared theme and compatibility tokens for the existing UI. */
 :root {
+  --theme-state-pending: var(--ui-color-626d7a);
+  --theme-state-working: var(--ui-color-315dd6);
+  --theme-state-review: var(--ui-color-4968c3);
+  --theme-state-blocked: var(--ui-color-9f4038);
+  --theme-state-completed: var(--ui-color-286641);
+  --theme-state-discarded: var(--ui-color-626d7a);
+  --theme-branch-main: var(--ui-color-315dd6);
+  --theme-branch-secondary: var(--ui-color-4968c3);
+  --theme-data-ready: var(--ui-color-286641);
+  --theme-data-empty: var(--ui-color-626d7a);
+  --theme-data-error: var(--ui-color-9f4038);
   --theme-color-canvas: #0d1015;
   --theme-color-surface: #121821;
   --theme-color-surface-raised: #171f2a;

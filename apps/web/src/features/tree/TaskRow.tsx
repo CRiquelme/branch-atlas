@@ -2,6 +2,7 @@ import { TaskStatusSchema } from '@branchatlas/shared';
 import { Label } from '../../components/ui/label.js';
 import { messages } from '../../i18n/es.js';
 import type { TaskRowProps } from '../../types/index.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function TaskRow({ task, onStatusChange, disabled }: TaskRowProps) {
   const changeStatus = (event: React.ChangeEvent<HTMLSelectElement>) => {
@@ -11,7 +12,7 @@ export function TaskRow({ task, onStatusChange, disabled }: TaskRowProps) {
 
   return (
     <article className="task-row">
-      <span className={`task-status-dot status-${task.status}`} />
+      <TaskStatusIndicator status={task.status} kind="icon" />
       <div className="task-copy">
         <strong>{task.title}</strong>
         {task.description ? <p>{task.description}</p> : null}
@@ -21,6 +22,7 @@ export function TaskRow({ task, onStatusChange, disabled }: TaskRowProps) {
       </Label>
       <select
         id={`status-${task.id}`}
+        className={`state-${task.status}`}
         value={task.status}
         disabled={disabled}
         onChange={changeStatus}

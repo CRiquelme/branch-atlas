@@ -22,6 +22,10 @@ export type CreationTarget =
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
 export type ProjectView = 'status' | 'tree' | 'goal';
+export type BranchKind = 'main' | 'secondary';
+export type DataState = 'loading' | 'empty' | 'error' | 'ready';
+export type TaskStatusIndicatorProps =
+  { status: TaskStatus; kind: 'icon' } | { status: TaskStatus; kind: 'labelled' };
 export type ProjectAlternateViewProps = Pick<
   ProjectTreeReadyProps,
   | 'busy'

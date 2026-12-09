@@ -27,6 +27,7 @@ export function BranchNode({
     <section className="branch-node">
       <BranchRow
         branch={branch}
+        branches={branches}
         childBranches={childBranches}
         isCollapsed={isCollapsed}
         toggle={toggle}

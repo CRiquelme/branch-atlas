@@ -3,6 +3,9 @@ import { Dialog } from '../../components/ui/dialog.js';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { BranchDetailSheetProps } from '../../types/index.js';
+import { getBranchTaskStatus } from './branchSectionStatus.js';
+import { BranchKindIndicator } from './BranchKindIndicator.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function BranchDetailSheet({
   tree,
@@ -20,6 +23,13 @@ export function BranchDetailSheet({
         <Dialog.Overlay className="modal-backdrop sheet-backdrop" />
         <Dialog.Content className="branch-sheet" aria-describedby="branch-sheet-help">
           {renderBranchHeader(branch.name)}
+          <div className="branch-indicators">
+            <BranchKindIndicator kind={branch.parentId ? 'secondary' : 'main'} />
+            <TaskStatusIndicator
+              status={getBranchTaskStatus(branch.id, tree.branches)}
+              kind="labelled"
+            />
+          </div>
           <p id="branch-sheet-help" className="sheet-help">
             {messages.branchSectionHelp}
           </p>
@@ -101,7 +111,7 @@ function renderBranchTasks(tasks: BranchDetailSheetProps['tree']['branches'][num
           {tasks.map((task) => (
             <li key={task.id}>
               <span>{task.title}</span>
-              <b>{messages.taskStatuses[task.status]}</b>
+              <TaskStatusIndicator status={task.status} kind="labelled" />
             </li>
           ))}
         </ul>

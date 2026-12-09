@@ -2,9 +2,13 @@ import { ChevronDown, ChevronRight, CirclePlus, GitBranch } from 'lucide-react';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { BranchNodeProps } from '../../types/index.js';
+import { getBranchTaskStatus } from './branchSectionStatus.js';
+import { BranchKindIndicator } from './BranchKindIndicator.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function BranchRow({
   branch,
+  branches,
   childBranches,
   isCollapsed,
   toggle,
@@ -13,6 +17,7 @@ export function BranchRow({
   onOpenBranch,
   disabled,
 }: Pick<BranchNodeProps, 'branch' | 'disabled'> & {
+  branches: BranchNodeProps['branches'];
   childBranches: BranchNodeProps['branches'];
   isCollapsed: boolean;
   toggle: () => void;
@@ -43,6 +48,8 @@ export function BranchRow({
       <button type="button" className="branch-name branch-open-button" onClick={onOpenBranch}>
         {branch.name}
       </button>
+      <BranchKindIndicator kind={branch.parentId ? 'secondary' : 'main'} />
+      <TaskStatusIndicator status={getBranchTaskStatus(branch.id, branches)} kind="labelled" />
       <span className="branch-meta">
         {messages.branchTaskCount(childBranches.length, branch.tasks.length)}
       </span>

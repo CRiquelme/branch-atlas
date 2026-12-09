@@ -16,6 +16,7 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
     <article className="goal-branch">
       <BranchRow
         branch={branch}
+        branches={tree.branches}
         childBranches={children}
         isCollapsed={collapsed}
         toggle={() => setCollapsed((value) => !value)}

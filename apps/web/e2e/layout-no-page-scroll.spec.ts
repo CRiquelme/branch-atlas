@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import type { Project, ProjectTree } from '@branchatlas/shared';
+import type { Project, ProjectTree, Task } from '@branchatlas/shared';
 
 const timestamp = '2026-01-15T12:00:00.000Z';
 const project: Project = {
@@ -9,16 +9,27 @@ const project: Project = {
   description: 'Estructura para verificar el desplazamiento interno.',
   createdAt: timestamp,
 };
+const mainBranchId = randomUUID();
+const task: Task = {
+  id: randomUUID(),
+  branchId: mainBranchId,
+  title: 'Trabajo en progreso',
+  status: 'working',
+  profile: 'impl',
+  provider: 'auto',
+  createdAt: timestamp,
+  updatedAt: timestamp,
+};
 const tree: ProjectTree = {
   project,
   branches: Array.from({ length: 50 }, (_, index) => ({
-    id: randomUUID(),
+    id: index === 0 ? mainBranchId : randomUUID(),
     projectId: project.id,
     parentId: null,
     name: `Rama ${index + 1}`,
     description: `Descripción de la rama ${index + 1}.`,
     createdAt: timestamp,
-    tasks: [],
+    tasks: index === 0 ? [task] : [],
   })),
 };
 
@@ -47,5 +58,17 @@ for (const viewport of [
       scrollHeight: element.scrollHeight,
     }));
     expect(viewportState.scrollHeight).toBeGreaterThan(viewportState.clientHeight);
+
+    if (viewport.width === 390) {
+      const rowOverflow = await page
+        .locator('.branch-row')
+        .first()
+        .evaluate((row) => {
+          return row.scrollWidth > row.clientWidth;
+        });
+      expect(rowOverflow).toBe(false);
+      await expect(page.getByText('Principal', { exact: true })).toBeVisible();
+      await expect(page.getByText('En curso', { exact: true }).first()).toBeVisible();
+    }
   });
 }
