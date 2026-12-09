@@ -9,7 +9,14 @@ export function App() {
   const [selection, setSelection] = useState<{ kind: 'branch' | 'task'; id: string } | null>(null);
   return (
     <div className="app-shell">
-      <WorkspaceHeader busy={workspace.busy} onCreateProject={workspace.createProject} />
+      <WorkspaceHeader
+        busy={workspace.busy}
+        projects={workspace.projects}
+        selectedProjectId={workspace.projectId}
+        tree={workspace.tree}
+        onSelectProject={workspace.selectProject}
+        onCreateProject={workspace.createProject}
+      />
       <WorkspaceContent
         workspace={workspace}
         onOpenBranch={(id) => setSelection({ kind: 'branch', id })}

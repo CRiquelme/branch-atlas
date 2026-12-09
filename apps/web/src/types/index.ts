@@ -54,6 +54,10 @@ export type ProjectSidebarProps = {
 
 export type WorkspaceHeaderProps = {
   busy: boolean;
+  projects: Project[];
+  selectedProjectId: string;
+  tree: ProjectTree | null;
+  onSelectProject: (projectId: string) => void;
   onCreateProject: (trigger: HTMLElement) => void;
 };
 
