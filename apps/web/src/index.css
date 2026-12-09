@@ -553,7 +553,15 @@ body {
 .exploration-controls button {
   cursor: pointer;
 }
-.exploration-content.is-compact .branch-node {
+.exploration-content.is-compact .instrument-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(var(--ui-size-245px), var(--ui-size-320px));
+  gap: var(--ui-size-16px);
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+}
+.branch-node {
   margin-block: var(--ui-size-4px);
 }
 .exploration-content.is-compact .branch-row,
@@ -1372,14 +1380,6 @@ body {
   border-bottom-color: var(--ui-color-315dd6);
   color: var(--ui-color-315dd6);
   font-weight: 600;
-}
-.instrument-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(var(--ui-size-245px), var(--ui-size-320px));
-  gap: var(--ui-size-16px);
-  min-height: 0;
-  flex: 1;
-  align-items: stretch;
 }
 .inspector-panel {
   min-width: 0;
