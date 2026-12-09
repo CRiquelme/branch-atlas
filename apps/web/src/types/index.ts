@@ -95,6 +95,24 @@ export type BranchNodeProps = {
   focusContextIds?: Set<string> | undefined;
 };
 
+export type BranchRowProps = {
+  branch: ProjectTree['branches'][number];
+  childBranches: ProjectTree['branches'];
+  isCollapsed: boolean;
+  isSelected: boolean;
+  toggle: () => void;
+  onSelect: () => void;
+  createChild: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onOpenBranch: () => void;
+  disabled: boolean;
+};
+
+export type BranchChildrenProps = BranchNodeProps & {
+  childBranches: BranchNodeProps['branches'];
+  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
+};
+
 export type TaskRowProps = {
   task: Task;
   selected: boolean;

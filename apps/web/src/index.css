@@ -553,7 +553,7 @@ body {
 .exploration-controls button {
   cursor: pointer;
 }
-.exploration-content.is-compact .instrument-layout {
+.instrument-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(var(--ui-size-245px), var(--ui-size-320px));
   gap: var(--ui-size-16px);
