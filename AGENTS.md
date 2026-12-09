@@ -34,3 +34,9 @@ CI = solo pnpm ci:local; GitHub Actions está desactivado, no lo uses
 - No usar `git push --force`. No hacer merge sin revisión y pruebas satisfactorias.
 - Las tareas técnicas deben tener criterios de aceptación observables y verificaciones correspondientes. No dar una tarea por completa solo porque compila; ejecutar pruebas del flujo y persistencia pertinentes.
 - el workflow de GitHub Actions esta desactivado a proposito; nunca lo reactives
+
+## Revisión visual de cambios de interfaz
+
+- Antes del merge de cada PR que cambie la interfaz, mostrar una captura de la pantalla implementada junto al frame correspondiente de Doop y obtener el resultado `revisar OK`.
+- No incluir identificadores del canvas ni rutas privadas en la documentación, los comentarios o las evidencias del PR.
+- No copiar HTML ni CSS exportado de Doop al repositorio.
