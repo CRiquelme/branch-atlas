@@ -19,6 +19,7 @@ export function ProjectStatusSections(props: ProjectStatusSectionsProps) {
     onCreateChildBranch: props.onCreateChildBranch,
     onCreateTask: props.onCreateTask,
     onOpenBranch: props.onOpenBranch,
+    onOpenTask: props.onOpenTask,
     onUpdateTaskStatus: props.onUpdateTaskStatus,
     disabled: props.busy,
   };

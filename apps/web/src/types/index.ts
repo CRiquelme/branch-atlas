@@ -15,8 +15,7 @@ export type {
 } from '@branchatlas/shared';
 
 export type CreationTarget =
-  | { kind: 'project' }
-  | { kind: 'root-branch' }
+  | { kind: 'project' | 'root-branch' }
   | { kind: 'child-branch'; parentBranchId: string }
   | { kind: 'task'; branchId: string };
 
@@ -30,6 +29,7 @@ export type ProjectAlternateViewProps = Pick<
   | 'onCreateChildBranch'
   | 'onCreateTask'
   | 'onOpenBranch'
+  | 'onOpenTask'
   | 'onUpdateTaskStatus'
 > & { view: 'tree' | 'goal'; tree: ProjectTree };
 export type ProjectViewContentProps = Omit<ProjectAlternateViewProps, 'view'>;
@@ -70,6 +70,7 @@ export type ProjectTreeViewProps = {
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   onRetry: () => void;
   onDismissError: () => void;
@@ -83,6 +84,7 @@ export type BranchNodeProps = {
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   disabled: boolean;
 };
@@ -90,14 +92,16 @@ export type BranchNodeProps = {
 export type TaskRowProps = {
   task: Task;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
+  onOpenTask: (taskId: string) => void;
   disabled: boolean;
 };
 
-export type BranchDetailSheetProps = {
+export type InspectorProps = {
   tree: ProjectTree;
-  branchId: string;
+  selection: { kind: 'branch'; id: string } | { kind: 'task'; id: string };
   onClose: () => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
 };
 
 export type LoadErrorStateProps = { onRetry: () => void };
@@ -109,17 +113,7 @@ export type ProjectTreeReadyProps = Omit<
 > & {
   tree: ProjectTree;
 };
-export type ProjectStatusSectionsProps = Pick<
-  ProjectTreeReadyProps,
-  | 'tree'
-  | 'busy'
-  | 'collapsedBranchIds'
-  | 'onToggleBranch'
-  | 'onCreateChildBranch'
-  | 'onCreateTask'
-  | 'onOpenBranch'
-  | 'onUpdateTaskStatus'
->;
+export type ProjectStatusSectionsProps = Omit<ProjectAlternateViewProps, 'view'>;
 
 export type CreationDialogProps = {
   target: CreationTarget;

@@ -20,6 +20,7 @@ export function ProjectTreeReady({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
 }: ProjectTreeReadyProps) {
   const createRoot = (event: React.MouseEvent<HTMLButtonElement>) =>
@@ -41,6 +42,7 @@ export function ProjectTreeReady({
               onCreateChildBranch={onCreateChildBranch}
               onCreateTask={onCreateTask}
               onOpenBranch={onOpenBranch}
+              onOpenTask={onOpenTask}
               onUpdateTaskStatus={onUpdateTaskStatus}
             />
           </ScrollAreaViewport>

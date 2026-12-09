@@ -1,4 +1,5 @@
 import { countMessages } from './es-counts';
+import { inspectorMessages } from './es-inspector';
 
 export const messages = {
   brandName: 'BranchAtlas',
@@ -67,8 +68,7 @@ export const messages = {
     completed: 'Las ramas completadas aparecerán aquí.',
   },
   ...countMessages,
-  statusHeading: 'ESTADO',
-  updatedOnSave: 'Actualizado al guardar',
+  ...inspectorMessages,
   noBranches: 'Aún no hay ramas en este proyecto.',
   createFirstBranch: 'Crear primera rama',
   noBranchHeading: 'Empieza por una rama',

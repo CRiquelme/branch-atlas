@@ -12,6 +12,7 @@ export function BranchNode({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
   disabled,
 }: BranchNodeProps) {
@@ -46,6 +47,7 @@ export function BranchNode({
             onCreateChildBranch,
             onCreateTask,
             onOpenBranch,
+            onOpenTask,
             onUpdateTaskStatus,
             disabled,
             createTask,
@@ -63,6 +65,7 @@ function renderBranchContents({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
   disabled,
   createTask,
@@ -77,6 +80,7 @@ function renderBranchContents({
           key={task.id}
           task={task}
           onStatusChange={onUpdateTaskStatus}
+          onOpenTask={onOpenTask}
           disabled={disabled}
         />
       ))}
@@ -90,6 +94,7 @@ function renderBranchContents({
           onCreateChildBranch={onCreateChildBranch}
           onCreateTask={onCreateTask}
           onOpenBranch={onOpenBranch}
+          onOpenTask={onOpenTask}
           onUpdateTaskStatus={onUpdateTaskStatus}
           disabled={disabled}
         />

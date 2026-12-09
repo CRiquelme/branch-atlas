@@ -32,6 +32,7 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
               key={task.id}
               task={task}
               onStatusChange={props.onUpdateTaskStatus}
+              onOpenTask={props.onOpenTask}
               disabled={props.busy}
             />
           ))
