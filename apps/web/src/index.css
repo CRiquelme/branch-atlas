@@ -449,7 +449,7 @@ body {
 .exploration-controls label {
   display: grid;
   gap: var(--ui-size-4px);
-  color: var(--theme-color-muted);
+  color: var(--ui-color-626d7a);
   font-size: var(--theme-font-size-sm);
 }
 .exploration-controls input,
@@ -457,9 +457,9 @@ body {
 .exploration-controls button {
   min-height: var(--ui-size-36px);
   padding: var(--ui-size-4px) var(--theme-space-2);
-  color: var(--theme-color-text);
-  background: var(--theme-color-surface-raised);
-  border: var(--ui-size-1px) solid var(--theme-color-line);
+  color: var(--ui-color-344054);
+  background: var(--ui-color-fff);
+  border: var(--ui-size-1px) solid var(--ui-color-dce0e6);
   border-radius: var(--ui-size-6px);
 }
 .exploration-controls input {
