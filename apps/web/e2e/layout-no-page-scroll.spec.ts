@@ -35,7 +35,7 @@ for (const viewport of [
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: project.name })).toBeVisible();
-    await expect(page.getByText('Rama 50', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Rama 50', exact: true })).toBeVisible();
     await expect
       .poll(() =>
         page.evaluate(() => document.scrollingElement!.scrollHeight <= window.innerHeight),

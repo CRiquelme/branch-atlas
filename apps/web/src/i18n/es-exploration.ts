@@ -1,0 +1,21 @@
+export const explorationMessages = {
+  projectTree: 'ÁRBOL DEL PROYECTO',
+  treeHelp: 'Expande las ramas para explorar tareas y subramas.',
+  viewSelectorLabel: 'Vista del proyecto',
+  projectViews: { status: 'Por estado', tree: 'Árbol', goal: 'Por objetivo' },
+  viewHelp: {
+    status: 'Ramas agrupadas según el estado de sus tareas.',
+    tree: 'Sigue las ramas y subramas para explorar cómo se conecta el trabajo.',
+    goal: 'Agrupa las ramas según tengan una descripción de su alcance o no.',
+  },
+  explorationControls: 'Controles de exploración',
+  searchBranches: 'Buscar ramas',
+  branchType: 'Tipo de rama',
+  branchTypes: { all: 'Todas', root: 'Ramas raíz', child: 'Subramas' },
+  focusLineage: 'Enfocar rama y linaje',
+  branchOption: 'rama',
+  noFocus: 'Sin enfoque',
+  compactDensity: 'Densidad compacta',
+  comfortableDensity: 'Densidad cómoda',
+  collapseExpandAll: 'Colapsar / expandir todo',
+};
