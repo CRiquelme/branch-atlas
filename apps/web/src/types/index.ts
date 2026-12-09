@@ -22,6 +22,19 @@ export type CreationTarget =
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
 export type ProjectView = 'status' | 'tree' | 'goal';
+export type BranchFilter = 'all' | 'root' | 'child';
+export type ExplorationOptions = {
+  query?: string | undefined;
+  branchFilter?: BranchFilter | undefined;
+};
+export type ExplorationControlState = {
+  branches: ProjectTree['branches'];
+  query: [string, (value: string) => void];
+  branchFilter: [BranchFilter, (value: BranchFilter) => void];
+  focusBranchId: [string, (value: string) => void];
+  compact: [boolean, (value: boolean) => void];
+  onToggleAll: () => void;
+};
 export type ProjectAlternateViewProps = Pick<
   ProjectTreeReadyProps,
   | 'busy'
@@ -31,8 +44,25 @@ export type ProjectAlternateViewProps = Pick<
   | 'onCreateTask'
   | 'onOpenBranch'
   | 'onUpdateTaskStatus'
-> & { view: 'tree' | 'goal'; tree: ProjectTree };
-export type ProjectViewContentProps = Omit<ProjectAlternateViewProps, 'view'>;
+> & { view: 'tree' | 'goal'; tree: ProjectTree; focusContextIds?: Set<string> | undefined };
+export type ProjectViewContentProps = Omit<ProjectAlternateViewProps, 'view'> &
+  ExplorationOptions & {
+    focusBranchId?: string;
+    compact?: boolean;
+    focusContextIds?: Set<string> | undefined;
+  };
+export type ProjectTreeItemsProps = Pick<
+  ProjectTreeReadyProps,
+  | 'tree'
+  | 'busy'
+  | 'collapsedBranchIds'
+  | 'onToggleBranch'
+  | 'onCreateChildBranch'
+  | 'onCreateTask'
+  | 'onOpenBranch'
+  | 'onUpdateTaskStatus'
+> &
+  Pick<ProjectViewContentProps, 'query' | 'branchFilter' | 'focusBranchId' | 'compact'>;
 export type ProjectGoalBranchProps = Omit<ProjectAlternateViewProps, 'view'> & {
   branch: ProjectTree['branches'][number];
 };
@@ -85,6 +115,7 @@ export type BranchNodeProps = {
   onOpenBranch: (branchId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   disabled: boolean;
+  focusContextIds?: Set<string> | undefined;
 };
 
 export type TaskRowProps = {
@@ -119,7 +150,7 @@ export type ProjectStatusSectionsProps = Pick<
   | 'onCreateTask'
   | 'onOpenBranch'
   | 'onUpdateTaskStatus'
->;
+> & { focusContextIds?: Set<string> | undefined };
 
 export type CreationDialogProps = {
   target: CreationTarget;

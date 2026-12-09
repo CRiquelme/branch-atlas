@@ -56,6 +56,43 @@ function props(overrides: Partial<ProjectViewContentProps> = {}): ProjectViewCon
 }
 
 describe('project view selection', () => {
+  it('highlights a focused branch with its ancestors and descendants', () => {
+    window.history.replaceState({}, '', '/?vista=arbol');
+    const child = tree.branches[1]!;
+    const descendant = {
+      ...child,
+      id: 'grandchild-branch-id',
+      parentId: child.id,
+      name: 'Lanzamiento web',
+    };
+    const unrelated = { ...tree.branches[0]!, id: 'unrelated-branch-id', name: 'Operaciones' };
+    render(
+      <ProjectViewContent
+        {...props({
+          tree: { ...tree, branches: [...tree.branches, descendant, unrelated] },
+          focusBranchId: child.id,
+        })}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Colapsar Materiales' }).closest('.branch-node'),
+    ).not.toHaveClass('branch-node-dimmed');
+    expect(
+      screen.getByRole('button', { name: 'Colapsar Lanzamiento web' }).closest('.branch-node'),
+    ).not.toHaveClass('branch-node-dimmed');
+    expect(screen.getByRole('button', { name: 'Operaciones' }).closest('.branch-node')).toHaveClass(
+      'branch-node-dimmed',
+    );
+  });
+
+  it('filters branches by title and branch kind while keeping matching descendants reachable', async () => {
+    window.history.replaceState({}, '', '/?vista=arbol');
+    render(<ProjectViewContent {...props({ query: 'material', branchFilter: 'child' })} />);
+    expect(screen.getByRole('button', { name: 'Colapsar Lanzamiento' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Colapsar Materiales' })).toBeInTheDocument();
+    expect(screen.queryByText('Preparar salida')).not.toBeInTheDocument();
+  });
+
   it('switches between hierarchy, objective groups, and status while updating the URL', async () => {
     window.history.replaceState({}, '', '/?vista=arbol');
     const user = userEvent.setup();

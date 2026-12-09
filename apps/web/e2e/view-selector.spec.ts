@@ -75,7 +75,7 @@ test('Por objetivo groups branches by their descriptions', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Con objetivo/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Sin objetivo/ })).toBeVisible();
   await expect(page.getByText('Preparar el lanzamiento')).toBeVisible();
-  await expect(page.getByText('Objetivo pendiente', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Objetivo pendiente', exact: true })).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/i);
 });
 

@@ -438,6 +438,49 @@ body {
   font-weight: 700;
   letter-spacing: var(--ui-size-0-8px);
 }
+
+.exploration-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--theme-space-2);
+  padding: var(--theme-space-2) 0;
+}
+.exploration-controls label {
+  display: grid;
+  gap: var(--ui-size-4px);
+  color: var(--theme-color-muted);
+  font-size: var(--theme-font-size-sm);
+}
+.exploration-controls input,
+.exploration-controls select,
+.exploration-controls button {
+  min-height: var(--ui-size-36px);
+  padding: var(--ui-size-4px) var(--theme-space-2);
+  color: var(--theme-color-text);
+  background: var(--theme-color-surface-raised);
+  border: var(--ui-size-1px) solid var(--theme-color-line);
+  border-radius: var(--ui-size-6px);
+}
+.exploration-controls input {
+  min-width: var(--ui-size-320px);
+}
+.exploration-controls button {
+  cursor: pointer;
+}
+.exploration-content.is-compact .branch-node {
+  margin-block: var(--ui-size-4px);
+}
+.exploration-content.is-compact .branch-row,
+.exploration-content.is-compact .project-section .branch-row {
+  min-height: var(--ui-size-36px);
+}
+.exploration-content.is-compact .branch-children {
+  padding-block: var(--ui-size-4px);
+}
+.branch-node-dimmed {
+  opacity: 0.3;
+}
 .tree-toolbar-heading {
   width: 100%;
   display: flex;
@@ -1133,6 +1176,21 @@ body {
     align-items: stretch;
     gap: var(--ui-size-7px);
     padding: var(--ui-size-8px) 0;
+  }
+  .exploration-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .exploration-controls > label:first-child {
+    grid-column: 1 / -1;
+  }
+  .exploration-controls label,
+  .exploration-controls input,
+  .exploration-controls select,
+  .exploration-controls button {
+    width: 100%;
+    min-width: 0;
   }
   .tree-toolbar-heading {
     align-items: flex-start;

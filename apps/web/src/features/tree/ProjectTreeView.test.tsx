@@ -91,6 +91,47 @@ describe('ProjectTreeView states', () => {
     await user.click(screen.getByRole('button', { name: 'Crear primera rama' }));
     expect(onCreateRootBranch).toHaveBeenCalledWith(expect.any(HTMLElement));
   });
+
+  it('supports the search shortcut, density toggle, and collapse-all control', async () => {
+    const user = userEvent.setup();
+    const onToggleBranch = vi.fn();
+    render(<ProjectTreeView {...props({ tree, onToggleBranch })} />);
+    const search = screen.getByRole('searchbox', { name: 'Buscar ramas' });
+    await user.keyboard('{Control>}f{/Control}');
+    expect(search).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Densidad compacta' }));
+    expect(screen.getByRole('button', { name: 'Densidad cómoda' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Colapsar / expandir todo' }));
+    expect(onToggleBranch).toHaveBeenCalledWith(branchId);
+  });
+
+  it('applies branch filtering and focus controls to the visible tree', async () => {
+    const user = userEvent.setup();
+    const child = { ...tree.branches[0]!, id: 'child', parentId: branchId, name: 'Diseño visual' };
+    const unrelated = { ...tree.branches[0]!, id: 'other', name: 'Operaciones' };
+    render(
+      <ProjectTreeView
+        {...props({ tree: { ...tree, branches: [...tree.branches, child, unrelated] } })}
+      />,
+    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de rama' }), 'child');
+    expect(screen.getByRole('button', { name: 'Colapsar Diseño visual' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Colapsar Diseño' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Tipo de rama' }), 'all');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Enfocar rama y linaje' }),
+      'child',
+    );
+    expect(screen.getByRole('button', { name: 'Operaciones' }).closest('.branch-node')).toHaveClass(
+      'branch-node-dimmed',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Colapsar Diseño visual' }).closest('.branch-node'),
+    ).not.toHaveClass('branch-node-dimmed');
+  });
 });
 
 describe('loaded tree interactions', () => {
