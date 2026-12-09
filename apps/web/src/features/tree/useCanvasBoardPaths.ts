@@ -1,12 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
 import type { RefObject } from 'react';
-import type { CanvasBoardDependency, CanvasBoardPath } from '../../types/index.js';
+import { buildCanvasDependencies } from './canvasBoardModel.js';
 
 export function useCanvasBoardPaths(
   surfaceRef: RefObject<HTMLDivElement | null>,
-  dependencies: CanvasBoardDependency[],
+  dependencies: ReturnType<typeof buildCanvasDependencies>,
 ) {
-  const [paths, setPaths] = useState<CanvasBoardPath[]>([]);
+  const [paths, setPaths] = useState<{ key: string; d: string; blocked: boolean }[]>([]);
   useLayoutEffect(() => {
     const surface = surfaceRef.current;
     if (!surface) return;
@@ -25,8 +25,8 @@ export function useCanvasBoardPaths(
 
 function measureCanvasPaths(
   surface: HTMLElement,
-  dependencies: CanvasBoardDependency[],
-): CanvasBoardPath[] {
+  dependencies: ReturnType<typeof buildCanvasDependencies>,
+): { key: string; d: string; blocked: boolean }[] {
   const surfaceRect = surface.getBoundingClientRect();
   return dependencies.map((dependency) => {
     const from = surface.querySelector<HTMLElement>(`[data-board-card="${dependency.fromId}"]`);

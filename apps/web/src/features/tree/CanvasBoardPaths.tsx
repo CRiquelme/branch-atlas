@@ -1,6 +1,8 @@
-import type { CanvasBoardPathsProps } from '../../types/index.js';
-
-export function CanvasBoardPaths({ paths }: CanvasBoardPathsProps) {
+export function CanvasBoardPaths({
+  paths,
+}: {
+  paths: { key: string; d: string; blocked: boolean }[];
+}) {
   return (
     <svg className="canvas-board-links" aria-hidden="true">
       <defs>

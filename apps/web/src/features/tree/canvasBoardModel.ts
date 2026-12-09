@@ -1,11 +1,5 @@
 import { TaskStatusSchema } from '@branchatlas/shared';
-import type {
-  CanvasBoardBranch,
-  CanvasBoardDependency,
-  CanvasBoardItem,
-  ProjectTree,
-  TaskStatus,
-} from '../../types/index.js';
+import type { ProjectTree, TaskStatus } from '../../types/index.js';
 
 const statusOrder: Record<TaskStatus, number> = {
   blocked: 0,
@@ -19,16 +13,16 @@ export const canvasStatuses = [...TaskStatusSchema.options].sort(
   (left, right) => statusOrder[left] - statusOrder[right],
 );
 
-export function buildCanvasBoardItems(branches: ProjectTree['branches']): CanvasBoardItem[] {
+export function buildCanvasBoardItems(branches: ProjectTree['branches']) {
   return branches.flatMap((branch) => {
-    const branchItem: CanvasBoardItem = {
-      kind: 'branch',
+    const branchItem = {
+      kind: 'branch' as const,
       id: `branch:${branch.id}`,
       branch,
       status: getCanvasBranchStatus(branches, branch),
     };
-    const taskItems: CanvasBoardItem[] = branch.tasks.map((task) => ({
-      kind: 'task',
+    const taskItems = branch.tasks.map((task) => ({
+      kind: 'task' as const,
       id: `task:${task.id}`,
       branch,
       task,
@@ -38,13 +32,13 @@ export function buildCanvasBoardItems(branches: ProjectTree['branches']): Canvas
   });
 }
 
-export function getCanvasLane(branch: CanvasBoardBranch) {
+export function getCanvasLane(branch: ProjectTree['branches'][number]) {
   return branch.parentId ? 'secondary' : 'primary';
 }
 
-export function buildCanvasDependencies(items: CanvasBoardItem[]): CanvasBoardDependency[] {
+export function buildCanvasDependencies(items: ReturnType<typeof buildCanvasBoardItems>) {
   const tasks = items.filter(
-    (item): item is Extract<CanvasBoardItem, { kind: 'task' }> => item.kind === 'task',
+    (item): item is Extract<(typeof items)[number], { kind: 'task' }> => item.kind === 'task',
   );
   const byKey = new Map(
     tasks.flatMap(({ task, id }) =>
@@ -69,8 +63,8 @@ export function buildCanvasDependencies(items: CanvasBoardItem[]): CanvasBoardDe
 }
 
 function getCanvasBranchStatus(
-  branches: CanvasBoardBranch[],
-  branch: CanvasBoardBranch,
+  branches: ProjectTree['branches'],
+  branch: ProjectTree['branches'][number],
 ): TaskStatus {
   const tasks = branches.flatMap((candidate) =>
     candidate.id === branch.id || hasAncestor(branches, candidate, branch.id)
@@ -86,7 +80,11 @@ function getCanvasBranchStatus(
   return 'pending';
 }
 
-function hasAncestor(branches: CanvasBoardBranch[], branch: CanvasBoardBranch, ancestorId: string) {
+function hasAncestor(
+  branches: ProjectTree['branches'],
+  branch: ProjectTree['branches'][number],
+  ancestorId: string,
+) {
   let parentId = branch.parentId;
   while (parentId) {
     if (parentId === ancestorId) return true;

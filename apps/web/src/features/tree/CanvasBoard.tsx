@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { messages } from '../../i18n/es.js';
-import type { CanvasBoardItem, ProjectViewContentProps } from '../../types/index.js';
+import type { ProjectViewContentProps } from '../../types/index.js';
 import { buildCanvasBoardItems, buildCanvasDependencies } from './canvasBoardModel.js';
 import { CanvasBoardGrid } from './CanvasBoardGrid.js';
 import { CanvasBoardPaths } from './CanvasBoardPaths.js';
@@ -13,7 +13,7 @@ export function CanvasBoard(props: ProjectViewContentProps) {
   const items = useMemo(() => buildCanvasBoardItems(props.tree.branches), [props.tree.branches]);
   const dependencies = useMemo(() => buildCanvasDependencies(items), [items]);
   const paths = useCanvasBoardPaths(surfaceRef, dependencies);
-  const selectItem = (item: CanvasBoardItem) => {
+  const selectItem = (item: ReturnType<typeof buildCanvasBoardItems>[number]) => {
     setSelectedId(item.id);
     props.onOpenBranch(item.branch.id);
   };

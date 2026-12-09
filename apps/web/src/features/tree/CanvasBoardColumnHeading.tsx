@@ -1,7 +1,14 @@
 import { messages } from '../../i18n/es.js';
-import type { CanvasBoardColumnHeadingProps } from '../../types/index.js';
+import { buildCanvasBoardItems } from './canvasBoardModel.js';
+import type { TaskStatus } from '../../types/index.js';
 
-export function CanvasBoardColumnHeading({ items, status }: CanvasBoardColumnHeadingProps) {
+export function CanvasBoardColumnHeading({
+  items,
+  status,
+}: {
+  items: ReturnType<typeof buildCanvasBoardItems>[number][];
+  status: TaskStatus;
+}) {
   const count = items.filter((item) => item.status === status).length;
   return (
     <h3 className={`canvas-board-column status-${status}`}>

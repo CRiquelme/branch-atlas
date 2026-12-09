@@ -1,4 +1,5 @@
 import { countMessages } from './es-counts';
+import { canvasMessages, projectViews, viewHelp } from './es-views';
 
 export const messages = {
   brandName: 'BranchAtlas',
@@ -37,17 +38,9 @@ export const messages = {
   projectTree: 'ÁRBOL DEL PROYECTO',
   treeHelp: 'Expande las ramas para explorar tareas y subramas.',
   viewSelectorLabel: 'Vista del proyecto',
-  projectViews: { status: 'Por estado', tree: 'Árbol', goal: 'Por objetivo', canvas: 'Lienzo' },
-  viewHelp: {
-    status: 'Ramas agrupadas según el estado de sus tareas.',
-    tree: 'Sigue las ramas y subramas para explorar cómo se conecta el trabajo.',
-    goal: 'Agrupa las ramas según tengan una descripción de su alcance o no.',
-    canvas: 'Explora tareas por tipo de rama y estado; las líneas muestran dependencias.',
-  },
-  canvasLaneTypes: { primary: 'Principal', secondary: 'Secundaria' },
-  canvasBranch: 'Rama',
-  canvasTask: 'Tarea',
-  canvasBoardLabel: 'Tablero de tareas por estado y tipo de rama',
+  projectViews,
+  viewHelp,
+  ...canvasMessages,
   goalPresent: 'Con objetivo',
   goalMissing: 'Sin objetivo',
   goalSectionHelp: {

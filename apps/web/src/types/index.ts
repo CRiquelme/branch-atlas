@@ -22,40 +22,6 @@ export type CreationTarget =
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
 export type ProjectView = 'status' | 'tree' | 'goal' | 'canvas';
-export type CanvasBoardBranch = ProjectTree['branches'][number];
-export type CanvasBoardItem =
-  | { kind: 'branch'; id: string; branch: CanvasBoardBranch; status: TaskStatus }
-  | {
-      kind: 'task';
-      id: string;
-      branch: CanvasBoardBranch;
-      task: CanvasBoardBranch['tasks'][number];
-      status: TaskStatus;
-    };
-export type CanvasBoardDependency = {
-  key: string;
-  fromId: string;
-  toId: string;
-  blocked: boolean;
-};
-export type CanvasBoardPath = { key: string; d: string; blocked: boolean };
-export type CanvasBoardCardProps = {
-  item: CanvasBoardItem;
-  selected: boolean;
-  onSelect: () => void;
-};
-export type CanvasBoardGridProps = {
-  items: CanvasBoardItem[];
-  selectedId: string | null;
-  onSelect: (item: CanvasBoardItem) => void;
-};
-export type CanvasBoardPathsProps = { paths: CanvasBoardPath[] };
-export type CanvasBoardColumnHeadingProps = { items: CanvasBoardItem[]; status: TaskStatus };
-export type CanvasBoardCellProps = {
-  items: CanvasBoardItem[];
-  selectedId: string | null;
-  onSelect: (item: CanvasBoardItem) => void;
-};
 export type ProjectAlternateViewProps = Pick<
   ProjectTreeReadyProps,
   | 'busy'

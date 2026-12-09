@@ -1,7 +1,16 @@
 import { messages } from '../../i18n/es.js';
-import type { CanvasBoardCardProps, TaskStatus } from '../../types/index.js';
+import { buildCanvasBoardItems } from './canvasBoardModel.js';
+import type { TaskStatus } from '../../types/index.js';
 
-export function CanvasBoardCard({ item, selected, onSelect }: CanvasBoardCardProps) {
+export function CanvasBoardCard({
+  item,
+  selected,
+  onSelect,
+}: {
+  item: ReturnType<typeof buildCanvasBoardItems>[number];
+  selected: boolean;
+  onSelect: () => void;
+}) {
   const isTask = item.kind === 'task';
   const label = isTask ? item.task.title : item.branch.name;
   const summary = isTask ? item.task.description : item.branch.description;

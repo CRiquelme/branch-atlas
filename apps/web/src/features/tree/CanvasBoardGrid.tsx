@@ -1,5 +1,5 @@
 import { messages } from '../../i18n/es.js';
-import type { CanvasBoardGridProps } from '../../types/index.js';
+import { buildCanvasBoardItems } from './canvasBoardModel.js';
 import { getCanvasLane, canvasStatuses } from './canvasBoardModel.js';
 import { CanvasBoardColumnHeading } from './CanvasBoardColumnHeading.js';
 import { CanvasBoardCell } from './CanvasBoardCell.js';
@@ -9,7 +9,15 @@ const lanes = [
   { id: 'secondary', label: messages.canvasLaneTypes.secondary },
 ];
 
-export function CanvasBoardGrid({ items, selectedId, onSelect }: CanvasBoardGridProps) {
+export function CanvasBoardGrid({
+  items,
+  selectedId,
+  onSelect,
+}: {
+  items: ReturnType<typeof buildCanvasBoardItems>[number][];
+  selectedId: string | null;
+  onSelect: (item: ReturnType<typeof buildCanvasBoardItems>[number]) => void;
+}) {
   return (
     <div className="canvas-board-grid">
       <div className="canvas-board-corner" aria-hidden="true" />
