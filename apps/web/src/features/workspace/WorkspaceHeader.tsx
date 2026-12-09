@@ -1,13 +1,14 @@
-import { useState } from 'react';
 import { Activity, Check, ChevronDown, CirclePlus, PanelsTopLeft } from 'lucide-react';
 import type { Project, ProjectTree } from '@branchatlas/shared';
 import type { MouseEvent } from 'react';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { WorkspaceHeaderProps } from '../../types/index.js';
+import { useSelectedProjectView } from '../tree/useSelectedProjectView.js';
 
 export function WorkspaceHeader(props: WorkspaceHeaderProps) {
-  const [proposal, setProposal] = useState<'instrument' | 'canvas'>('instrument');
+  const [view, selectView] = useSelectedProjectView();
+  const proposal = view === 'canvas' ? 'canvas' : 'instrument';
   const handleCreateProject = (event: MouseEvent<HTMLButtonElement>) =>
     props.onCreateProject(event.currentTarget);
   return (
@@ -20,7 +21,9 @@ export function WorkspaceHeader(props: WorkspaceHeaderProps) {
       </a>
       {renderProjectSwitcher(props)}
       {renderGlobalActivity()}
-      {renderProposalSwitcher(proposal, setProposal)}
+      {renderProposalSwitcher(proposal, (nextProposal) =>
+        selectView(nextProposal === 'canvas' ? 'canvas' : view === 'canvas' ? 'status' : view),
+      )}
       <Button
         variant="primary"
         aria-label={messages.newProject}

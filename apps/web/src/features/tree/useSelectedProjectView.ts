@@ -8,10 +8,40 @@ export function useSelectedProjectView() {
     window.addEventListener('popstate', syncView);
     return () => window.removeEventListener('popstate', syncView);
   }, []);
-  return view;
+  const selectView = (nextView: ProjectView) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('vista', projectViewParam(nextView));
+    url.searchParams.set('propuesta', nextView === 'canvas' ? 'lienzo' : 'instrumento');
+    window.history.pushState({}, '', url);
+    setView(nextView);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
+  return [view, selectView] as const;
 }
 
 function readProjectView(): ProjectView {
-  const view = new URLSearchParams(window.location.search).get('vista');
-  return view === 'arbol' ? 'tree' : view === 'objetivo' ? 'goal' : 'status';
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get('vista');
+  const proposal = params.get('propuesta');
+  return proposal === 'lienzo' || (proposal === null && view === 'lienzo')
+    ? 'canvas'
+    : view === 'arbol'
+      ? 'tree'
+      : view === 'objetivo'
+        ? 'goal'
+        : 'status';
+}
+
+function projectViewParam(view: ProjectView) {
+  switch (view) {
+    case 'status':
+      return 'estado';
+    case 'tree':
+      return 'arbol';
+    case 'goal':
+      return 'objetivo';
+    case 'canvas':
+      return 'lienzo';
+  }
 }

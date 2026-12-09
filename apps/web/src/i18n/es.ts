@@ -1,3 +1,4 @@
+import { canvasMessages, projectViews, viewHelp } from './es-views';
 import { countMessages } from './es-counts';
 import { headerMessages } from './es-header';
 
@@ -35,12 +36,9 @@ export const messages = {
   projectTree: 'ÁRBOL DEL PROYECTO',
   treeHelp: 'Expande las ramas para explorar tareas y subramas.',
   viewSelectorLabel: 'Vista del proyecto',
-  projectViews: { status: 'Por estado', tree: 'Árbol', goal: 'Por objetivo' },
-  viewHelp: {
-    status: 'Ramas agrupadas según el estado de sus tareas.',
-    tree: 'Sigue las ramas y subramas para explorar cómo se conecta el trabajo.',
-    goal: 'Agrupa las ramas según tengan una descripción de su alcance o no.',
-  },
+  projectViews,
+  viewHelp,
+  ...canvasMessages,
   goalPresent: 'Con objetivo',
   goalMissing: 'Sin objetivo',
   goalSectionHelp: {

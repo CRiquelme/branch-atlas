@@ -40,8 +40,12 @@ const blockedTree: ProjectTree = {
   ],
 };
 
+afterEach(() => {
+  cleanup();
+  window.history.replaceState({}, '', '/');
+});
+
 describe('WorkspaceHeader', () => {
-  afterEach(cleanup);
   it('renders project states and reports no registered agent activity', () => {
     render(
       <WorkspaceHeader
@@ -59,7 +63,7 @@ describe('WorkspaceHeader', () => {
     expect(screen.getByText('0 agentes activos')).toBeInTheDocument();
   });
 
-  it('selects a project and switches the locally selected proposal', async () => {
+  it('selects a project', async () => {
     const user = userEvent.setup();
     const onSelectProject = vi.fn();
     render(
@@ -77,14 +81,8 @@ describe('WorkspaceHeader', () => {
       screen.getByRole('combobox', { name: 'Seleccionar proyecto' }),
       otherProject.id,
     );
-    await user.click(screen.getByRole('button', { name: 'Lienzo' }));
 
     expect(onSelectProject).toHaveBeenCalledWith(otherProject.id);
-    expect(screen.getByRole('button', { name: 'Lienzo' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Instrumento' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
   });
 
   it('shows a disabled empty selector when there are no projects', () => {
@@ -102,4 +100,28 @@ describe('WorkspaceHeader', () => {
     expect(screen.getByRole('combobox', { name: 'Seleccionar proyecto' })).toBeDisabled();
     expect(screen.getByRole('option', { name: 'Sin proyectos' })).toBeInTheDocument();
   });
+});
+
+it('switches the shared project view with the proposal', async () => {
+  const user = userEvent.setup();
+  render(
+    <WorkspaceHeader
+      busy={false}
+      projects={[activeProject]}
+      selectedProjectId={activeProject.id}
+      tree={null}
+      onSelectProject={vi.fn()}
+      onCreateProject={vi.fn()}
+    />,
+  );
+
+  await user.click(screen.getByRole('button', { name: 'Lienzo' }));
+  expect(screen.getByRole('button', { name: 'Lienzo' })).toHaveAttribute('aria-pressed', 'true');
+  expect(window.location.search).toBe('?vista=lienzo&propuesta=lienzo');
+  await user.click(screen.getByRole('button', { name: 'Instrumento' }));
+  expect(window.location.search).toBe('?vista=estado&propuesta=instrumento');
+  expect(screen.getByRole('button', { name: 'Instrumento' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });

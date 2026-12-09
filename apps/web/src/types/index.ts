@@ -21,7 +21,7 @@ export type CreationTarget =
   | { kind: 'task'; branchId: string };
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
-export type ProjectView = 'status' | 'tree' | 'goal';
+export type ProjectView = 'status' | 'tree' | 'goal' | 'canvas';
 export type ProjectAlternateViewProps = Pick<
   ProjectTreeReadyProps,
   | 'busy'
