@@ -91,3 +91,7 @@ Fuente: extracción de la referencia de diseño local (`design/historico/explora
 - Las dependencias deben ser legibles también sin el grafo (listado en inspector).
 - Las descartadas se conservan por trazabilidad; no se eliminan por defecto.
 - Las dudas de producto y escala permanecen abiertas en `design/historico/decisiones-y-dudas.md`.
+
+## Regla de adaptación para tareas de UI
+
+Doop es una guía visual y de interacción, no un límite de funcionalidad. Si una pantalla o componente existente no aparece en Doop, se conserva su comportamiento y se adapta al estilo visual documentado aquí, usando el tema y sus tokens. La ausencia de un elemento en Doop no justifica eliminarlo ni ocultar sus acciones. Esta regla aplica a las tareas 043–049 y a las tareas UI posteriores.
