@@ -1,6 +1,8 @@
 import type { Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
 import type { useProjectMutations } from '../features/projects/hooks/useProjectMutations.js';
 import type { useWorkspace } from '../features/workspace/useWorkspace.js';
+import type { SelectedNode } from './tree-view.types.js';
+
 export type {
   ApiError,
   Branch,
@@ -12,34 +14,32 @@ export type {
   Task,
   TaskStatus,
 } from '@branchatlas/shared';
+
 export type CreationTarget =
-  | { kind: 'project' }
-  | { kind: 'root-branch' }
+  | { kind: 'project' | 'root-branch' }
   | { kind: 'child-branch'; parentBranchId: string }
   | { kind: 'task'; branchId: string };
-export type BranchSectionStatus = 'active' | 'pending' | 'completed';
-export type ProjectView = 'status' | 'tree' | 'goal';
-export type ProjectAlternateViewProps = Pick<
-  ProjectTreeReadyProps,
-  | 'busy'
-  | 'collapsedBranchIds'
-  | 'selectedNode'
-  | 'onSelectNode'
-  | 'onToggleBranch'
-  | 'onCreateChildBranch'
-  | 'onCreateTask'
-  | 'onOpenBranch'
-  | 'onUpdateTaskStatus'
-> & { view: 'tree' | 'goal'; tree: ProjectTree };
-export type ProjectViewContentProps = Omit<ProjectAlternateViewProps, 'view'>;
-export type ProjectGoalBranchProps = Omit<ProjectAlternateViewProps, 'view'> & {
-  branch: ProjectTree['branches'][number];
-};
-export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
+
 export type CreationFormValues =
   | { kind: 'project'; name: string; description?: string }
   | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
   | { kind: 'task'; branchId: string; title: string; description?: string };
+
+export type {
+  BranchFilter,
+  BranchSectionStatus,
+  BranchStatusSignals,
+  ExplorationControlState,
+  ExplorationOptions,
+  ProjectAlternateViewProps,
+  ProjectGoalBranchProps,
+  ProjectStatusSectionsProps,
+  ProjectTreeItemsProps,
+  SelectedNode,
+  ProjectView,
+  ProjectViewContentProps,
+} from './tree-view.types.js';
+
 export type ProjectSidebarProps = {
   projects: Project[];
   selectedProjectId: string;
@@ -48,13 +48,37 @@ export type ProjectSidebarProps = {
   onSelectProject: (projectId: string) => void;
   onCreateProject: (trigger: HTMLElement) => void;
 };
+
 export type WorkspaceHeaderProps = {
   busy: boolean;
+  projects: Project[];
+  selectedProjectId: string;
+  tree: ProjectTree | null;
+  onSelectProject: (projectId: string) => void;
   onCreateProject: (trigger: HTMLElement) => void;
 };
-export type SelectedNode = { kind: 'branch'; id: string } | { kind: 'task'; id: string } | null;
-// prettier-ignore
-export type ProjectTreeViewProps = { tree: ProjectTree | null; loading: boolean; initialLoadError: boolean; error: string; busy: boolean; collapsedBranchIds: Set<string>; selectedNode: SelectedNode; onSelectNode: (node: SelectedNode) => void; onToggleBranch: (branchId: string) => void; onCreateRootBranch: (trigger: HTMLElement) => void; onCreateProject: (trigger: HTMLElement) => void; onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void; onCreateTask: (branchId: string, trigger: HTMLElement) => void; onOpenBranch: (branchId: string) => void; onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void; onRetry: () => void; onDismissError: () => void; };
+
+export type ProjectTreeViewProps = {
+  tree: ProjectTree | null;
+  loading: boolean;
+  initialLoadError: boolean;
+  error: string;
+  busy: boolean;
+  collapsedBranchIds: Set<string>;
+  selectedNode: SelectedNode;
+  onSelectNode: (node: SelectedNode) => void;
+  onToggleBranch: (branchId: string) => void;
+  onCreateRootBranch: (trigger: HTMLElement) => void;
+  onCreateProject: (trigger: HTMLElement) => void;
+  onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
+  onCreateTask: (branchId: string, trigger: HTMLElement) => void;
+  onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
+  onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
+  onRetry: () => void;
+  onDismissError: () => void;
+};
+
 export type BranchNodeProps = {
   branch: ProjectTree['branches'][number];
   branches: ProjectTree['branches'];
@@ -65,56 +89,46 @@ export type BranchNodeProps = {
   onCreateChildBranch: (branchId: string, trigger: HTMLElement) => void;
   onCreateTask: (branchId: string, trigger: HTMLElement) => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => void;
   disabled: boolean;
+  focusContextIds?: Set<string> | undefined;
 };
-export type BranchRowProps = Pick<BranchNodeProps, 'branch' | 'disabled'> & {
-  childBranches: BranchNodeProps['branches'];
-  isCollapsed: boolean;
-  isSelected: boolean;
-  toggle: () => void;
-  onSelect: () => void;
-  createChild: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  onOpenBranch: () => void;
-};
-export type ProjectInspectorProps = Pick<
-  ProjectTreeReadyProps,
-  'tree' | 'selectedNode' | 'onOpenBranch' | 'onSelectNode'
->;
+
 export type TaskRowProps = {
   task: Task;
   selected: boolean;
   onSelect: () => void;
   onStatusChange: (taskId: string, status: TaskStatus) => void;
+  onOpenTask: (taskId: string) => void;
   disabled: boolean;
 };
-export type BranchDetailSheetProps = {
+
+export type ProjectInspectorProps = {
   tree: ProjectTree;
-  branchId: string;
+  selectedNode: SelectedNode;
+  onOpenBranch: (branchId: string) => void;
+  onSelectNode: (node: SelectedNode) => void;
+};
+
+export type InspectorProps = {
+  tree: ProjectTree;
+  selection: { kind: 'branch'; id: string } | { kind: 'task'; id: string };
   onClose: () => void;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
 };
+
 export type LoadErrorStateProps = { onRetry: () => void };
 export type EmptyProjectStateProps = { onCreateProject: (trigger: HTMLElement) => void };
 export type ErrorBannerProps = { error: string; onDismiss: () => void };
 export type ProjectTreeReadyProps = Omit<
   ProjectTreeViewProps,
   'initialLoadError' | 'error' | 'onRetry' | 'onDismissError'
-> & { tree: ProjectTree };
-export type ProjectStatusSectionsProps = Pick<
-  ProjectTreeReadyProps,
-  | 'tree'
-  | 'busy'
-  | 'collapsedBranchIds'
-  | 'selectedNode'
-  | 'onSelectNode'
-  | 'onToggleBranch'
-  | 'onCreateChildBranch'
-  | 'onCreateTask'
-  | 'onOpenBranch'
-  | 'onUpdateTaskStatus'
->;
+> & {
+  tree: ProjectTree;
+};
+
 export type CreationDialogProps = {
   target: CreationTarget;
   busy: boolean;
@@ -125,12 +139,19 @@ export type CreationDialogProps = {
   onDismissError: () => void;
   onSubmit: (values: CreationFormValues) => void;
 };
+
 export type UseCreationDialogOptions = {
   target: CreationTarget;
   onSubmit: (values: CreationFormValues) => void | Promise<void>;
 };
-export type CreationFieldsProps = { target: CreationTarget; parentBranchName: string | null };
+
+export type CreationFieldsProps = {
+  target: CreationTarget;
+  parentBranchName: string | null;
+};
+
 export type ButtonVariant = 'default' | 'primary';
+
 export type WorkspaceMutations = ReturnType<typeof useProjectMutations>;
 export type WorkspaceState = ReturnType<typeof useWorkspace>;
 export type WorkspaceAction = <T>(action: () => Promise<T>) => Promise<T | null>;
@@ -141,4 +162,9 @@ export type WorkspaceCreationOptions = {
   setSelectedProjectId: (projectId: string) => void;
   setError: (error: string) => void;
   setCollapsedBranchIds: import('react').Dispatch<import('react').SetStateAction<Set<string>>>;
+};
+export type WorkspaceCreateValueOptions = {
+  values: CreationFormValues;
+  mutations: WorkspaceMutations;
+  runAction: WorkspaceAction;
 };

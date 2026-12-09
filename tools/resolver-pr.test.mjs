@@ -3,6 +3,12 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { receiptsDirectory } from './ci-local-receipt-store.mjs';
+
+const gitignore = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+assert.ok(gitignore.includes('__pycache__/'), 'generated Python caches must be ignored');
+const ciLocalScript = readFileSync(new URL('../scripts/ci-local.sh', import.meta.url), 'utf8');
+assert.ok(ciLocalScript.includes('RECEIPTS_DIR="$HOME/.config/t3-projects/roadmap/recibos"'));
 
 // Test 1: receipt path logic - simulate by running in a temp git repo
 const temp = mkdtempSync(path.join(tmpdir(), 'resolver-pr-test-'));
@@ -18,7 +24,13 @@ try {
 
   // Test ausencia del recibo: run resolver-pr but ci:local will be called; we can't easily run full ci:local.
   // Instead test that receipt file is written by simulating: create receipt manually and test read behavior.
-  const receiptsDir = path.join(temp, '.ci-local-receipts');
+  const configHome = path.join(temp, 'config');
+  const receiptsDir = receiptsDirectory({ configHome, home: temp });
+  assert.equal(receiptsDir, path.join(configHome, 't3-projects', 'roadmap', 'recibos'));
+  assert.ok(
+    !receiptsDir.startsWith(path.join(temp, '.ci-local-receipts')),
+    'receipts must live outside the repo',
+  );
   mkdirSync(receiptsDir, { recursive: true });
   const receiptFile = path.join(receiptsDir, `${sha}.json`);
 

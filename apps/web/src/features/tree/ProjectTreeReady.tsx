@@ -1,16 +1,12 @@
+import { useMemo, useState } from 'react';
 import { CirclePlus, GitBranch } from 'lucide-react';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import { ProjectInspector } from './ProjectInspector.js';
-import { ProjectViewContent } from './ProjectViewContent.js';
-import { ProjectViewSelector } from './ProjectViewSelector.js';
+import { ProjectTreeToolbar } from './ProjectTreeToolbar.js';
+import { ProjectTreeItems } from './ProjectTreeItems.js';
 import type { ProjectTreeReadyProps } from '../../types/index.js';
-import {
-  ScrollArea,
-  ScrollAreaViewport,
-  ScrollBar,
-  ScrollThumb,
-} from '../../components/ui/scroll-area.js';
+import type { BranchFilter } from '../../types/index.js';
 
 export function ProjectTreeReady({
   tree,
@@ -23,40 +19,55 @@ export function ProjectTreeReady({
   onCreateChildBranch,
   onCreateTask,
   onOpenBranch,
+  onOpenTask,
   onUpdateTaskStatus,
 }: ProjectTreeReadyProps) {
+  const [query, setQuery] = useState('');
+  const [branchFilter, setBranchFilter] = useState<BranchFilter>('all');
+  const [focusBranchId, setFocusBranchId] = useState('');
+  const [compact, setCompact] = useState(false);
+  const branchIds = useMemo(() => tree.branches.map((branch) => branch.id), [tree.branches]);
+  const toggleAll = () => {
+    const shouldCollapse = branchIds.some((id) => !collapsedBranchIds.has(id));
+    for (const id of branchIds) {
+      if (collapsedBranchIds.has(id) !== shouldCollapse) onToggleBranch(id);
+    }
+  };
   const createRoot = (event: React.MouseEvent<HTMLButtonElement>) =>
     onCreateRootBranch(event.currentTarget);
   return (
     <>
       {renderProjectHeading({ tree, busy, onCreateRoot: createRoot })}
-      <ProjectViewSelector branchCount={tree.branches.length} />
+      <ProjectTreeToolbar
+        branchCount={tree.branches.length}
+        branches={tree.branches}
+        query={[query, setQuery]}
+        branchFilter={[branchFilter, setBranchFilter]}
+        focusBranchId={[focusBranchId, setFocusBranchId]}
+        compact={[compact, setCompact]}
+        onToggleAll={toggleAll}
+      />
       {tree.branches.length === 0 ? (
         renderEmptyTree({ busy, onCreateRoot: createRoot })
       ) : (
         <div className="instrument-layout">
-          <ScrollArea className="branch-scroll-area">
-            <ScrollAreaViewport
-              className="branch-scroll-viewport"
-              aria-label={messages.projectTree}
-            >
-              <ProjectViewContent
-                tree={tree}
-                busy={busy}
-                collapsedBranchIds={collapsedBranchIds}
-                selectedNode={selectedNode}
-                onSelectNode={onSelectNode}
-                onToggleBranch={onToggleBranch}
-                onCreateChildBranch={onCreateChildBranch}
-                onCreateTask={onCreateTask}
-                onOpenBranch={onOpenBranch}
-                onUpdateTaskStatus={onUpdateTaskStatus}
-              />
-            </ScrollAreaViewport>
-            <ScrollBar orientation="vertical" className="branch-scrollbar">
-              <ScrollThumb className="branch-scroll-thumb" />
-            </ScrollBar>
-          </ScrollArea>
+          <ProjectTreeItems
+            tree={tree}
+            busy={busy}
+            collapsedBranchIds={collapsedBranchIds}
+            selectedNode={selectedNode}
+            onSelectNode={onSelectNode}
+            onToggleBranch={onToggleBranch}
+            onCreateChildBranch={onCreateChildBranch}
+            onCreateTask={onCreateTask}
+            onOpenBranch={onOpenBranch}
+            onOpenTask={onOpenTask}
+            onUpdateTaskStatus={onUpdateTaskStatus}
+            query={query}
+            branchFilter={branchFilter}
+            focusBranchId={focusBranchId}
+            compact={compact}
+          />
           <ProjectInspector
             tree={tree}
             selectedNode={selectedNode}

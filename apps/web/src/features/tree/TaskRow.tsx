@@ -3,7 +3,14 @@ import { Label } from '../../components/ui/label.js';
 import { messages } from '../../i18n/es.js';
 import type { TaskRowProps } from '../../types/index.js';
 
-export function TaskRow({ task, selected, onSelect, onStatusChange, disabled }: TaskRowProps) {
+export function TaskRow({
+  task,
+  selected,
+  onSelect,
+  onStatusChange,
+  onOpenTask,
+  disabled,
+}: TaskRowProps) {
   const changeStatus = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const parsed = TaskStatusSchema.safeParse(event.target.value);
     if (parsed.success) onStatusChange(task.id, parsed.data);
@@ -11,19 +18,22 @@ export function TaskRow({ task, selected, onSelect, onStatusChange, disabled }: 
 
   return (
     <article className={selected ? 'task-row selected' : 'task-row'} data-task-id={task.id}>
-      <button
-        type="button"
-        className="task-select"
-        aria-pressed={selected}
-        aria-label={messages.selectTask(task.title)}
-        onClick={onSelect}
-      >
-        <span className={`task-status-dot status-${task.status}`} />
-        <span className="task-copy">
-          <strong>{task.title}</strong>
-          {task.description ? <small>{task.description}</small> : null}
-        </span>
-      </button>
+      <span className={`task-status-dot status-${task.status}`} />
+      <div className="task-copy">
+        <button
+          type="button"
+          className="task-open-button"
+          aria-pressed={selected}
+          aria-label={messages.selectTask(task.title)}
+          onClick={() => {
+            onSelect();
+            onOpenTask(task.id);
+          }}
+        >
+          {task.title}
+        </button>
+        {task.description ? <p>{task.description}</p> : null}
+      </div>
       <Label className="sr-only" htmlFor={`status-${task.id}`}>
         {messages.taskStatus(task.title)}
       </Label>

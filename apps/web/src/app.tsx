@@ -6,15 +6,28 @@ import { WorkspaceHeader } from './features/workspace/WorkspaceHeader.js';
 
 export function App() {
   const workspace = useWorkspace();
-  const [openBranchId, setOpenBranchId] = useState<string | null>(null);
+  const [selection, setSelection] = useState<{ kind: 'branch' | 'task'; id: string } | null>(null);
   return (
     <div className="app-shell">
-      <WorkspaceHeader busy={workspace.busy} onCreateProject={workspace.createProject} />
-      <WorkspaceContent workspace={workspace} onOpenBranch={setOpenBranchId} />
+      <WorkspaceHeader
+        busy={workspace.busy}
+        projects={workspace.projects}
+        selectedProjectId={workspace.projectId}
+        tree={workspace.tree}
+        onSelectProject={workspace.selectProject}
+        onCreateProject={workspace.createProject}
+      />
+      <WorkspaceContent
+        workspace={workspace}
+        onOpenBranch={(id) => setSelection({ kind: 'branch', id })}
+        onOpenTask={(id) => setSelection({ kind: 'task', id })}
+      />
       <WorkspaceDialogs
         workspace={workspace}
-        openBranchId={openBranchId}
-        onOpenBranch={setOpenBranchId}
+        selection={selection}
+        onOpenBranch={(id) => setSelection({ kind: 'branch', id })}
+        onOpenTask={(id) => setSelection({ kind: 'task', id })}
+        onClose={() => setSelection(null)}
       />
     </div>
   );

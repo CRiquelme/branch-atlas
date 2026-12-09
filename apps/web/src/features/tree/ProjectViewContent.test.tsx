@@ -75,6 +75,7 @@ function props(overrides: Partial<ProjectViewContentProps> = {}): ProjectViewCon
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
     onOpenBranch: vi.fn(),
+    onOpenTask: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
     ...overrides,
   };
@@ -93,7 +94,7 @@ describe('project view selection', () => {
     expect(screen.getByRole('button', { name: 'Árbol' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Colapsar Lanzamiento' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Por objetivo' }));
-    expect(window.location.search).toBe('?vista=objetivo');
+    expect(window.location.search).toBe('?vista=objetivo&propuesta=instrumento');
     expect(screen.getByRole('heading', { name: /Con objetivo/ })).toBeInTheDocument();
     expect(screen.getByText('Preparar salida')).toBeInTheDocument();
   });
@@ -108,8 +109,26 @@ describe('project view selection', () => {
       </>,
     );
     await user.click(screen.getByRole('button', { name: 'Por estado' }));
-    expect(window.location.search).toBe('?vista=estado');
+    expect(window.location.search).toBe('?vista=estado&propuesta=instrumento');
     expect(screen.getByRole('button', { name: /Pendientes/ })).toBeInTheDocument();
+  });
+
+  it('updates the proposal query when the canvas tab is selected', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <ProjectViewSelector branchCount={2} />
+        <ProjectViewContent {...props()} />
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Lienzo' }));
+    expect(window.location.search).toBe('?vista=lienzo&propuesta=lienzo');
+    expect(
+      screen.getByRole('region', { name: 'Tablero de tareas por estado y tipo de rama' }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Árbol' }));
+    expect(window.location.search).toBe('?vista=arbol&propuesta=instrumento');
+    expect(screen.getByRole('button', { name: 'Árbol' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('shows a useful action for an empty branch in the objective view', async () => {
@@ -142,4 +161,19 @@ describe('project view selection', () => {
     expect(onSelectNode).toHaveBeenCalledWith({ kind: 'branch', id: rootId });
     expect(onSelectNode).toHaveBeenCalledWith({ kind: 'task', id: 'task-1' });
   });
+});
+
+it('defaults to the status view when no view is selected in the URL', () => {
+  render(
+    <>
+      <ProjectViewSelector branchCount={2} />
+      <ProjectViewContent {...props()} />
+    </>,
+  );
+
+  expect(screen.getByRole('button', { name: 'Por estado' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(screen.getByRole('button', { name: /Pendientes/ })).toBeInTheDocument();
 });

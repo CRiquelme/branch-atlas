@@ -6,9 +6,11 @@ import { ObjectivePanel } from '../objectives/ObjectivePanel.js';
 export function WorkspaceContent({
   workspace,
   onOpenBranch,
+  onOpenTask,
 }: {
   workspace: WorkspaceState;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
 }) {
   return (
     <div className="workspace">
@@ -37,6 +39,7 @@ export function WorkspaceContent({
           onCreateChildBranch={workspace.createChildBranch}
           onCreateTask={workspace.createTask}
           onOpenBranch={onOpenBranch}
+          onOpenTask={onOpenTask}
           onUpdateTaskStatus={workspace.updateTaskStatus}
           onRetry={workspace.retry}
           onDismissError={workspace.dismissError}

@@ -50,6 +50,7 @@ function props(overrides: Partial<ProjectTreeViewProps> = {}): ProjectTreeViewPr
     onCreateChildBranch: vi.fn(),
     onCreateTask: vi.fn(),
     onOpenBranch: vi.fn(),
+    onOpenTask: vi.fn(),
     onUpdateTaskStatus: vi.fn(),
     onRetry: vi.fn(),
     onDismissError: vi.fn(),
