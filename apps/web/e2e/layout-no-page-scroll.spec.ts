@@ -26,6 +26,7 @@ const tree: ProjectTree = {
     id: index === 0 ? mainBranchId : randomUUID(),
     projectId: project.id,
     parentId: null,
+    branchKind: 'main',
     name: `Rama ${index + 1}`,
     description: `Descripción de la rama ${index + 1}.`,
     createdAt: timestamp,

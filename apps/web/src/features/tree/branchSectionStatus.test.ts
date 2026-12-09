@@ -7,6 +7,7 @@ const treeFor = (statuses: TaskStatus[]): ProjectTree['branches'] => [
     id: 'root',
     projectId: 'project',
     parentId: null,
+    branchKind: 'main',
     name: 'Rama',
     description: 'Alcance',
     createdAt: '2026-01-01T00:00:00.000Z',
@@ -53,6 +54,7 @@ describe('getBranchSectionStatus', () => {
       ...branches[0]!,
       id: 'child',
       parentId: 'root',
+      branchKind: 'secondary',
       tasks: treeFor(['working'])[0]!.tasks.map((task) => ({ ...task, branchId: 'child' })),
     });
     expect(getBranchSectionStatus('root', branches)).toBe('active');

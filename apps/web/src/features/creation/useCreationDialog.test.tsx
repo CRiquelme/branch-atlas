@@ -50,13 +50,18 @@ describe('useCreationDialog', () => {
     expect(onSubmit).not.toHaveBeenCalled();
 
     await result.current.handleSubmit(
-      submitForm({ name: ' Core ', description: ' Core services ' }) as never,
+      submitForm({
+        name: ' Core ',
+        description: ' Core services ',
+        branchKind: 'experimental',
+      }) as never,
     );
     expect(onSubmit).toHaveBeenCalledWith({
       kind: 'branch',
       name: 'Core',
       description: 'Core services',
       parentBranchId: null,
+      branchKind: 'experimental',
     });
   });
 

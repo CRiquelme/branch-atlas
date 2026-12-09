@@ -7,7 +7,7 @@ Estado: **propuesta de contratos para el MVP, basada en las decisiones del brief
 | Concepto        | Contrato del MVP                                                                                                                                                                                             |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Proyecto**    | Agrupa ramas, tareas y participantes. En el Incremento 01 tiene nombre requerido y descripción opcional.                                                                                                     |
-| **Rama**        | Agrupación jerárquica dentro de un proyecto, con nombre requerido y posibles subramas. Una rama de planificación no implica una rama Git.                                                                    |
+| **Rama**        | Agrupación jerárquica dentro de un proyecto, con nombre requerido, tipo persistido y posibles subramas. Una rama de planificación no implica una rama Git.                                                   |
 | **Tarea**       | Unidad de trabajo del proyecto, con título requerido, descripción opcional y estado; se asocia a una rama. Las tareas incompletas se conservan al cerrar una rama; el cierre no las elimina automáticamente. |
 | **Dependencia** | Relación dirigida entre tareas. No se permiten ciclos.                                                                                                                                                       |
 | **Agente**      | Participante identificable que puede tener varias asignaciones y tomar decisiones o ejecutar trabajo dentro de los permisos asignados.                                                                       |
@@ -18,6 +18,10 @@ Estado: **propuesta de contratos para el MVP, basada en las decisiones del brief
 ## Estados de tarea
 
 El Incremento 01 admite exactamente seis valores: `pending` (Pendiente), `working` (Trabajando), `blocked` (Bloqueado), `in_review` (En revisión), `completed` (Completado) y `discarded` (Descartado). `pending` es el estado inicial. Se puede cambiar a cualquier miembro válido de la taxonomía; no hay reglas de transición adicionales aprobadas.
+
+## Tipos de rama
+
+`branchKind` se persiste con uno de cuatro valores: `main` (Principal), `secondary` (Secundaria), `experimental` (Experimental) o `discarded` (Descartada). El formulario los permite elegir independientemente de la jerarquía; al crear una rama, el valor inicial es `main` si es raíz y `secondary` si tiene padre. Los registros anteriores se migran con ese mismo criterio.
 
 ## Relaciones
 
@@ -34,4 +38,4 @@ Fastify administra una base SQLite central como fuente persistida del producto u
 
 ## Límites aún por definir
 
-Para el Incremento 01, los nombres obligatorios son los campos de creación indicados en `ROADMAP.md`; los identificadores y marcas de tiempo son detalles técnicos internos. Los seis estados y su validación pertenecen al contrato. No se implementan transiciones especiales, semántica de cierre de rama, agentes, permisos, eventos, evidencias, borrado/archivo, sincronización ni reglas de concurrencia.
+Para el Incremento 01, los nombres obligatorios son los campos de creación indicados en `ROADMAP.md`; los identificadores y marcas de tiempo son detalles técnicos internos. Los seis estados y su validación pertenecen al contrato. No se implementan transiciones especiales, semántica de cierre de rama, agentes, permisos, eventos, evidencias, borrado/archivo, sincronización ni reglas de concurrencia. El indicador de actividad en vivo no se muestra hasta que existan eventos o agentes reales que lo alimenten.

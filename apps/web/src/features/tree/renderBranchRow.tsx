@@ -48,7 +48,7 @@ export function BranchRow({
       <button type="button" className="branch-name branch-open-button" onClick={onOpenBranch}>
         {branch.name}
       </button>
-      <BranchKindIndicator kind={branch.parentId ? 'secondary' : 'main'} />
+      <BranchKindIndicator kind={branch.branchKind} />
       <TaskStatusIndicator status={getBranchTaskStatus(branch.id, branches)} kind="labelled" />
       <span className="branch-meta">
         {messages.branchTaskCount(childBranches.length, branch.tasks.length)}

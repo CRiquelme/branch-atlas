@@ -32,6 +32,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
   await page
     .getByPlaceholder('Qué abarca esta rama y qué resultado busca')
     .fill('Definir el alcance y el valor del producto.');
+  await page.getByLabel('Tipo de rama').selectOption('experimental');
   await page.getByRole('button', { name: 'Crear rama' }).last().focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Producto', { exact: true })).toBeVisible();
@@ -39,6 +40,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
   await page.getByRole('button', { name: 'Producto', exact: true }).click();
   const branchPanel = page.getByRole('dialog');
   await expect(branchPanel.getByRole('heading', { name: 'Producto' })).toBeVisible();
+  await expect(branchPanel.getByText('Experimental')).toBeVisible();
   await expect(branchPanel.getByText('Definir el alcance y el valor del producto.')).toBeVisible();
   await expect(branchPanel.getByText('Lanzamiento')).toBeVisible();
   await expect(branchPanel.getByText('No disponible en esta versión').first()).toBeVisible();
@@ -46,6 +48,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
 
   await page.getByTitle('Añadir subrama').focus();
   await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Tipo de rama')).toHaveValue('secondary');
   await page.getByPlaceholder('Por ejemplo, Experiencia de usuario').fill('Diseño');
   await page
     .getByPlaceholder('Qué abarca esta rama y qué resultado busca')
@@ -79,6 +82,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
 
   await expect(page.getByRole('heading', { name: 'Proyecto E2E' })).toBeVisible();
   await expect(page.getByText('Producto', { exact: true })).toBeVisible();
+  await expect(page.getByText('Experimental', { exact: true })).toBeVisible();
   await expect(page.getByText('Diseñar el flujo', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Estado de Diseñar el flujo')).toHaveValue('working');
   await page.getByRole('button', { name: 'Producto', exact: true }).click();

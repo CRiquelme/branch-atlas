@@ -8,6 +8,8 @@
   --theme-state-discarded: var(--ui-color-626d7a);
   --theme-branch-main: var(--ui-color-315dd6);
   --theme-branch-secondary: var(--ui-color-4968c3);
+  --theme-branch-experimental: var(--ui-color-7950b0);
+  --theme-branch-discarded: var(--ui-color-626d7a);
   --theme-data-ready: var(--ui-color-286641);
   --theme-data-empty: var(--ui-color-626d7a);
   --theme-data-error: var(--ui-color-9f4038);
@@ -59,6 +61,7 @@
   --ui-size-12px: 12px;
   --ui-size-5px: 5px;
   --ui-color-626d7a: #626d7a;
+  --ui-color-7950b0: #7950b0;
   --ui-size-11px: 11px;
   --ui-size-3px: 3px;
   --ui-size-37px: 37px;

@@ -7,6 +7,12 @@ export const stateMessages = {
     completed: 'Completada',
     discarded: 'Descartada',
   },
-  branchKinds: { main: 'Principal', secondary: 'Secundaria' },
+  branchKinds: {
+    main: 'Principal',
+    secondary: 'Secundaria',
+    experimental: 'Experimental',
+    discarded: 'Descartada',
+  },
+  branchKind: 'Tipo de rama',
   dataStates: { loading: 'Cargando', empty: 'Vacío', error: 'Error', ready: 'Listo' },
 } as const;

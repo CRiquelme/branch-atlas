@@ -24,7 +24,7 @@ export function BranchDetailSheet({
         <Dialog.Content className="branch-sheet" aria-describedby="branch-sheet-help">
           {renderBranchHeader(branch.name)}
           <div className="branch-indicators">
-            <BranchKindIndicator kind={branch.parentId ? 'secondary' : 'main'} />
+            <BranchKindIndicator kind={branch.branchKind} />
             <TaskStatusIndicator
               status={getBranchTaskStatus(branch.id, tree.branches)}
               kind="labelled"

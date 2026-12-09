@@ -790,6 +790,15 @@ body {
 .branch-kind-secondary {
   color: var(--theme-branch-secondary);
 }
+.branch-kind-experimental {
+  color: var(--theme-branch-experimental);
+}
+.branch-kind-discarded {
+  color: var(--theme-branch-discarded);
+}
+.branch-kind-discarded span {
+  text-decoration: line-through;
+}
 .data-state {
   margin-bottom: var(--ui-size-6px);
 }
@@ -1093,7 +1102,8 @@ body {
   gap: var(--ui-size-7px);
 }
 .form-stack input,
-.form-stack textarea {
+.form-stack textarea,
+.form-stack select {
   width: 100%;
   border: var(--ui-size-1px) solid var(--ui-color-dce1e8);
   border-radius: var(--ui-size-6px);
@@ -1104,7 +1114,8 @@ body {
   resize: vertical;
 }
 .form-stack input:focus,
-.form-stack textarea:focus {
+.form-stack textarea:focus,
+.form-stack select:focus {
   outline: var(--ui-size-2px) solid var(--ui-color-b7c7fc);
   border-color: var(--ui-color-6282e8);
 }

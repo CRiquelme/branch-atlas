@@ -8,6 +8,7 @@ export const TaskStatusSchema = z.enum([
   'completed',
   'discarded',
 ]);
+export const BranchKindSchema = z.enum(['main', 'secondary', 'experimental', 'discarded']);
 export const ObjectiveStatusSchema = z.enum(['pending', 'in_progress', 'completed']);
 export const ObjectiveTaskTypeSchema = z.enum(['implementation', 'design', 'test', 'docs']);
 export const TaskProfileSchema = z.enum(['impl', 'mecanico']);
@@ -31,6 +32,7 @@ export const CreateBranchSchema = z
     name: z.string().trim().min(1).max(120),
     description: z.string().trim().min(1).max(2000),
     parentId: z.uuid().optional(),
+    branchKind: BranchKindSchema.optional(),
   })
   .strict();
 
@@ -105,6 +107,7 @@ export const BranchSchema = z
     id: z.uuid(),
     projectId: z.uuid(),
     parentId: z.uuid().nullable(),
+    branchKind: BranchKindSchema,
     name: z.string(),
     description: z.string(),
     createdAt: z.iso.datetime(),
@@ -203,6 +206,7 @@ export const ApiErrorSchema = z
   .strict();
 
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
+export type BranchKind = z.infer<typeof BranchKindSchema>;
 export type ObjectiveTaskType = z.infer<typeof ObjectiveTaskTypeSchema>;
 export type Objective = z.infer<typeof ObjectiveSchema>;
 export type CreateObjectiveInput = z.infer<typeof CreateObjectiveSchema>;

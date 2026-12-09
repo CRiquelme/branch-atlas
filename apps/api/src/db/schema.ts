@@ -25,6 +25,7 @@ export const branches = sqliteTable(
     parentId: text('parent_id').references((): AnySQLiteColumn => branches.id, {
       onDelete: 'cascade',
     }),
+    branchKind: text('branch_kind').notNull().default('main'),
     name: text('name').notNull(),
     description: text('description').notNull().default(''),
     createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
@@ -35,6 +36,10 @@ export const branches = sqliteTable(
     check(
       'branches_parent_not_self',
       sql`${table.parentId} IS NULL OR ${table.parentId} <> ${table.id}`,
+    ),
+    check(
+      'branches_kind_valid',
+      sql`${table.branchKind} IN ('main', 'secondary', 'experimental', 'discarded')`,
     ),
   ],
 );

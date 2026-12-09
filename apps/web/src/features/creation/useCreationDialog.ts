@@ -30,6 +30,7 @@ function branchValues(data: FormData, target: CreationTarget): CreationFormValue
   const parsed = CreateBranchSchema.safeParse({
     name: text(data, 'name'),
     description: text(data, 'description'),
+    branchKind: text(data, 'branchKind') || (target.kind === 'child-branch' ? 'secondary' : 'main'),
     ...(target.kind === 'child-branch' ? { parentId: target.parentBranchId } : {}),
   });
   if (!parsed.success) return null;
@@ -38,6 +39,7 @@ function branchValues(data: FormData, target: CreationTarget): CreationFormValue
     name: parsed.data.name,
     description: parsed.data.description,
     parentBranchId: target.kind === 'child-branch' ? target.parentBranchId : null,
+    branchKind: parsed.data.branchKind ?? (target.kind === 'child-branch' ? 'secondary' : 'main'),
   };
 }
 

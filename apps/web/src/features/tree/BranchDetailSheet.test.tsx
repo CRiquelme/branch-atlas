@@ -15,6 +15,7 @@ const tree: ProjectTree = {
       id: 'branch-id',
       projectId: 'project-id',
       parentId: null,
+      branchKind: 'experimental',
       name: 'Platform',
       description: 'Build the platform foundations.',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -36,6 +37,7 @@ const tree: ProjectTree = {
       id: 'child-id',
       projectId: 'project-id',
       parentId: 'branch-id',
+      branchKind: 'discarded',
       name: 'Storage',
       description: 'Store project data.',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -62,7 +64,7 @@ describe('BranchDetailSheet', () => {
     expect(screen.getByText('Deliver a reliable release.')).toBeInTheDocument();
     expect(screen.getByText('Add persistence')).toBeInTheDocument();
     expect(screen.getAllByText('En curso')).toHaveLength(2);
-    expect(screen.getByText('Principal')).toBeInTheDocument();
+    expect(screen.getByText('Experimental')).toBeInTheDocument();
     expect(screen.getAllByText('No disponible en esta versión')).toHaveLength(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Storage' }));

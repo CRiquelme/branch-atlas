@@ -22,10 +22,15 @@ export type CreationTarget =
 
 export type BranchSectionStatus = 'active' | 'pending' | 'completed';
 export type ProjectView = 'status' | 'tree' | 'goal';
-export type BranchKind = 'main' | 'secondary';
+export type CreationFormValues =
+  | { kind: 'project'; name: string; description?: string }
+  | ({
+      kind: 'branch';
+      parentBranchId: string | null;
+    } & import('@branchatlas/shared').CreateBranchInput)
+  | { kind: 'task'; branchId: string; title: string; description?: string };
 export type DataState = 'loading' | 'empty' | 'error' | 'ready';
-export type TaskStatusIndicatorProps =
-  { status: TaskStatus; kind: 'icon' } | { status: TaskStatus; kind: 'labelled' };
+export type TaskStatusIndicatorProps = { status: TaskStatus; kind: 'icon' | 'labelled' };
 export type ProjectAlternateViewProps = Pick<
   ProjectTreeReadyProps,
   | 'busy'
@@ -41,11 +46,6 @@ export type ProjectGoalBranchProps = Omit<ProjectAlternateViewProps, 'view'> & {
   branch: ProjectTree['branches'][number];
 };
 export type BranchStatusSignals = { openPullRequest?: boolean; merged?: boolean };
-
-export type CreationFormValues =
-  | { kind: 'project'; name: string; description?: string }
-  | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
-  | { kind: 'task'; branchId: string; title: string; description?: string };
 
 export type ProjectSidebarProps = {
   projects: Project[];
@@ -141,10 +141,7 @@ export type UseCreationDialogOptions = {
   onSubmit: (values: CreationFormValues) => void | Promise<void>;
 };
 
-export type CreationFieldsProps = {
-  target: CreationTarget;
-  parentBranchName: string | null;
-};
+export type CreationFieldsProps = { target: CreationTarget; parentBranchName: string | null };
 
 export type ButtonVariant = 'default' | 'primary';
 
