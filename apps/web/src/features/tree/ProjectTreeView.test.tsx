@@ -103,7 +103,7 @@ describe('loaded tree interactions', () => {
     };
     const { container } = render(<ProjectTreeView {...props({ tree: loadedTree })} />);
     expect(screen.getByText('Principal')).toBeInTheDocument();
-    expect(container.querySelectorAll('.state-blocked')).toHaveLength(2);
+    expect(container.querySelectorAll('.state-indicator.state-blocked')).toHaveLength(2);
     expect(screen.getByText('Listo')).toBeInTheDocument();
   });
 
