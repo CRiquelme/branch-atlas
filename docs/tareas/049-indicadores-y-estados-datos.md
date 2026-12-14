@@ -24,10 +24,14 @@ En la siguiente ejecución con `UPDATE_VISUAL_BASELINES=true pnpm ci:local`, los
 
 La ejecución de `pnpm ci:local` en `c70ceeac9f5ff6a660e5b548b243ca1d821db650` terminó en verde en 221 s: typecheck, 4 pruebas shared, 12 API, 59 web, build y 18/18 E2E. Recibo local: `c70ceeac9f5ff6a660e5b548b243ca1d821db650.json` (`result=pass`, 2026-12-14 14:21:09 UTC).
 
-Para que las capturas visuales coincidan con la guía de revisión, los escenarios desktop usan 1280×800 y los móviles 390×844. La primera captura desktop mostró que las acciones de rama se cortaban dentro de la columna del árbol; se amplió la columna en el rango 761–1280 px. La captura móvil mostró el árbol debajo del primer pliegue; el panel principal ahora permite desplazamiento vertical y el escenario visual encuadra las tareas y sus estados. La corrida `UPDATE_VISUAL_BASELINES=true pnpm ci:local` pasó los seis snapshots visuales y los 18 E2E. Falta ejecutar `pnpm ci:local` en el commit final y completar el dictamen visual.
+Para que las capturas visuales coincidan con la guía de revisión, los escenarios desktop usan 1280×800 y los móviles 390×844. La primera captura desktop mostró que las acciones de rama se cortaban dentro de la columna del árbol; se amplió la columna en el rango 761–1280 px. La captura móvil mostró el árbol debajo del primer pliegue; el panel principal ahora permite desplazamiento vertical y el escenario visual encuadra las tareas y sus estados. `UPDATE_VISUAL_BASELINES=true pnpm ci:local` pasó los seis snapshots visuales y los 18 E2E.
+
+La ejecución final de `pnpm ci:local` en `8727dda065098634e25b2d8fc26388ac8b47375e` terminó en verde en 361 s: typecheck, 4 pruebas shared, 12 API, 59 web, build y 18/18 E2E. Recibo local: `8727dda065098634e25b2d8fc26388ac8b47375e.json` (`result=pass`, 2026-12-14 15:03:54 UTC). No se ejecutaron GitHub Actions; el PR no reporta checks remotos.
 
 ## Estado de publicación
 
-PR #50 abierta contra `main`. La rama de trabajo conserva la base original y recibe `main` mediante merge; `main` no se modifica. Se actualizará la misma PR tras completar la verificación final.
+PR #50 abierta contra `main`, actualizada sobre la rama existente. `origin/main` se integró mediante merge; la base `main` no se modificó. El PR quedó mergeable y al día con `main` (0 commits detrás).
 
-La revisión visual de la implementación junto al frame Doop correspondiente y el resultado `revisar OK` siguen pendientes.
+## Revisión visual
+
+`revisar OK` en el SHA `8727dda065098634e25b2d8fc26388ac8b47375e`, en 1280×800 y 390×844. Se comparó la captura desktop del árbol y sus estados junto al frame de diseño correspondiente. Las acciones de rama caben en desktop; en móvil se distinguen los estados tras desplazar el panel principal. Las capturas de evidencia quedaron en una carpeta local ignorada, fuera del repositorio.

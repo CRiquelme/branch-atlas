@@ -6,10 +6,10 @@
   archivo: docs/tareas/049-indicadores-y-estados-datos.md
   depende-de: —
   toca: apps/web/src/**,apps/web/e2e/**,apps/api/src/**,packages/shared/src/**
-  estado: en-curso
+  estado: hecha
   hilo: —
   rama: tarea/049-indicadores-y-estados-datos-pr
-  nota: Capturas y ajustes responsive pasaron ci:local con actualización de baselines; faltan CI final, revisar OK y actualizar PR #50.
+  nota: ci:local verde y revisar OK en PR #50; integración actualizada con main, mergeable y sin commits detrás.
 
 - nnn: 026
   archivo: docs/tareas/026-diseno-paper-b-c.md
