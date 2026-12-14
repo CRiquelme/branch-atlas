@@ -52,7 +52,25 @@ export function detectPrivatePatterns(value) {
   return [...new Set(findMatches(value))];
 }
 
+export function findTrackedTaskDocs(cwd = process.cwd()) {
+  const tracked = execFileSync('git', ['ls-files', '-z', '--', 'docs/tareas'], {
+    cwd,
+    encoding: 'utf8',
+  })
+    .split('\0')
+    .filter(Boolean);
+  const staged = execFileSync(
+    'git',
+    ['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', '--', 'docs/tareas'],
+    { cwd, encoding: 'utf8' },
+  )
+    .split('\0')
+    .filter(Boolean);
+  return [...new Set([...tracked, ...staged])].sort();
+}
+
 function scanCurrentTree() {
+  const taskDocViolations = findTrackedTaskDocs();
   const paths = execFileSync(
     'git',
     ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
@@ -61,6 +79,9 @@ function scanCurrentTree() {
     .split('\0')
     .filter(Boolean);
   const violations = [];
+  for (const path of taskDocViolations) {
+    violations.push({ path, id: 'tracked-task-doc' });
+  }
 
   for (const path of paths) {
     let contents;

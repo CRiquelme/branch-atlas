@@ -35,7 +35,49 @@
  def notify_empty_backlog(project, rows, state, log_path, post=send_patitas):
      """Send one Patitas notice when every task in the manifest is terminal."""
      terminal = {"hecha", "descartada"}
-@@ -2714,15 +2742,34 @@
+@@ -1386,11 +1414,11 @@
+     try:
+         with path.open(encoding="utf-8", newline="") as src:
+             for row in csv.DictReader(src, delimiter="\t"):
+-                provider = row.get("proveedor", "")
++                provider = row.get("proveedor") or row.get("provider") or ""
+                 if provider not in counts:
+                     continue
+                 try:
+-                    stamp = dt.datetime.fromisoformat(row.get("fecha", "").replace("Z", "+00:00"))
++                    stamp = dt.datetime.fromisoformat((row.get("fecha") or row.get("date") or "").replace("Z", "+00:00"))
+                     if stamp.tzinfo is None:
+                         stamp = stamp.replace(tzinfo=dt.timezone.utc)
+                 except ValueError:
+@@ -1987,6 +2015,27 @@
+ 
+ 
+ 
++def principal_tareas_contamination(repo):
++    """Return dirty/untracked docs/tareas entries in the main checkout."""
++    repo_path = Path(repo).resolve()
++    result = subprocess.run(
++        ["git", "-C", str(repo_path), "status", "--porcelain", "--untracked-files=normal",
++         "--", "docs/tareas"],
++        text=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
++    if result.returncode != 0:
++        return ["error:git_status_failed"]
++    return [line.rstrip() for line in result.stdout.splitlines() if line.strip()]
++
++
++def check_principal_tareas_contamination(project, repo, state, log_path, post=send_patitas):
++    contamination = principal_tareas_contamination(repo)
++    if not contamination:
++        return False
++    reason = "docs/tareas modificado en checkout principal: " + ",".join(contamination[:3])
++    notify_launch_blocked(project, "-", reason, state, log_path, post=post)
++    return True
++
++
+ def principal_checkout_status(repo):
+     """Return an error token unless the configured checkout is clean main at origin/main."""
+     repo_path = Path(repo).resolve()
+@@ -2714,15 +2763,34 @@
                      event(log_path, "task_terminal_local_preserved", project=project,
                            task=task_id, status="discarded")
                  continue
@@ -73,7 +115,7 @@
                      if pr and not cto_review and pr_has_merge_conflicts(pr):
                          rec = dict(tasks.get(task_id, {}))
                          head = str(pr.get("headRefOid", "")).lower()
-@@ -2869,7 +2916,16 @@
+@@ -2869,7 +2937,16 @@
                          event(log_path, "task_waiting_merge", project=project, task=task_id,
                                pr=pr.get("number"), head=pr.get("headRefOid"))
                          try:
@@ -91,7 +133,7 @@
                          except NetworkUnavailable:
                              raise
                          except Exception as exc:
-@@ -3202,9 +3258,13 @@
+@@ -3202,9 +3279,13 @@
          slots = max(0, LIMIT - len(active_ids))
          if slots == 0:
              if pending_row:
@@ -105,7 +147,7 @@
              return not network_available
          light_only = False
          if pending_row and not resource_exempt:
-@@ -3219,10 +3279,14 @@
+@@ -3219,10 +3300,14 @@
                  light_pending = first_launchable_pending(
                      rows, blocked_dependencies, tasks, light_only=True, state=state)
                  if light_pending is None:
@@ -120,7 +162,7 @@
                      write_state(state_path, state)
                      return not network_available
                  light_only = True
-@@ -3232,10 +3296,14 @@
+@@ -3232,10 +3317,14 @@
                  update_io_pause(project, pending_row["id"], state, pressure, log_path, post=patitas_fn)
                  write_state(state_path, state)
              else:
@@ -135,7 +177,7 @@
                  write_state(state_path, state)
                  return not network_available
          for row in rows:
-@@ -3299,7 +3367,10 @@
+@@ -3299,7 +3388,10 @@
                          continue
              prompt_path = task_prompt(project, row["prompt"], conf)
              if prompt_path is None or not prompt_path.is_file():
@@ -146,7 +188,7 @@
                  continue
              if row["estado"] != "resolver-pr" and branch_checked_out(repo, row["rama"]):
                  previous = next((thread for thread in threads
-@@ -3339,7 +3410,10 @@
+@@ -3339,7 +3431,10 @@
                          break
                      continue
                  if not dry_run:
@@ -157,7 +199,7 @@
                  continue
              try:
                  code = maybe_notify_stalled(project, row["id"], state)
-@@ -3541,6 +3615,9 @@
+@@ -3541,6 +3636,9 @@
                          event(log_path, "thread_start_failed", project=project, task=row["id"],
                                branch=row["rama"], provider=provider, reason=reason, error=failure)
                          tasks[row["id"]] = {"status": "pending", "provider_index": 0}
@@ -167,7 +209,7 @@
                          write_state(state_path, state)
                          break
                  if not thread_id:
-@@ -3548,6 +3625,7 @@
+@@ -3548,6 +3646,7 @@
                  row["estado"] = "activo"
                  recover_stalled_alert(project, row["id"], state, log_path)
                  state.setdefault("eligible_since", {}).pop(row["id"], None)
@@ -175,7 +217,49 @@
                  tasks[row["id"]] = {"threadId": thread_id, "branch": row["rama"], "status": "active",
                                       "provider": provider, "model": model,
                                       "provider_index": provider_index, "started_at": now()}
-@@ -4952,6 +5030,76 @@
+@@ -4171,6 +4270,13 @@
+             raise AssertionError("normal must default to free OpenCode before Codex")
+         if provider_plan("mecanica", missing_models) != [("opencode", "opencode/iceman-free")]:
+             raise AssertionError("mechanical tasks must always have a free OpenCode default")
++        for level in ("mecanica", "normal"):
++            first = provider_plan(level, model_file)[0]
++            if first[0] != "opencode" or "free" not in first[1]:
++                raise AssertionError(level + " must pick OpenCode with a free model first")
++            first_default = provider_plan(level, missing_models)[0]
++            if first_default != ("opencode", "opencode/iceman-free"):
++                raise AssertionError(level + " must default to OpenCode iceman-free first")
+         start_args = []
+         default_start = T3(binary="unused")
+         default_start.call = lambda args, **kwargs: (start_args.extend(args) or
+@@ -4666,6 +4772,27 @@
+         if model_launch_counts(counts_registry, at=counts_time) != {
+                 "opencode": 1, "cursor": 1, "codex": 1}:
+             raise AssertionError("last-seven-day status counts must include each provider ledger entry")
++        window_registry = root / "counts-window" / "modelos.tsv"
++        window_now = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.timezone.utc)
++        append_model_attempt(window_registry, "old", "opencode", "opencode/free",
++                             "iniciado", 1.0, at=window_now - dt.timedelta(days=7, seconds=1))
++        append_model_attempt(window_registry, "edge", "opencode", "opencode/free",
++                             "iniciado", 1.0, at=window_now - dt.timedelta(days=7))
++        append_model_attempt(window_registry, "fresh", "cursor", "auto",
++                             "iniciado", 1.0, at=window_now - dt.timedelta(days=1))
++        append_model_attempt(window_registry, "future", "codex", "gpt-6-luna",
++                             "iniciado", 1.0, at=window_now + dt.timedelta(seconds=1))
++        if model_launch_counts(window_registry, at=window_now) != {
++                "opencode": 1, "cursor": 1, "codex": 0}:
++            raise AssertionError("provider 7-day count must include only launches within the last 7 days")
++        english_registry = root / "counts-english" / "modelos.tsv"
++        english_registry.parent.mkdir(parents=True, exist_ok=True)
++        english_registry.write_text(
++            "date\ttask\tprovider\tmodel\tattempt\tresult\tduration_s\n"
++            + window_now.isoformat(timespec="seconds") + "\t1\topencode\topencode/free\t1\tiniciado\t1.0\n",
++            encoding="utf-8")
++        if model_launch_counts(english_registry, at=window_now)["opencode"] != 1:
++            raise AssertionError("provider 7-day count must accept English column names when reading legacy registries")
+ 
+         # A FAIL receipt with zero seconds is infrastructure, not a repair attempt.
+         q_zero_ci, c_zero_ci = exclusive_case(
+@@ -4952,6 +5079,76 @@
                  "event=thread_started project=fakeproj task=051a" not in wait_green_log_text):
              raise AssertionError("waiting-merge auto merge and same-tick successor launch must be logged")
  
@@ -252,7 +336,7 @@
          # A blocked local row must stay blocked and skip PR inspection/resume.
          q_blocked, c_blocked = exclusive_case(
              "blocked-local-row-stops-resolver",
-@@ -5847,6 +5995,49 @@
+@@ -5847,6 +6044,74 @@
          if api_updates != [("017", "pending")]:
              raise AssertionError("API status must reconcile to pending when task 017 has no live T3 thread")
  
@@ -299,6 +383,44 @@
 +        if "event=launch_block_notified project=fakeproj task=056" not in fail_log.read_text():
 +            raise AssertionError("launch failure aviso must be logged")
 +
++        # Status must fail and emit a mock aviso when docs/tareas is dirty in main checkout.
++        status_repo = root / "status-tareas"
++        status_repo.mkdir()
++        subprocess.run(["git", "-C", str(status_repo), "init", "-b", "main"], check=True,
++                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        subprocess.run(["git", "-C", str(status_repo), "config", "user.email", "t@example.invalid"], check=True)
++        subprocess.run(["git", "-C", str(status_repo), "config", "user.name", "Test"], check=True)
++        (status_repo / "README.md").write_text("base\n", encoding="utf-8")
++        subprocess.run(["git", "-C", str(status_repo), "add", "README.md"], check=True)
++        subprocess.run(["git", "-C", str(status_repo), "commit", "-m", "init"], check=True,
++                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
++        tareas_dir = status_repo / "docs" / "tareas"
++        tareas_dir.mkdir(parents=True)
++        (tareas_dir / "cola.md").write_text("local\n", encoding="utf-8")
++        status_posts = []
++        status_state = {}
++        status_log = root / "status-tareas.log"
++        contaminated = check_principal_tareas_contamination(
++            "fakeproj", status_repo, status_state, status_log,
++            post=lambda *args: (status_posts.append(args) or 202))
++        if not contaminated:
++            raise AssertionError("status check must fail when docs/tareas is modified in principal checkout")
++        if not any("docs/tareas modificado en checkout principal" in str(a[-1]) for a in status_posts):
++            raise AssertionError("status contamination must emit aviso with exact cause")
++
          q_select_ready, c_select_ready = exclusive_case(
              "selector-launches-min-free-slots-and-launchable",
              [("DEP", "tarea/dep-fixture", "-", "dep.md", "hecha", "impl", ""),
+@@ -6464,6 +6729,12 @@
+             principal_text = principal_checkout_status(_status_conf["REPO"])
+             if principal_text != "ok":
+                 status_errors += 1
++            if check_principal_tareas_contamination(queue.parent.name, _status_conf["REPO"],
++                                                    _status_state, _status_log):
++                status_errors += 1
++                write_state(_status_state_path, _status_state)
++                principal_text = "error:tareas_contaminado"
++
+             provider_counts = model_launch_counts(model_registry_path(queue.parent.name))
+             provider_counts_text = ",".join(
+                 "%s=%d" % (provider, provider_counts[provider])

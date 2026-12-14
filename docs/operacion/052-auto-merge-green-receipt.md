@@ -37,3 +37,13 @@ haya cupos libres. Si una tarea elegible no puede lanzarse, emite `t3-aviso`
 Self-test agregado: `launch-eligible-same-tick` y
 `launch-failure-notifies-cause` (lanzamiento con cupo libre en el mismo tick;
 fallo de lanzamiento con aviso).
+
+## P9 (continuación)
+
+- `docs/tareas/cola.md` queda fuera del índice Git (`git rm --cached`) y
+  `docs/tareas/` permanece ignorado; el archivo local se conserva.
+- `scripts/check-private-patterns.mjs` falla si `git ls-files` muestra algo bajo
+  `docs/tareas/` o si se intenta incluirlo en commit.
+- `t3-cola status` marca error y dispara aviso si `docs/tareas/` aparece
+  modificado/sin seguimiento en el checkout principal.
+- Reglas registradas en `docs/reglas.json` como activas y bloqueantes.

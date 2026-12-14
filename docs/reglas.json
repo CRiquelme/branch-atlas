@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "reglas": [
+    {
+      "id": "privacy-no-tracked-task-docs",
+      "nombre": "Privacy scan: docs/tareas no trackeado",
+      "descripcion": "Falla si git ls-files muestra archivos bajo docs/tareas/ o se intenta incluirlos en commit.",
+      "check": "node scripts/check-private-patterns.mjs",
+      "test": "node scripts/check-private-patterns.test.mjs",
+      "activa": true,
+      "bloqueante": true
+    },
+    {
+      "id": "status-principal-tareas-contamination",
+      "nombre": "Status: checkout principal sin docs/tareas modificado",
+      "descripcion": "t3-cola status da error y dispara aviso si docs/tareas/ está modificado o sin seguimiento en el checkout principal.",
+      "check": "t3-cola status",
+      "test": "python3 cola-dispatcher.py --self-test (check_principal_tareas_contamination)",
+      "activa": true,
+      "bloqueante": true
+    }
+  ]
+}

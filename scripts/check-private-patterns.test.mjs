@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { detectPrivatePatterns } from './check-private-patterns.mjs';
+import { detectPrivatePatterns, findTrackedTaskDocs } from './check-private-patterns.mjs';
 
 const uuid = ['00000000', '0000', '4000', '8000', '000000000001'].join('-');
 const hostname = ['sample-host', 'ts', 'net'].join('.');
@@ -85,6 +85,34 @@ for (const { rule, positive, negative } of fixtures) {
   assert.equal(runGitleaks(positive).status, 1, `gitleaks should reject ${rule}`);
   assert.deepEqual(detectPrivatePatterns(negative), [], `${rule} negative fixture`);
   assert.equal(runGitleaks(negative).status, 0, `gitleaks should allow ${rule}`);
+}
+
+const taskDocDir = mkdtempSync(join(tmpdir(), 'branchatlas-task-doc-test-'));
+try {
+  spawnSync('git', ['init'], { cwd: taskDocDir, stdio: 'ignore' });
+  spawnSync('git', ['config', 'user.email', 'test@example.com'], {
+    cwd: taskDocDir,
+    stdio: 'ignore',
+  });
+  spawnSync('git', ['config', 'user.name', 'Test'], { cwd: taskDocDir, stdio: 'ignore' });
+  const tasksDir = join(taskDocDir, 'docs', 'tareas');
+  spawnSync('mkdir', ['-p', tasksDir]);
+  writeFileSync(join(tasksDir, 'cola.md'), 'cola local\n');
+  spawnSync('git', ['add', '-f', 'docs/tareas/cola.md'], { cwd: taskDocDir, stdio: 'ignore' });
+  const tracked = findTrackedTaskDocs(taskDocDir);
+  assert.deepEqual(tracked, ['docs/tareas/cola.md'], 'tracked task docs must be rejected');
+  const scan = spawnSync(
+    process.execPath,
+    [join(process.cwd(), 'scripts/check-private-patterns.mjs')],
+    {
+      cwd: taskDocDir,
+      encoding: 'utf8',
+    },
+  );
+  assert.notEqual(scan.status, 0, 'scanner must fail when docs/tareas is tracked');
+  assert.match(`${scan.stderr}\n${scan.stdout}`, /tracked-task-doc/);
+} finally {
+  rmSync(taskDocDir, { recursive: true, force: true });
 }
 
 process.stdout.write(
