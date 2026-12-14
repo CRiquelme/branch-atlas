@@ -18,4 +18,5 @@ export const explorationMessages = {
   compactDensity: 'Densidad compacta',
   comfortableDensity: 'Densidad cómoda',
   collapseExpandAll: 'Colapsar / expandir todo',
+  noMatchingBranches: 'No hay ramas que coincidan con la búsqueda.',
 };

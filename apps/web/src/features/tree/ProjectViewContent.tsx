@@ -1,4 +1,5 @@
 import type { ProjectViewContentProps } from '../../types/index.js';
+import { messages } from '../../i18n/es.js';
 import { CanvasBoard } from './CanvasBoard.js';
 import { ProjectAlternateViews } from './ProjectAlternateViews.js';
 import { ProjectStatusSections } from './ProjectStatusSections.js';
@@ -47,8 +48,15 @@ export function ProjectViewContent(props: ProjectViewContentProps) {
   );
   const tree = useMemo(() => ({ ...props.tree, branches }), [props.tree, branches]);
   const contentProps = { ...props, tree, focusContextIds, collapsedBranchIds };
+  const hasActiveFilter = Boolean(
+    props.query?.trim() || (props.branchFilter && props.branchFilter !== 'all'),
+  );
   const content =
-    view === 'canvas' ? (
+    hasActiveFilter && tree.branches.length === 0 ? (
+      <p className="alternate-empty" role="status">
+        {messages.noMatchingBranches}
+      </p>
+    ) : view === 'canvas' ? (
       <CanvasBoard {...contentProps} />
     ) : view === 'status' ? (
       <ProjectStatusSections {...contentProps} />
