@@ -1,76 +1,52 @@
-# Cola de tareas Roadmap
-# Campos: nnn, archivo, depende-de, toca, estado, hilo, rama
-# estado: pendiente | en-curso | hecha | bloqueada | cancelada
+# Roadmap queue status
 
-- nnn: 026
-  archivo: docs/tareas/026-diseno-paper-b-c.md
-  depende-de: —
-  toca: apps/web/src/**,apps/web/e2e/**,docs/decisiones/**
-  estado: cancelada
-  hilo: —
-  rama: tarea/026-diseno-paper-b-c
-  nota: Cancelada por decisión del CTO; reemplazada por el bloque Doop 032 -> 033.
+Estado sincronizado con el TSV local de la cola. Solo se muestran claves de tarea y estado; no contiene hilos, rutas ni prompts.
 
-- nnn: 027
-  archivo: docs/tareas/027-guard-actions-no-triggers.md
-  depende-de: —
-  toca: .github/workflows/**,scripts/check-workflow-triggers*,scripts/ci-local.sh,AGENTS.md
-  estado: hecha
-  hilo: —
-  rama: tarea/027-guard-actions-no-triggers
-
-- nnn: 029
-  archivo: docs/tareas/029-resolver-pr-registro-local.md
-  depende-de: —
-  toca: tools/resolver-pr*,scripts/ci-local.sh,.gitignore
-  estado: pendiente
-  hilo: —
-  rama: tarea/029-resolver-pr-registro-local
-
-- nnn: 030
-  archivo: docs/tareas/030-t3-kit-bloqueo-actions.md
-  depende-de: —
-  toca: t3-cola/**,tests/**
-  estado: pendiente
-  hilo: —
-  rama: tarea/030-t3-kit-bloqueo-actions
-
-- nnn: 031
-  archivo: docs/tareas/031-webhook-cola-vacia.md
-  depende-de: —
-  toca: t3-cola/**,tests/**
-  estado: pendiente
-  hilo: —
-  rama: tarea/031-webhook-cola-vacia
-
-- nnn: 032
-  archivo: docs/tareas/032-diseno-doop-docs-tokens.md
-  depende-de: —
-  toca: docs/diseno/**,docs/decisiones/**,apps/web/src/**
-  estado: pendiente
-  hilo: —
-  rama: tarea/032-diseno-doop-docs-tokens
-
-- nnn: 033
-  archivo: docs/tareas/033-tareas-ui-desde-diseno.md
-  depende-de: 032
-  toca: docs/tareas/cola.md,docs/tareas/**
-  estado: pendiente
-  hilo: —
-  rama: tarea/033-tareas-ui-desde-diseno
-
-- nnn: 034
-  archivo: docs/tareas/034-regla-revision-ui-doop.md
-  depende-de: —
-  toca: AGENTS.md,docs/decisiones/**
-  estado: pendiente
-  hilo: —
-  rama: tarea/034-regla-revision-ui-doop
-
-- nnn: 035
-  archivo: docs/tareas/035-014b-componentes-restantes.md
-  depende-de: 014a
-  toca: apps/web/src/**,apps/web/e2e/**
-  estado: pendiente
-  hilo: —
-  rama: tarea/035-014b-componentes-restantes
+| Tarea | Dependencias | Estado |
+|---|---|---|
+| 003 | — | hecha |
+| 011 | 003 | hecha |
+| 004 | 003,011 | hecha |
+| 017 | 004 | hecha |
+| 005 | 003,011 | hecha |
+| 012 | — | hecha |
+| 013 | 004,012 | hecha |
+| 006 | 004,013,017 | hecha |
+| 007 | 004,013,017 | hecha |
+| 014 | 006,007,013 | descartada |
+| 008 | 004,005,006,007,013,014b | hecha |
+| 010 | 013 | hecha |
+| 009 | 004,005,006,007,008,010,013,014b | hecha |
+| 015 | — | hecha |
+| 016 | 015 | hecha |
+| 018 | 014a | hecha |
+| 020 | 014a | hecha |
+| 006b | 006,014b,018,020 | hecha |
+| 019 | 017,006b | hecha |
+| 022 | — | hecha |
+| 021 | 022 | hecha |
+| 014a | 013 | hecha |
+| 014b | 014a | hecha |
+| 023 | — | hecha |
+| 024 | — | hecha |
+| 025 | — | hecha |
+| 026 | — | descartada |
+| 027 | — | hecha |
+| 028 | — | hecha |
+| 029 | — | hecha |
+| 030 | — | hecha |
+| 031 | — | hecha |
+| 032 | — | hecha |
+| 033 | 032 | hecha |
+| 034 | — | hecha |
+| 043 | — | hecha |
+| 035 | — | activo |
+| 044 | 043 | hecha |
+| 045 | 043 | hecha |
+| 046 | 043 | hecha |
+| 047 | 043 | hecha |
+| 048 | 043 | hecha |
+| 049 | 043 | esperando_merge |
+| 002 | — | hecha |
+| 036 | — | hecha |
+| 050 | — | esperando_merge |
