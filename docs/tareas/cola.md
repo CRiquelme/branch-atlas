@@ -2,6 +2,15 @@
 # Campos: nnn, archivo, depende-de, toca, estado, hilo, rama
 # estado: pendiente | en-curso | hecha | bloqueada | cancelada
 
+- nnn: 049
+  archivo: docs/tareas/049-indicadores-y-estados-datos.md
+  depende-de: —
+  toca: apps/web/src/**,apps/web/e2e/**,apps/api/src/**,packages/shared/src/**
+  estado: en-curso
+  hilo: —
+  rama: tarea/049-indicadores-y-estados-datos-pr
+  nota: Indicadores y persistencia verificados; PR pendiente de resolver conflicto con main.
+
 - nnn: 026
   archivo: docs/tareas/026-diseno-paper-b-c.md
   depende-de: —
