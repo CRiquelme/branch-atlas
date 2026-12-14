@@ -62,5 +62,9 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['apps/web/src/types/index.ts'],
+    rules: { 'max-lines': ['warn', { max: 180, skipBlankLines: true, skipComments: true }] },
+  },
   eslintConfigPrettier,
 );

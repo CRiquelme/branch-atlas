@@ -1,33 +1,25 @@
-import { ChevronDown, ChevronRight, CirclePlus, GitBranch } from 'lucide-react';
+import { ChevronDown, ChevronRight, GitBranch } from 'lucide-react';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
-import type { BranchNodeProps } from '../../types/index.js';
+import type { BranchRowProps } from '../../types/index.js';
+import { BranchRowActions } from './BranchRowActions.js';
 
-export function BranchRow({
-  branch,
-  childBranches,
-  isCollapsed,
-  toggle,
-  createChild,
-  createTask,
-  onOpenBranch,
-  disabled,
-}: Pick<BranchNodeProps, 'branch' | 'disabled'> & {
-  childBranches: BranchNodeProps['branches'];
-  isCollapsed: boolean;
-  toggle: () => void;
-  createChild: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  createTask: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  onOpenBranch: () => void;
-}) {
+export function BranchRow(props: BranchRowProps) {
+  const { branch, childBranches, isCollapsed, isSelected } = props;
+  const hasChildren = childBranches.length > 0 || branch.tasks.length > 0;
+  const selectAndOpen = () => {
+    props.onSelect();
+    props.onOpenBranch();
+  };
   return (
-    <div className="branch-row">
+    <div className={isSelected ? 'branch-row selected' : 'branch-row'} data-branch-id={branch.id}>
       <Button
         className="collapse-button"
         aria-label={isCollapsed ? messages.expand(branch.name) : messages.collapse(branch.name)}
-        onClick={toggle}
+        aria-expanded={!isCollapsed}
+        onClick={props.toggle}
       >
-        {childBranches.length || branch.tasks.length ? (
+        {hasChildren ? (
           isCollapsed ? (
             <ChevronRight size={16} />
           ) : (
@@ -37,25 +29,25 @@ export function BranchRow({
           <span className="collapse-placeholder" />
         )}
       </Button>
-      <span className="branch-icon">
+      <span className="branch-icon" aria-hidden="true">
         <GitBranch size={15} />
       </span>
-      <button type="button" className="branch-name branch-open-button" onClick={onOpenBranch}>
+      <button
+        type="button"
+        className="branch-name branch-open-button"
+        aria-pressed={isSelected}
+        onClick={selectAndOpen}
+      >
         {branch.name}
       </button>
-      <span className="branch-meta">
-        {messages.branchTaskCount(childBranches.length, branch.tasks.length)}
-      </span>
-      <div className="row-actions">
-        <Button disabled={disabled} onClick={createChild} title={messages.addChildBranch}>
-          <GitBranch size={15} />
-          <span>{messages.childBranch}</span>
-        </Button>
-        <Button disabled={disabled} onClick={createTask} title={messages.addTask}>
-          <CirclePlus size={15} />
-          <span>{messages.task}</span>
-        </Button>
-      </div>
+      <BranchRowActions
+        childCount={childBranches.length}
+        taskCount={branch.tasks.length}
+        isRoot={!branch.parentId}
+        disabled={props.disabled}
+        onCreateChild={props.createChild}
+        onCreateTask={props.createTask}
+      />
     </div>
   );
 }

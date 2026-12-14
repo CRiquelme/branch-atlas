@@ -4,8 +4,9 @@ source scripts/ci-local-lock.sh
 
 CI_LOCAL_SHA="${CI_LOCAL_SHA:-$(git rev-parse HEAD)}"
 CI_LOCAL_ATTEMPT="${CI_LOCAL_ATTEMPT:-1}"
-RECEIPTS_DIR=".ci-local-receipts"
+RECEIPTS_DIR="$HOME/.config/t3-projects/roadmap/recibos"
 mkdir -p "$RECEIPTS_DIR"
+chmod 700 "$RECEIPTS_DIR"
 
 write_receipt() {
   local result="$1"
@@ -21,7 +22,8 @@ write_receipt() {
       finishedAt: new Date().toISOString(),
     };
     fs.mkdirSync(require('path').dirname(p), { recursive: true });
-    fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n');
+    fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
+    fs.chmodSync(p, 0o600);
   "
 }
 

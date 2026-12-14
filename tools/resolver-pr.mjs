@@ -1,9 +1,10 @@
 import { execSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { receiptsDirectory } from './ci-local-receipt-store.mjs';
 
 const ROOT = process.cwd();
-const RECEIPTS_DIR = path.join(ROOT, '.ci-local-receipts');
+const RECEIPTS_DIR = receiptsDirectory();
 
 function getSha() {
   return execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -24,7 +25,8 @@ function readReceipt(sha) {
 }
 
 function ensureDir() {
-  mkdirSync(RECEIPTS_DIR, { recursive: true });
+  mkdirSync(RECEIPTS_DIR, { recursive: true, mode: 0o700 });
+  chmodSync(RECEIPTS_DIR, 0o700);
 }
 
 async function triggerWebhook(payload) {

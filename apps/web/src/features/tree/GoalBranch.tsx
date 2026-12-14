@@ -13,12 +13,16 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
   const createTask = (event: React.MouseEvent<HTMLButtonElement>) =>
     props.onCreateTask(branch.id, event.currentTarget);
   return (
-    <article className="goal-branch">
+    <article
+      className={`goal-branch${props.focusContextIds && !props.focusContextIds.has(branch.id) ? ' branch-node-dimmed' : ''}`}
+    >
       <BranchRow
         branch={branch}
         childBranches={children}
         isCollapsed={collapsed}
+        isSelected={props.selectedNode?.kind === 'branch' && props.selectedNode.id === branch.id}
         toggle={() => setCollapsed((value) => !value)}
+        onSelect={() => props.onSelectNode({ kind: 'branch', id: branch.id })}
         createChild={createChild}
         createTask={createTask}
         onOpenBranch={() => props.onOpenBranch(branch.id)}
@@ -31,7 +35,10 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
             <TaskRow
               key={task.id}
               task={task}
+              selected={props.selectedNode?.kind === 'task' && props.selectedNode.id === task.id}
+              onSelect={() => props.onSelectNode({ kind: 'task', id: task.id })}
               onStatusChange={props.onUpdateTaskStatus}
+              onOpenTask={props.onOpenTask}
               disabled={props.busy}
             />
           ))

@@ -98,7 +98,7 @@ test.describe('visual regression and accessibility', () => {
     await installProjectFixture(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { name: project.name })).toBeVisible();
-    await expect(page.getByText('Diseño', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Diseño', exact: true })).toBeVisible();
 
     const taskStatuses: [string, TaskStatus][] = [
       ['Definir alcance', 'pending'],
@@ -121,7 +121,7 @@ test.describe('visual regression and accessibility', () => {
     await installProjectFixture(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { name: project.name })).toBeVisible();
-    await expect(page.getByText('Diseño', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Diseño', exact: true })).toBeVisible();
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);

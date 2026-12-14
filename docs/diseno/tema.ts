@@ -70,6 +70,9 @@ export const theme = {
     8: '32px',
     10: '40px',
   },
+  breakpoint: {
+    compact: '760px',
+  },
   radius: {
     sm: '6px',
     md: '8px',
