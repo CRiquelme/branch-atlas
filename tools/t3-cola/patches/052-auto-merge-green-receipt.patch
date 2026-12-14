@@ -1,0 +1,304 @@
+--- a/cola-dispatcher.py
++++ b/cola-dispatcher.py
+@@ -163,6 +163,34 @@
+         return response.status
+ 
+ 
++def notify_launch_blocked(project, task_id, reason, state, log_path, post=send_patitas):
++    key = str(task_id) + ":" + str(reason)
++    notified = state.setdefault("launch_block_notified", {})
++    if notified.get(key):
++        return False
++    try:
++        code = post("cola-detenida", project, task_id, reason)
++        notified[key] = {"code": code, "at": now()}
++        event(log_path, "launch_block_notified", project=project, task=task_id,
++              reason=reason, http=code)
++        return True
++    except Exception as exc:
++        event(log_path, "launch_block_notice_failed", project=project, task=task_id,
++              reason=reason, error=type(exc).__name__)
++        return False
++
++
++def clear_launch_block_notice(state, task_id, reason=None):
++    notified = state.get("launch_block_notified")
++    if not isinstance(notified, dict):
++        return
++    if reason is None:
++        for key in [k for k in notified if str(k).startswith(str(task_id) + ":")]:
++            notified.pop(key, None)
++    else:
++        notified.pop(str(task_id) + ":" + str(reason), None)
++
++
+ def notify_empty_backlog(project, rows, state, log_path, post=send_patitas):
+     """Send one Patitas notice when every task in the manifest is terminal."""
+     terminal = {"hecha", "descartada"}
+@@ -2714,15 +2742,34 @@
+                     event(log_path, "task_terminal_local_preserved", project=project,
+                           task=task_id, status="discarded")
+                 continue
+-            # A row already waiting for merge must keep moving even while the queue
+-            # reserves the free slot for a light task under sustained I/O pressure.
++            # Rows with an open PR must keep merge/receipt checks moving even while
++            # sustained I/O pressure reserves free slots for light work. Only an
++            # existing green local receipt may trigger merge during that pause; no
++            # local CI run is started under pressure.
+             if (network_available and not dry_run and not merged and
+-                    (not free_slot_for_light or row["estado"] == "esperando_merge") and
+                     row["rama"].strip().lower() not in {"-", "none"}):
+                 try:
+                     repository = origin_repository(repo)
+                     pr = pr_lookup_fn(repo, row["rama"], repository=repository) if repository else None
+                     cto_review = row["id"] == "008" or row["estado"] == "revision_cto"
++                    io_pause_skip = False
++                    if pr and not cto_review and not resource_exempt:
++                        pressure_now = io_pressure_full_avg60()
++                        if io_launch_mode(state, pressure_now, mutate=False) == "light_only":
++                            head_sha = str(pr.get("headRefOid", "")).lower()
++                            existing_receipt = local_ci_reader(repo, head_sha)
++                            has_green_receipt = bool(
++                                existing_receipt and existing_receipt.get("result") == "PASS"
++                                and str(existing_receipt.get("sha", "")).lower() == head_sha)
++                            if not has_green_receipt:
++                                if row["estado"] == "esperando_merge":
++                                    waiting_pr = True
++                                    waiting_merge = True
++                                    io_pause_skip = True
++                                else:
++                                    pr = None
++                    if io_pause_skip:
++                        continue
+                     if pr and not cto_review and pr_has_merge_conflicts(pr):
+                         rec = dict(tasks.get(task_id, {}))
+                         head = str(pr.get("headRefOid", "")).lower()
+@@ -2869,7 +2916,16 @@
+                         event(log_path, "task_waiting_merge", project=project, task=task_id,
+                               pr=pr.get("number"), head=pr.get("headRefOid"))
+                         try:
+-                            merge_ok = pr_merge_fn(repo, repository, pr)
++                            head_branch = str(pr.get("headRefName") or "")
++                            if head_branch != row["rama"] or str(pr.get("baseRefName") or "") != "main":
++                                merge_ok = False
++                                event(log_path, "pr_merge_branch_mismatch", project=project,
++                                      task=task_id, pr=pr.get("number"),
++                                      head=pr.get("headRefOid"),
++                                      expected_branch=row["rama"], got_branch=head_branch,
++                                      base=pr.get("baseRefName"))
++                            else:
++                                merge_ok = pr_merge_fn(repo, repository, pr)
+                         except NetworkUnavailable:
+                             raise
+                         except Exception as exc:
+@@ -3202,9 +3258,13 @@
+         slots = max(0, LIMIT - len(active_ids))
+         if slots == 0:
+             if pending_row:
++                reason = "sin cupo libre: hilos_activos=%d limite=%d" % (len(active_ids), LIMIT)
+                 event(log_path, "launch_waiting_thread_capacity", project=project,
+                       task=pending_row["id"], active_threads=len(active_ids), limit=LIMIT,
+                       queue_active=sum(1 for row in rows if row["estado"] in QUEUE_ACTIVE))
++                notify_launch_blocked(project, pending_row["id"], reason, state, log_path,
++                                      post=patitas_fn)
++                write_state(state_path, state)
+             return not network_available
+         light_only = False
+         if pending_row and not resource_exempt:
+@@ -3219,10 +3279,14 @@
+                 light_pending = first_launchable_pending(
+                     rows, blocked_dependencies, tasks, light_only=True, state=state)
+                 if light_pending is None:
++                    reason = "pausa IO: no hay tarea liviana elegible (full_avg60=%s)" % (
++                        "unknown" if pressure is None else "%.2f" % pressure)
+                     event(log_path, "launch_paused_io_pressure", project=project,
+                           task=pending_row["id"], reason="no_light_task",
+                           full_avg60="unknown" if pressure is None else "%.2f" % pressure)
+                     update_io_pause(project, pending_row["id"], state, pressure, log_path, post=patitas_fn)
++                    notify_launch_blocked(project, pending_row["id"], reason, state, log_path,
++                                          post=patitas_fn)
+                     write_state(state_path, state)
+                     return not network_available
+                 light_only = True
+@@ -3232,10 +3296,14 @@
+                 update_io_pause(project, pending_row["id"], state, pressure, log_path, post=patitas_fn)
+                 write_state(state_path, state)
+             else:
++                reason = "pausa IO: lanzamiento bloqueado (full_avg60=%s)" % (
++                    "unknown" if pressure is None else "%.2f" % pressure)
+                 event(log_path, "launch_paused_io_pressure", project=project,
+                       task=pending_row["id"],
+                       full_avg60="unknown" if pressure is None else "%.2f" % pressure)
+                 update_io_pause(project, pending_row["id"], state, pressure, log_path, post=patitas_fn)
++                notify_launch_blocked(project, pending_row["id"], reason, state, log_path,
++                                      post=patitas_fn)
+                 write_state(state_path, state)
+                 return not network_available
+         for row in rows:
+@@ -3299,7 +3367,10 @@
+                         continue
+             prompt_path = task_prompt(project, row["prompt"], conf)
+             if prompt_path is None or not prompt_path.is_file():
++                reason = "prompt no encontrado: %s" % row.get("prompt", "")
+                 event(log_path, "prompt_missing", project=project, task=row["id"])
++                notify_launch_blocked(project, row["id"], reason, state, log_path, post=patitas_fn)
++                write_state(state_path, state)
+                 continue
+             if row["estado"] != "resolver-pr" and branch_checked_out(repo, row["rama"]):
+                 previous = next((thread for thread in threads
+@@ -3339,7 +3410,10 @@
+                         break
+                     continue
+                 if not dry_run:
++                    reason = "rama ocupada por worktree: %s" % row["rama"]
+                     event(log_path, "branch_busy", project=project, task=row["id"], branch=row["rama"])
++                    notify_launch_blocked(project, row["id"], reason, state, log_path, post=patitas_fn)
++                    write_state(state_path, state)
+                 continue
+             try:
+                 code = maybe_notify_stalled(project, row["id"], state)
+@@ -3541,6 +3615,9 @@
+                         event(log_path, "thread_start_failed", project=project, task=row["id"],
+                               branch=row["rama"], provider=provider, reason=reason, error=failure)
+                         tasks[row["id"]] = {"status": "pending", "provider_index": 0}
++                        notify_launch_blocked(project, row["id"],
++                                              "fallo al lanzar hilo: provider=%s reason=%s error=%s" % (provider, reason, failure),
++                                              state, log_path, post=patitas_fn)
+                         write_state(state_path, state)
+                         break
+                 if not thread_id:
+@@ -3548,6 +3625,7 @@
+                 row["estado"] = "activo"
+                 recover_stalled_alert(project, row["id"], state, log_path)
+                 state.setdefault("eligible_since", {}).pop(row["id"], None)
++                clear_launch_block_notice(state, row["id"])
+                 tasks[row["id"]] = {"threadId": thread_id, "branch": row["rama"], "status": "active",
+                                      "provider": provider, "model": model,
+                                      "provider_index": provider_index, "started_at": now()}
+@@ -4952,6 +5030,76 @@
+                 "event=thread_started project=fakeproj task=051a" not in wait_green_log_text):
+             raise AssertionError("waiting-merge auto merge and same-tick successor launch must be logged")
+ 
++        # An active task with a green local receipt must merge automatically and
++        # must not leave the queue at 0 live threads.
++        q_active_green, c_active_green = exclusive_case(
++            "active-green-receipt-auto-merges",
++            [("051", "tarea/051-fixture", "-", "051.md", "activo", "impl", "",
++              "normal", "heavy"),
++             ("051a", "tarea/051a-fixture", "-", "051a.md", "pendiente", "impl", "",
++              "normal", "light")],
++        )
++        subprocess.run(["git", "-C", c_active_green["REPO"], "remote", "add", "origin",
++                        "https://github.com/owner/repo.git"], check=True)
++        active_green_sha = "e" * 40
++        write_ci_local_record(c_active_green["REPO"], active_green_sha, "PASS", 321)
++        active_green_pr = {"number": 153, "headRefName": "tarea/051-fixture",
++                           "baseRefName": "main", "headRefOid": active_green_sha}
++        active_green_api = FakeThreads()
++        active_green_state_path, active_green_log, _active_green_locks = state_paths(
++            c_active_green, "fakeproj")
++        active_green_state_path.parent.mkdir(parents=True, exist_ok=True)
++        active_green_since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=16)
++        active_green_state_path.write_text(json.dumps({
++            "tasks": {"051": {"threadId": "old-thread-051", "status": "active",
++                               "branch": "tarea/051-fixture", "send_pending": False}},
++            "io_pause": {"since": active_green_since.isoformat(), "notified": False},
++        }), encoding="utf-8")
++        active_green_merges = []
++        original_branch_merged = branch_merged
++        original_merged_pr_commit = merged_pr_commit
++        original_pressure = globals()["io_pressure_full_avg60"]
++        original_network_command = globals()["run_network_command"]
++        original_release_slots = globals()["release_stale_provider_slots"]
++        merged_after_fetch = {"value": False}
++        def active_green_branch_merged(*_args, **_kwargs):
++            return merged_after_fetch["value"]
++        branch_merged = active_green_branch_merged
++        merged_pr_commit = lambda *_args, **_kwargs: None
++        globals()["io_pressure_full_avg60"] = lambda _path=Path("/proc/pressure/io"): 58.0
++        def active_green_network(args, **_kwargs):
++            if args[:4] == ["git", "-C", str(c_active_green["REPO"]), "fetch"]:
++                merged_after_fetch["value"] = True
++            return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
++        globals()["run_network_command"] = active_green_network
++        globals()["release_stale_provider_slots"] = lambda *_args, **_kwargs: False
++        try:
++            process_project(
++                "fakeproj", q_active_green, c_active_green, active_green_api,
++                fetch_fn=lambda _repo: None, backlog_fn=lambda _project: None,
++                pr_lookup_fn=lambda _repo, branch, **_kwargs:
++                    active_green_pr if branch == "tarea/051-fixture" else None,
++                pr_merge_fn=lambda _repo, _repository, pr:
++                    (active_green_merges.append(pr["headRefOid"]) or True),
++                local_ci_reader=lambda _repo, sha: read_ci_local_record(
++                    c_active_green["REPO"], sha),
++                local_ci_runner=lambda *_args, **_kwargs:
++                    (_ for _ in ()).throw(AssertionError("green receipt must skip local CI")),
++            )
++        finally:
++            branch_merged = original_branch_merged
++            merged_pr_commit = original_merged_pr_commit
++            globals()["io_pressure_full_avg60"] = original_pressure
++            globals()["run_network_command"] = original_network_command
++            globals()["release_stale_provider_slots"] = original_release_slots
++        active_green_rows = {row["id"]: row for row in read_queue(q_active_green)}
++        if active_green_merges != [active_green_sha]:
++            raise AssertionError("an active task with a green receipt must merge automatically")
++        if active_green_rows["051"]["estado"] != "hecha":
++            raise AssertionError("merged active task must be reconciled as done")
++        if active_green_api.started != ["tarea/051a-fixture"] or active_green_rows["051a"]["estado"] != "activo":
++            raise AssertionError("merging an active green task must not leave the queue at 0 threads")
++
+         # A blocked local row must stay blocked and skip PR inspection/resume.
+         q_blocked, c_blocked = exclusive_case(
+             "blocked-local-row-stops-resolver",
+@@ -5847,6 +5995,49 @@
+         if api_updates != [("017", "pending")]:
+             raise AssertionError("API status must reconcile to pending when task 017 has no live T3 thread")
+ 
++        # A pending eligible task with a free slot must launch in the same tick.
++        # If launch fails, the queue must emit a t3-aviso with the exact cause.
++        q_launch_tick, c_launch_tick = exclusive_case(
++            "launch-eligible-same-tick",
++            [("055", "tarea/055-fixture", "-", "055.md", "pendiente", "impl", "", "normal", "light")],
++        )
++        prompt_055 = Path(c_launch_tick["TASKS_DIR"]) / "055.md"
++        prompt_055.write_text("# 055\n", encoding="utf-8")
++        launch_tick_api = FakeThreads()
++        launch_tick_state, launch_tick_log, _ = state_paths(c_launch_tick, "fakeproj")
++        launch_tick_state.parent.mkdir(parents=True, exist_ok=True)
++        process_project("fakeproj", q_launch_tick, c_launch_tick, launch_tick_api,
++            fetch_fn=lambda _repo: None, backlog_fn=lambda _project: None)
++        launch_rows = {row["id"]: row for row in read_queue(q_launch_tick)}
++        if launch_rows["055"]["estado"] != "activo" or launch_tick_api.started != ["tarea/055-fixture"]:
++            raise AssertionError("eligible task with free slot must launch in the same tick")
++        if "event=thread_started project=fakeproj task=055" not in launch_tick_log.read_text():
++            raise AssertionError("same-tick eligible launch must log thread_started")
++
++        q_launch_fail, c_launch_fail = exclusive_case(
++            "launch-failure-notifies-cause",
++            [("056", "tarea/056-fixture", "-", "056.md", "pendiente", "impl", "", "normal", "light")],
++        )
++        prompt_056 = Path(c_launch_fail["TASKS_DIR"]) / "056.md"
++        prompt_056.write_text("# 056\n", encoding="utf-8")
++        class FailStartThreads(FakeThreads):
++            def start(self, *args, **kwargs):
++                raise RuntimeError("boom-start")
++        fail_api = FailStartThreads()
++        fail_state, fail_log, _ = state_paths(c_launch_fail, "fakeproj")
++        fail_state.parent.mkdir(parents=True, exist_ok=True)
++        fail_posts = []
++        process_project("fakeproj", q_launch_fail, c_launch_fail, fail_api,
++            fetch_fn=lambda _repo: None, backlog_fn=lambda _project: None,
++            patitas_fn=lambda *args: (fail_posts.append(args) or 202))
++        fail_rows = {row["id"]: row for row in read_queue(q_launch_fail)}
++        if fail_rows["056"]["estado"] != "pendiente":
++            raise AssertionError("failed launch must leave eligible task pending")
++        if not any("fallo al lanzar hilo" in str(a[-1]) for a in fail_posts):
++            raise AssertionError("launch failure must send t3-aviso with exact cause")
++        if "event=launch_block_notified project=fakeproj task=056" not in fail_log.read_text():
++            raise AssertionError("launch failure aviso must be logged")
++
+         q_select_ready, c_select_ready = exclusive_case(
+             "selector-launches-min-free-slots-and-launchable",
+             [("DEP", "tarea/dep-fixture", "-", "dep.md", "hecha", "impl", ""),

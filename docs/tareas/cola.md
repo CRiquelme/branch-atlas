@@ -46,7 +46,19 @@ Generada desde cola.tsv, la unica fuente de estado. El historial permanece en Gi
 | 046 | 043 | hecha | #44 |
 | 047 | 043 | hecha | #46 |
 | 048 | 043 | hecha | #45 |
-| 049 | 043 | activo | #50 |
+| 049 | 043 | hecha | #50 |
 | 002 | - | hecha | - |
 | 036 | - | hecha | #38 |
-| 050 | - | esperando_merge | #48 |
+| 050 | - | hecha | - |
+| 051 | - | hecha | #53 https://github.com/CRiquelme/branch-atlas/pull/53 |
+| 051a | 051 | hecha | - |
+| 051b | 051a | activo | - |
+| 051c | 051b | pendiente | - |
+| 051d | 051c | pendiente | - |
+| 051e | 051d | pendiente | - |
+| 051f | 051e | pendiente | - |
+| 052 | - | activo | - |
+| 053 | 052 | pendiente | - |
+| 054 | 053,055 | pendiente | - |
+| 055 | 052 | pendiente | - |
+| 056 | 052 | pendiente | - |
