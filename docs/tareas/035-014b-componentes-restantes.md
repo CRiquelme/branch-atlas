@@ -8,7 +8,7 @@ Cada PR pasa por `ci:local` verde en el SHA exacto, comentario con SHA/resultado
 
 ## Reporte
 
-- PR: PENDIENTE_CREAR
+- PR: https://github.com/CRiquelme/branch-atlas/pull/51
 - Rama: `tarea/035-014b-componentes-restantes-opencode` (base `main`).
 - Confirmación de cierre de inventario: `eslint-excepciones-tamaño.json` no existe en el worktree y `node scripts/eslint-size-regressions.test.mjs` pasa (`Global size rules remain enabled and the exception inventory is absent.`). No se añadieron excepciones de tamaño.
 - Cambio: extracción pequeña sin cambio de comportamiento en `apps/web/src/features/creation/CreationDialog.tsx`; se movieron las secciones del diálogo a `apps/web/src/features/creation/CreationDialogSections.tsx` (mismo patrón de la extracción previa de BranchDetail). Se corrigió un fallo de lint de guardrail (`guardrails/no-types-outside-central`) al evitar tipos locales en el archivo extraído.
