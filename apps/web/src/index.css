@@ -1460,7 +1460,17 @@ body {
     min-width: 0;
   }
   .instrument-layout {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .branch-scroll-area {
+    flex: none;
+    height: 48dvh;
+    min-height: var(--ui-size-320px);
+  }
+  .instrument-inspector-panel {
+    flex: none;
   }
   .tree-toolbar-heading {
     width: 100%;

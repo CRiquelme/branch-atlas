@@ -18,10 +18,14 @@ La ejecución de `ci:local` en el SHA `2587566` terminó en 331 s con fallo de l
 
 El intervalo sin salida ocurrió mientras `ci:local` esperaba el `flock` del repositorio; la rama 035 mantenía la operación pesada de Docker/Playwright. No hubo un `ci:local` de esta rama ejecutándose sin progreso en segundo plano. El lock ya está libre.
 
-La integración con el `main` actual está en curso en esta rama. Aún falta ejecutar `ci:local` sobre el merge resuelto; solo ese comando se usará para verificar.
+Se integró el `main` actual en la rama de tarea mediante merge, sin modificar `main`. En la primera verificación integrada, los cinco primeros escenarios visuales pasaron; el escenario móvil de creación quedó bloqueado porque el panel del inspector interceptaba los controles del árbol. Se ajustó el layout móvil para que el árbol y el inspector queden apilados y desplazables, y se acotó una búsqueda ambigua del selector de tipo de rama en el flujo E2E de persistencia.
+
+En la siguiente ejecución con `UPDATE_VISUAL_BASELINES=true pnpm ci:local`, los seis escenarios visuales y de accesibilidad pasaron, incluidos los formularios en escritorio y móvil. Una corrida posterior encontró que el test de tipo de subrama seleccionaba el filtro global en vez del campo dentro del diálogo. Se limitó la búsqueda al diálogo y se añadieron aserciones para comprobar el tipo antes y después de recargar.
+
+La ejecución final de `pnpm ci:local` terminó en verde en 239 s: typecheck, 4 pruebas shared, 12 API, 59 web, build y 18/18 E2E. Recibo local: `9b603d37b9bf682e336a4dd530cb1ac4d6a5a4b4.json` (`result=pass`, 2026-12-14 14:14:08 UTC). El comando usó el árbol de trabajo con los cambios descritos; se repetirá en el SHA comprometido final.
 
 ## Estado de publicación
 
-PR #50 abierta contra `main`. La rama de trabajo conserva la base original y recibe `main` mediante merge; `main` no se modifica. Tras validar el merge y la pantalla, se actualizará la misma PR.
+PR #50 abierta contra `main`. La rama de trabajo conserva la base original y recibe `main` mediante merge; `main` no se modifica. Se actualizará la misma PR tras completar la verificación final.
 
 La revisión visual de la implementación junto al frame Doop correspondiente y el resultado `revisar OK` siguen pendientes.

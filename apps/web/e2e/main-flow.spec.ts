@@ -48,7 +48,8 @@ test('creates a project, branch, and task, updates its state, and reloads persis
 
   await page.getByTitle('Añadir subrama').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Tipo de rama')).toHaveValue('secondary');
+  const childBranchDialog = page.getByRole('dialog');
+  await expect(childBranchDialog.getByRole('combobox')).toHaveValue('secondary');
   await page.getByPlaceholder('Por ejemplo, Experiencia de usuario').fill('Diseño');
   await page
     .getByPlaceholder('Qué abarca esta rama y qué resultado busca')
@@ -56,6 +57,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
   await page.getByRole('button', { name: 'Crear rama' }).last().focus();
   await page.keyboard.press('Enter');
   await expect(page.getByText('Diseño', { exact: true })).toBeVisible();
+  await expect(page.getByText('Secundaria', { exact: true })).toBeVisible();
 
   const collapseProduct = page.getByRole('button', {
     name: 'Colapsar Producto',
@@ -83,6 +85,7 @@ test('creates a project, branch, and task, updates its state, and reloads persis
   await expect(page.getByRole('heading', { name: 'Proyecto E2E' })).toBeVisible();
   await expect(page.getByText('Producto', { exact: true })).toBeVisible();
   await expect(page.getByText('Experimental', { exact: true })).toBeVisible();
+  await expect(page.getByText('Secundaria', { exact: true })).toBeVisible();
   await expect(page.getByText('Diseñar el flujo', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Estado de Diseñar el flujo')).toHaveValue('working');
   await page.getByRole('button', { name: 'Producto', exact: true }).click();

@@ -9,7 +9,7 @@
   estado: en-curso
   hilo: —
   rama: tarea/049-indicadores-y-estados-datos-pr
-  nota: Indicadores y persistencia implementados; merge, ci:local y revisión visual en curso en PR #50.
+  nota: Merge con main resuelto y ci:local verde; revisión visual y actualización de PR #50 pendientes.
 
 - nnn: 026
   archivo: docs/tareas/026-diseno-paper-b-c.md
