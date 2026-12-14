@@ -1,0 +1,58 @@
+--- a/cola-dispatcher.py
++++ b/cola-dispatcher.py
+@@ -1414,11 +1414,11 @@
+     try:
+         with path.open(encoding="utf-8", newline="") as src:
+             for row in csv.DictReader(src, delimiter="\t"):
+-                provider = row.get("proveedor", "")
++                provider = row.get("proveedor") or row.get("provider") or ""
+                 if provider not in counts:
+                     continue
+                 try:
+-                    stamp = dt.datetime.fromisoformat(row.get("fecha", "").replace("Z", "+00:00"))
++                    stamp = dt.datetime.fromisoformat((row.get("fecha") or row.get("date") or "").replace("Z", "+00:00"))
+                     if stamp.tzinfo is None:
+                         stamp = stamp.replace(tzinfo=dt.timezone.utc)
+                 except ValueError:
+@@ -4249,6 +4249,13 @@
+             raise AssertionError("normal must default to free OpenCode before Codex")
+         if provider_plan("mecanica", missing_models) != [("opencode", "opencode/iceman-free")]:
+             raise AssertionError("mechanical tasks must always have a free OpenCode default")
++        for level in ("mecanica", "normal"):
++            first = provider_plan(level, model_file)[0]
++            if first[0] != "opencode" or "free" not in first[1]:
++                raise AssertionError(level + " must pick OpenCode with a free model first")
++            first_default = provider_plan(level, missing_models)[0]
++            if first_default != ("opencode", "opencode/iceman-free"):
++                raise AssertionError(level + " must default to OpenCode iceman-free first")
+         start_args = []
+         default_start = T3(binary="unused")
+         default_start.call = lambda args, **kwargs: (start_args.extend(args) or
+@@ -4744,6 +4751,27 @@
+         if model_launch_counts(counts_registry, at=counts_time) != {
+                 "opencode": 1, "cursor": 1, "codex": 1}:
+             raise AssertionError("last-seven-day status counts must include each provider ledger entry")
++        window_registry = root / "counts-window" / "modelos.tsv"
++        window_now = dt.datetime(2026, 12, 14, 12, 0, tzinfo=dt.timezone.utc)
++        append_model_attempt(window_registry, "old", "opencode", "opencode/free",
++                             "iniciado", 1.0, at=window_now - dt.timedelta(days=7, seconds=1))
++        append_model_attempt(window_registry, "edge", "opencode", "opencode/free",
++                             "iniciado", 1.0, at=window_now - dt.timedelta(days=7))
++        append_model_attempt(window_registry, "fresh", "cursor", "auto",
++                             "iniciado", 1.0, at=window_now - dt.timedelta(days=1))
++        append_model_attempt(window_registry, "future", "codex", "gpt-6-luna",
++                             "iniciado", 1.0, at=window_now + dt.timedelta(seconds=1))
++        if model_launch_counts(window_registry, at=window_now) != {
++                "opencode": 1, "cursor": 1, "codex": 0}:
++            raise AssertionError("provider 7-day count must include only launches within the last 7 days")
++        english_registry = root / "counts-english" / "modelos.tsv"
++        english_registry.parent.mkdir(parents=True, exist_ok=True)
++        english_registry.write_text(
++            "date\ttask\tprovider\tmodel\tattempt\tresult\tduration_s\n"
++            + window_now.isoformat(timespec="seconds") + "\t1\topencode\topencode/free\t1\tiniciado\t1.0\n",
++            encoding="utf-8")
++        if model_launch_counts(english_registry, at=window_now)["opencode"] != 1:
++            raise AssertionError("provider 7-day count must accept English column names when reading legacy registries")
+ 
+         # A FAIL receipt with zero seconds is infrastructure, not a repair attempt.
+         q_zero_ci, c_zero_ci = exclusive_case(
