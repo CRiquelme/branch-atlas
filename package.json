@@ -24,6 +24,7 @@
     "check:fast": "pnpm check:ports && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "check:ports": "node scripts/check-ports.mjs",
     "check:workflow-triggers": "node scripts/check-workflow-triggers.mjs && node scripts/check-workflow-triggers.test.mjs",
+    "check:ui-guards": "node scripts/check-ui-text-length.mjs && node scripts/check-ui-text-length.test.mjs && node scripts/check-ui-primary-buttons.mjs && node scripts/check-ui-primary-buttons.test.mjs",
     "check:eslint-rules": "node scripts/check-eslint-rules.mjs && node scripts/eslint-size-regressions.test.mjs"
   },
   "lint-staged": {
