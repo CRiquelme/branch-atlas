@@ -21,6 +21,7 @@ const blockedTree: ProjectTree = {
       id: 'branch-api',
       projectId: activeProject.id,
       parentId: null,
+      branchKind: 'main',
       name: 'API',
       description: '',
       createdAt: '2026-01-03T00:00:00.000Z',

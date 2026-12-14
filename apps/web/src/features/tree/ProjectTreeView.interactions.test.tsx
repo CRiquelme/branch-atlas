@@ -27,6 +27,7 @@ const tree: ProjectTree = {
       id: branchId,
       projectId: project.id,
       parentId: null,
+      branchKind: 'main',
       name: 'Diseño',
       description: 'Diseñar componentes',
       createdAt: '2026-01-01T00:00:00.000Z',
