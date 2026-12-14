@@ -97,7 +97,7 @@ describe('loaded tree interactions', () => {
       branches: [{ ...tree.branches[0]!, tasks: [{ ...task, status: 'blocked' }] }],
     };
     const { container } = render(<ProjectTreeView {...props({ tree: loadedTree })} />);
-    expect(screen.getByText('Principal')).toBeInTheDocument();
+    expect(container.querySelector('.branch-kind')).toHaveTextContent('Principal');
     expect(container.querySelectorAll('.state-indicator.state-blocked')).toHaveLength(2);
     expect(screen.getByText('Listo')).toBeInTheDocument();
   });

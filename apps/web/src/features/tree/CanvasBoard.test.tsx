@@ -80,8 +80,8 @@ describe('canvas board', () => {
     const board = screen.getByRole('region', {
       name: 'Tablero de tareas por estado y tipo de rama',
     });
-    expect(within(board).getByRole('heading', { name: 'Principal' })).toBeInTheDocument();
-    expect(within(board).getByRole('heading', { name: 'Secundaria' })).toBeInTheDocument();
+    expect(within(board).getByRole('heading', { name: 'Raíz' })).toBeInTheDocument();
+    expect(within(board).getByRole('heading', { name: 'Subrama' })).toBeInTheDocument();
     expect(
       within(board).getByRole('button', { name: 'Tarea: Validar migración. Bloqueada' }),
     ).toHaveAttribute('data-blocked', 'true');
