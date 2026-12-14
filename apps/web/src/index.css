@@ -1690,3 +1690,137 @@ body {
 .inspector-dependencies button:hover {
   text-decoration: underline;
 }
+
+/* Roadmap estado tablero */
+.estado-tablero {
+  border: var(--ui-size-1px) solid var(--theme-color-border-header);
+  border-radius: var(--ui-size-12px);
+  background: var(--ui-color-ffffff);
+  padding: var(--ui-size-16px);
+  margin-bottom: var(--ui-size-16px);
+}
+.estado-tablero-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-size-12px);
+  margin-bottom: var(--ui-size-12px);
+}
+.estado-tablero-title {
+  margin: var(--ui-size-4px) 0 0;
+  font-size: var(--ui-size-20px);
+  color: var(--ui-color-1d2939);
+}
+.estado-summary {
+  display: flex;
+  gap: var(--ui-size-8px);
+  flex-wrap: wrap;
+}
+.estado-pill {
+  font-size: var(--ui-size-12px);
+  padding: var(--ui-size-4px) var(--ui-size-10px);
+  border-radius: var(--ui-size-999px);
+  background: var(--ui-color-f8f9fa);
+  border: var(--ui-size-1px) solid var(--theme-color-border-header);
+  color: var(--ui-color-475569);
+}
+.estado-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-size-12px);
+}
+.estado-card {
+  border: var(--ui-size-1px) solid var(--ui-color-edf0f2);
+  border-radius: var(--ui-size-10px);
+  padding: var(--ui-size-12px);
+  min-width: 0;
+  background: var(--ui-color-fcfcfd);
+}
+.estado-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-size-8px);
+  margin-bottom: var(--ui-size-8px);
+}
+.estado-card-header h3 {
+  margin: 0;
+  font-size: var(--ui-size-13px);
+  color: var(--ui-color-1d2939);
+}
+.estado-count {
+  font-size: var(--ui-size-12px);
+  color: var(--ui-color-66717f);
+}
+.estado-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-size-8px);
+}
+.estado-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-size-2px);
+  min-width: 0;
+}
+.estado-item-id {
+  font-size: var(--ui-size-11px);
+  color: var(--ui-color-66717f);
+  font-variant-numeric: tabular-nums;
+}
+.estado-item-main {
+  font-size: var(--ui-size-13px);
+  color: var(--ui-color-17202a);
+  word-break: break-word;
+}
+.estado-item-meta {
+  font-size: var(--ui-size-12px);
+  color: var(--ui-color-66717f);
+}
+.estado-item-causa {
+  color: var(--ui-color-9a5b00);
+}
+.estado-empty,
+.estado-ok,
+.estado-message {
+  margin: 0;
+  font-size: var(--ui-size-13px);
+  color: var(--ui-color-66717f);
+}
+.estado-ok {
+  color: var(--ui-color-1f7a45);
+}
+.estado-message-error {
+  color: var(--ui-color-b42318);
+}
+.estado-item-error .estado-item-main {
+  color: var(--ui-color-b42318);
+}
+.global-activity.is-error {
+  color: var(--ui-color-b42318);
+}
+.activity-indicator.is-error {
+  background: var(--ui-color-d92d20);
+}
+.activity-indicator.is-active {
+  background: var(--ui-color-1f7a45);
+}
+.activity-indicator.is-loading {
+  background: var(--ui-color-d0d5dd);
+}
+@media (min-width: 761px) and (max-width: 1280px) {
+  .estado-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .estado-grid {
+    grid-template-columns: 1fr;
+  }
+  .estado-tablero-header {
+    flex-direction: column;
+  }
+}

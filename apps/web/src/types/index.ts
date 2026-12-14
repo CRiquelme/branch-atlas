@@ -3,6 +3,8 @@ import type { useProjectMutations } from '../features/projects/hooks/useProjectM
 import type { useWorkspace } from '../features/workspace/useWorkspace.js';
 import type { SelectedNode } from './tree-view.types.js';
 
+export type { RoadmapEstadoState } from './roadmap-estado.types.js';
+export type { WorkspaceHeaderProps } from './workspace-header.types.js';
 export type {
   ApiError,
   Branch,
@@ -55,15 +57,6 @@ export type ProjectSidebarProps = {
   selectedProjectId: string;
   loading: boolean;
   busy: boolean;
-  onSelectProject: (projectId: string) => void;
-  onCreateProject: (trigger: HTMLElement) => void;
-};
-
-export type WorkspaceHeaderProps = {
-  busy: boolean;
-  projects: Project[];
-  selectedProjectId: string;
-  tree: ProjectTree | null;
   onSelectProject: (projectId: string) => void;
   onCreateProject: (trigger: HTMLElement) => void;
 };

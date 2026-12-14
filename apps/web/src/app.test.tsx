@@ -11,6 +11,7 @@ const apiMock = vi.hoisted(() => ({
   createBranch: vi.fn(),
   createTask: vi.fn(),
   updateTaskStatus: vi.fn(),
+  getRoadmapEstado: vi.fn(),
 }));
 
 vi.mock('./lib/api.js', () => ({ api: apiMock }));
@@ -31,6 +32,21 @@ describe('project workspace', () => {
     apiMock.listProjects.mockResolvedValue([]);
     apiMock.getProject.mockResolvedValue(tree);
     apiMock.createProject.mockResolvedValue(project);
+    apiMock.getRoadmapEstado.mockResolvedValue({
+      activas: [],
+      siguiente: null,
+      bloqueadas: [],
+      esperandoMerge: [],
+      pendientes: [],
+      merges: [],
+      integridad: { ok: true, errors: [] },
+    });
+    class FakeEventSource {
+      onerror: ((event: Event) => void) | null = null;
+      addEventListener() {}
+      close() {}
+    }
+    vi.stubGlobal('EventSource', FakeEventSource);
   });
 
   it('shows a truthful empty state and creates a project through the API', async () => {

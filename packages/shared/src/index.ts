@@ -205,6 +205,62 @@ export const ApiErrorSchema = z
   })
   .strict();
 
+export const RoadmapColaEstadoSchema = z.enum([
+  'pendiente',
+  'activo',
+  'activa',
+  'hecha',
+  'bloqueada',
+  'esperando_merge',
+  'descartada',
+]);
+export const RoadmapTaskRefSchema = z
+  .object({
+    id: z.string(),
+    rama: z.string(),
+    titulo: z.string().optional(),
+    prompt: z.string().optional(),
+    perfil: z.string().optional(),
+    provider: z.string().optional(),
+    prioridad: z.string().optional(),
+  })
+  .strict();
+export const RoadmapActivaSchema = RoadmapTaskRefSchema.extend({
+  hilo: z.string().nullable(),
+}).strict();
+export const RoadmapPendienteSchema = RoadmapTaskRefSchema.extend({
+  deps: z.array(z.string()),
+}).strict();
+export const RoadmapBloqueadaSchema = RoadmapTaskRefSchema.extend({
+  causa: z.string(),
+}).strict();
+export const RoadmapMergeSchema = z
+  .object({
+    sha: z.string(),
+    subject: z.string(),
+    committedAt: z.string().optional(),
+  })
+  .strict();
+export const RoadmapIntegridadSchema = z
+  .object({
+    ok: z.boolean(),
+    errors: z.array(z.string()),
+  })
+  .strict();
+export const RoadmapEstadoSchema = z
+  .object({
+    activas: z.array(RoadmapActivaSchema),
+    siguiente: RoadmapPendienteSchema.extend({
+      blockedBy: z.array(z.string()),
+    }).nullable(),
+    bloqueadas: z.array(RoadmapBloqueadaSchema),
+    esperandoMerge: z.array(RoadmapBloqueadaSchema.extend({ pr: z.string().optional() }).strict()),
+    pendientes: z.array(RoadmapPendienteSchema),
+    merges: z.array(RoadmapMergeSchema),
+    integridad: RoadmapIntegridadSchema,
+  })
+  .strict();
+
 export type TaskStatus = z.infer<typeof TaskStatusSchema>;
 export type BranchKind = z.infer<typeof BranchKindSchema>;
 export type ObjectiveTaskType = z.infer<typeof ObjectiveTaskTypeSchema>;
@@ -218,3 +274,10 @@ export type Branch = z.infer<typeof BranchSchema>;
 export type Task = z.infer<typeof TaskSchema>;
 export type ProjectTree = z.infer<typeof ProjectTreeSchema>;
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+export type RoadmapColaEstado = z.infer<typeof RoadmapColaEstadoSchema>;
+export type RoadmapActiva = z.infer<typeof RoadmapActivaSchema>;
+export type RoadmapPendiente = z.infer<typeof RoadmapPendienteSchema>;
+export type RoadmapBloqueada = z.infer<typeof RoadmapBloqueadaSchema>;
+export type RoadmapMerge = z.infer<typeof RoadmapMergeSchema>;
+export type RoadmapIntegridad = z.infer<typeof RoadmapIntegridadSchema>;
+export type RoadmapEstado = z.infer<typeof RoadmapEstadoSchema>;

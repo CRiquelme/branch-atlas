@@ -1,14 +1,17 @@
 import { ProjectSidebar } from '../projects/ProjectSidebar.js';
 import { ProjectTreeView } from '../tree/ProjectTreeView.js';
-import type { WorkspaceState } from '../../types/index.js';
+import type { RoadmapEstadoState, WorkspaceState } from '../../types/index.js';
 import { ObjectivePanel } from '../objectives/ObjectivePanel.js';
+import { TableroEstado } from '../estado/TableroEstado.js';
 
 export function WorkspaceContent({
   workspace,
+  roadmapEstado,
   onOpenBranch,
   onOpenTask,
 }: {
   workspace: WorkspaceState;
+  roadmapEstado: RoadmapEstadoState;
   onOpenBranch: (branchId: string) => void;
   onOpenTask: (taskId: string) => void;
 }) {
@@ -23,6 +26,7 @@ export function WorkspaceContent({
         onCreateProject={workspace.createProject}
       />
       <main className="main-panel">
+        <TableroEstado state={roadmapEstado} />
         {workspace.projectId ? <ObjectivePanel projectId={workspace.projectId} /> : null}
         <ProjectTreeView
           tree={workspace.tree}

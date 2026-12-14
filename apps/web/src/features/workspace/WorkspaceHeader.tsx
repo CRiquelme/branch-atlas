@@ -20,7 +20,7 @@ export function WorkspaceHeader(props: WorkspaceHeaderProps) {
         <span className="brand-name">{messages.brandName}</span>
       </a>
       {renderProjectSwitcher(props)}
-      {renderGlobalActivity()}
+      {renderGlobalActivity(props.roadmapEstado)}
       {renderProposalSwitcher(proposal, (nextProposal) =>
         selectView(nextProposal === 'canvas' ? 'canvas' : view === 'canvas' ? 'status' : view),
       )}
@@ -63,12 +63,36 @@ function renderProjectSwitcher({
   );
 }
 
-function renderGlobalActivity() {
+function renderGlobalActivity(roadmapEstado: WorkspaceHeaderProps['roadmapEstado']) {
+  if (roadmapEstado.status === 'error') {
+    return (
+      <div
+        className="global-activity is-error"
+        aria-label={messages.estadoErrorLabel}
+        role="status"
+      >
+        <Activity size={16} aria-hidden="true" />
+        <span className="activity-indicator is-error" aria-hidden="true" />
+        <span>{messages.estadoErrorShort}</span>
+      </div>
+    );
+  }
+  if (roadmapEstado.status === 'loading') {
+    return (
+      <div className="global-activity" aria-label={messages.estadoLoading} role="status">
+        <Activity size={16} aria-hidden="true" />
+        <span className="activity-indicator is-loading" aria-hidden="true" />
+        <span>{messages.estadoLoadingShort}</span>
+      </div>
+    );
+  }
+  const count = roadmapEstado.data.activas.length;
+  const label = count > 0 ? messages.activeAgents(count) : messages.noActiveAgents;
   return (
-    <div className="global-activity" aria-label={messages.noActiveAgents}>
+    <div className="global-activity" aria-label={label} role="status">
       <Activity size={16} aria-hidden="true" />
-      <span className="activity-indicator" aria-hidden="true" />
-      <span>{messages.noActiveAgents}</span>
+      <span className={`activity-indicator${count > 0 ? ' is-active' : ''}`} aria-hidden="true" />
+      <span>{label}</span>
     </div>
   );
 }
