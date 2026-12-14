@@ -23,4 +23,6 @@ Comando ejecutado: `pnpm ci:local` — **exit code 0**.
 
 ## Estado de publicación
 
-Implementación lista para revisión en PR contra `main`. No se hizo merge. Por la regla de revisión visual de interfaz, antes del merge se debe presentar una captura implementada junto al frame Doop correspondiente y obtener `revisar OK`.
+PR #50 abierta contra `main`; no se hizo merge ni se modificó la rama `main`. Al publicarla, GitHub indicó que la rama está 42 commits detrás y en conflicto con `main`. La actualización de la rama quedó pendiente porque integrar `main` requiere resolver cambios posteriores en la estructura de la interfaz y sus baselines; no se incorporaron esos cambios a esta tarea.
+
+Antes del merge también se debe presentar una captura implementada junto al frame Doop correspondiente y obtener `revisar OK`, según la regla de revisión visual de interfaz.
