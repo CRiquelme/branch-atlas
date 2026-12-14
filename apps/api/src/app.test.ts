@@ -142,13 +142,15 @@ describe('BranchAtlas API', () => {
       url: '/api/projects/' + project.id + '/branches',
       payload: { name: 'Product', description: 'Área de producto.' },
     });
-    const root = responseJson<{ id: string }>(rootResponse.body);
+    const root = responseJson<{ id: string; branchKind: string }>(rootResponse.body);
     const childResponse = await app.inject({
       method: 'POST',
       url: '/api/projects/' + project.id + '/branches',
       payload: { name: 'API', description: 'Servicios de aplicación.', parentId: root.id },
     });
-    const child = responseJson<{ id: string; parentId: string }>(childResponse.body);
+    const child = responseJson<{ id: string; parentId: string | null; branchKind: string }>(
+      childResponse.body,
+    );
     const taskResponse = await app.inject({
       method: 'POST',
       url: '/api/branches/' + child.id + '/tasks',
@@ -157,7 +159,9 @@ describe('BranchAtlas API', () => {
 
     expect(rootResponse.statusCode).toBe(201);
     expect(childResponse.statusCode).toBe(201);
+    expect(root.branchKind).toBe('main');
     expect(child.parentId).toBe(root.id);
+    expect(child.branchKind).toBe('secondary');
     expect(taskResponse.statusCode).toBe(201);
     const createdTask = responseJson<{
       roadmapTaskKey: string;
@@ -202,6 +206,41 @@ describe('BranchAtlas API', () => {
         provider: 'auto',
       }),
     ]);
+  });
+
+  it('persists all explicitly selected branch kinds in the project tree', async () => {
+    const project = responseJson<{ id: string }>(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/api/projects',
+          payload: { name: 'Branch kinds' },
+        })
+      ).body,
+    );
+    const kinds = ['main', 'secondary', 'experimental', 'discarded'] as const;
+
+    for (const branchKind of kinds) {
+      const response = await app.inject({
+        method: 'POST',
+        url: `/api/projects/${project.id}/branches`,
+        payload: {
+          name: `Branch ${branchKind}`,
+          description: `Kind ${branchKind}`,
+          branchKind,
+        },
+      });
+      expect(response.statusCode).toBe(201);
+      expect(response.json().branchKind).toBe(branchKind);
+    }
+
+    const treeResponse = await app.inject({
+      method: 'GET',
+      url: `/api/projects/${project.id}`,
+    });
+    expect(
+      treeResponse.json().branches.map((branch: { branchKind: string }) => branch.branchKind),
+    ).toEqual(kinds);
   });
 
   it('rejects a branch parent from another project', async () => {

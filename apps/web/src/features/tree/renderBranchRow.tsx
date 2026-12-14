@@ -3,9 +3,12 @@ import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { BranchRowProps } from '../../types/index.js';
 import { BranchRowActions } from './BranchRowActions.js';
+import { BranchKindIndicator } from './BranchKindIndicator.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
+import { getBranchTaskStatus } from './branchSectionStatus.js';
 
 export function BranchRow(props: BranchRowProps) {
-  const { branch, childBranches, isCollapsed, isSelected } = props;
+  const { branch, branches, childBranches, isCollapsed, isSelected } = props;
   const hasChildren = childBranches.length > 0 || branch.tasks.length > 0;
   const selectAndOpen = () => {
     props.onSelect();
@@ -40,6 +43,8 @@ export function BranchRow(props: BranchRowProps) {
       >
         {branch.name}
       </button>
+      <BranchKindIndicator kind={branch.branchKind} />
+      <TaskStatusIndicator status={getBranchTaskStatus(branch.id, branches)} kind="labelled" />
       <BranchRowActions
         childCount={childBranches.length}
         taskCount={branch.tasks.length}

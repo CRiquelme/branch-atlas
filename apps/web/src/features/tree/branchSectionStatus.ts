@@ -25,6 +25,19 @@ export function getBranchSectionStatus(
   return 'pending';
 }
 
+export function getBranchTaskStatus(
+  branchId: string,
+  branches: ProjectTree['branches'],
+): TaskStatus {
+  const statuses = getBranchTaskStatuses(branchId, branches);
+  if (statuses.includes('blocked')) return 'blocked';
+  if (statuses.includes('working')) return 'working';
+  if (statuses.includes('in_review')) return 'in_review';
+  if (statuses.length && statuses.every((status) => status === 'completed')) return 'completed';
+  if (statuses.length && statuses.every((status) => status === 'discarded')) return 'discarded';
+  return 'pending';
+}
+
 function getBranchTaskStatuses(branchId: string, branches: ProjectTree['branches']): TaskStatus[] {
   const branch = branches.find((candidate) => candidate.id === branchId);
   if (!branch) return [];

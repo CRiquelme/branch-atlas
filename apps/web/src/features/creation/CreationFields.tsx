@@ -2,6 +2,7 @@ import { Input } from '../../components/ui/input.js';
 import { Label } from '../../components/ui/label.js';
 import { Textarea } from '../../components/ui/textarea.js';
 import { messages } from '../../i18n/es.js';
+import type { BranchKind } from '@branchatlas/shared';
 import type { CreationFieldsProps } from '../../types/index.js';
 
 export function CreationFields(props: CreationFieldsProps) {
@@ -9,9 +10,9 @@ export function CreationFields(props: CreationFieldsProps) {
     case 'project':
       return renderProjectFields();
     case 'root-branch':
-      return renderBranchFields();
+      return renderBranchFields(null, 'main');
     case 'child-branch':
-      return renderBranchFields(props.parentBranchName ?? undefined);
+      return renderBranchFields(props.parentBranchName, 'secondary');
     case 'task':
       return renderTaskFields();
   }
@@ -43,7 +44,7 @@ function renderProjectFields() {
   );
 }
 
-function renderBranchFields(parentBranchName?: string) {
+function renderBranchFields(parentBranchName: string | null, defaultBranchKind: BranchKind) {
   return (
     <>
       <Label>
@@ -65,6 +66,16 @@ function renderBranchFields(parentBranchName?: string) {
           rows={3}
           placeholder={messages.branchDescriptionPlaceholder}
         />
+      </Label>
+      <Label>
+        {messages.branchKind}
+        <select name="branchKind" defaultValue={defaultBranchKind}>
+          {Object.entries(messages.branchKinds).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </Label>
       {parentBranchName ? (
         <p className="parent-hint">{messages.parentBranch(parentBranchName)}</p>

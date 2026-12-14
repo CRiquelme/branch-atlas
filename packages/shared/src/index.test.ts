@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import {
+  BranchKindSchema,
   CreateBranchSchema,
   CreateProjectSchema,
   CreateTaskSchema,
@@ -30,6 +31,21 @@ describe('shared request contracts', () => {
         parentId: randomUUID(),
       }).success,
     ).toBe(true);
+    expect(BranchKindSchema.options).toEqual(['main', 'secondary', 'experimental', 'discarded']);
+    expect(
+      CreateBranchSchema.safeParse({
+        name: 'Experiment',
+        description: 'Alternative approach',
+        branchKind: 'experimental',
+      }).success,
+    ).toBe(true);
+    expect(
+      CreateBranchSchema.safeParse({
+        name: 'Invalid',
+        description: 'Unknown branch kind',
+        branchKind: 'unknown',
+      }).success,
+    ).toBe(false);
   });
 
   it('requires task titles and accepts descriptions', () => {

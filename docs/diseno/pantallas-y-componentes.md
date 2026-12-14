@@ -49,8 +49,8 @@ Fuente: extracción de la referencia de diseño local (`design/historico/explora
 ### Indicadores
 
 - Estado de tarea/rama: icono + etiqueta + color.
-- Tipo de rama: marca geométrica + etiqueta.
-- Actividad en vivo: punto pulsante, tiempo relativo y etiqueta “en vivo” cuando aplica.
+- Tipo de rama: marca geométrica + etiqueta, con valores principal, secundaria, experimental y descartada.
+- Actividad en vivo: punto pulsante, tiempo relativo y etiqueta “en vivo” solo con eventos o agentes reales.
 
 ## Estados
 

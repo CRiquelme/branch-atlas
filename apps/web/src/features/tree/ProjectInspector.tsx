@@ -1,6 +1,7 @@
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { ProjectInspectorProps } from '../../types/index.js';
+import { BranchKindIndicator } from './BranchKindIndicator.js';
 
 export function ProjectInspector(props: ProjectInspectorProps) {
   const selected = getSelected(props);
@@ -43,8 +44,14 @@ function renderBranch({
       <p className="inspector-copy">{branch.description || messages.noBranchDescriptionValue}</p>
       <dl className="inspector-meta">
         <div>
-          <dt>{messages.branchType}</dt>
+          <dt>{messages.branchHierarchy}</dt>
           <dd>{branch.parentId ? messages.branchTypeChild : messages.branchTypeRoot}</dd>
+        </div>
+        <div>
+          <dt>{messages.branchKind}</dt>
+          <dd>
+            <BranchKindIndicator kind={branch.branchKind} />
+          </dd>
         </div>
         <div>
           <dt>{messages.branchTasks}</dt>

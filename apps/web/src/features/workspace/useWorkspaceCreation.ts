@@ -78,6 +78,7 @@ async function createValue(
       mutations.createBranch.mutateAsync({
         name: values.name,
         description: values.description,
+        branchKind: values.branchKind,
         ...(values.parentBranchId ? { parentId: values.parentBranchId } : {}),
       }),
     );

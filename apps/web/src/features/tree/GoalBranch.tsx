@@ -18,6 +18,7 @@ export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
     >
       <BranchRow
         branch={branch}
+        branches={tree.branches}
         childBranches={children}
         isCollapsed={collapsed}
         isSelected={props.selectedNode?.kind === 'branch' && props.selectedNode.id === branch.id}

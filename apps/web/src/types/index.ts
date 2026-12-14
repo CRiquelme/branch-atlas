@@ -1,4 +1,4 @@
-import type { Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
+import type { BranchKind, Project, ProjectTree, Task, TaskStatus } from '@branchatlas/shared';
 import type { useProjectMutations } from '../features/projects/hooks/useProjectMutations.js';
 import type { useWorkspace } from '../features/workspace/useWorkspace.js';
 import type { SelectedNode } from './tree-view.types.js';
@@ -6,6 +6,7 @@ import type { SelectedNode } from './tree-view.types.js';
 export type {
   ApiError,
   Branch,
+  BranchKind,
   CreateBranchInput,
   CreateProjectInput,
   CreateTaskInput,
@@ -22,8 +23,17 @@ export type CreationTarget =
 
 export type CreationFormValues =
   | { kind: 'project'; name: string; description?: string }
-  | { kind: 'branch'; name: string; description: string; parentBranchId: string | null }
+  | {
+      kind: 'branch';
+      name: string;
+      description: string;
+      parentBranchId: string | null;
+      branchKind?: BranchKind;
+    }
   | { kind: 'task'; branchId: string; title: string; description?: string };
+
+export type DataState = 'loading' | 'empty' | 'error' | 'ready';
+export type TaskStatusIndicatorProps = { status: TaskStatus; kind: 'icon' | 'labelled' };
 
 export type {
   BranchFilter,
@@ -97,6 +107,7 @@ export type BranchNodeProps = {
 
 export type BranchRowProps = {
   branch: ProjectTree['branches'][number];
+  branches: ProjectTree['branches'];
   childBranches: ProjectTree['branches'];
   isCollapsed: boolean;
   isSelected: boolean;

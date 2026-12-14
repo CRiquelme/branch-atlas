@@ -39,6 +39,7 @@ const tree: ProjectTree = {
       id: rootId,
       projectId: project.id,
       parentId: null,
+      branchKind: 'main',
       name: 'Lanzamiento',
       description: 'Preparar salida',
       createdAt: project.createdAt,
@@ -48,6 +49,7 @@ const tree: ProjectTree = {
       id: childId,
       projectId: project.id,
       parentId: rootId,
+      branchKind: 'secondary',
       name: 'Materiales',
       description: '',
       createdAt: project.createdAt,
@@ -78,8 +80,8 @@ describe('canvas board', () => {
     const board = screen.getByRole('region', {
       name: 'Tablero de tareas por estado y tipo de rama',
     });
-    expect(within(board).getByRole('heading', { name: 'Principal' })).toBeInTheDocument();
-    expect(within(board).getByRole('heading', { name: 'Secundaria' })).toBeInTheDocument();
+    expect(within(board).getByRole('heading', { name: 'Raíz' })).toBeInTheDocument();
+    expect(within(board).getByRole('heading', { name: 'Subrama' })).toBeInTheDocument();
     expect(
       within(board).getByRole('button', { name: 'Tarea: Validar migración. Bloqueada' }),
     ).toHaveAttribute('data-blocked', 'true');

@@ -1,6 +1,7 @@
 import type { Task } from '@branchatlas/shared';
 import { messages } from '../../i18n/es.js';
 import type { InspectorProps } from '../../types/index.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function TaskInspectorPanel({
   task,
@@ -17,7 +18,10 @@ export function TaskInspectorPanel({
     return (
       <>
         {renderSection(messages.description, <p>{task.description || messages.noDescription}</p>)}
-        {renderSection(messages.statusHeading, <p>{messages.taskStatuses[task.status]}</p>)}
+        {renderSection(
+          messages.statusHeading,
+          <TaskStatusIndicator status={task.status} kind="labelled" />,
+        )}
         {renderSection(messages.updated, <p>{formatDate(task.updatedAt)}</p>)}
       </>
     );

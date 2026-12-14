@@ -23,6 +23,7 @@ const tree: ProjectTree = {
     id: branch.id,
     projectId: project.id,
     parentId: null,
+    branchKind: 'main',
     name: branch.name,
     description: `Alcance de ${branch.name}`,
     createdAt: timestamp,

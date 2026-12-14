@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { TaskStatus } from '../../../types/index.js';
+import type { CreateBranchInput, TaskStatus } from '../../../types/index.js';
 import { api } from '../../../lib/api.js';
 import { projectKeys } from './projectKeys.js';
 
@@ -10,15 +10,7 @@ export function useProjectMutations(projectId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.lists() }),
   });
   const createBranch = useMutation({
-    mutationFn: ({
-      name,
-      description,
-      parentId,
-    }: {
-      name: string;
-      description: string;
-      parentId?: string;
-    }) => api.createBranch(projectId, { name, description, ...(parentId ? { parentId } : {}) }),
+    mutationFn: (input: CreateBranchInput) => api.createBranch(projectId, input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: projectKeys.tree(projectId) }),
   });
   const createTask = useMutation({

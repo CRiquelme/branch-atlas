@@ -2,6 +2,7 @@ import { TaskStatusSchema } from '@branchatlas/shared';
 import { Label } from '../../components/ui/label.js';
 import { messages } from '../../i18n/es.js';
 import type { TaskRowProps } from '../../types/index.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function TaskRow({
   task,
@@ -25,7 +26,7 @@ export function TaskRow({
         aria-label={messages.selectTask(task.title)}
         onClick={onSelect}
       >
-        <span className={`task-status-dot status-${task.status}`} />
+        <TaskStatusIndicator status={task.status} kind="icon" />
       </button>
       <div className="task-copy">
         <button type="button" className="task-open-button" onClick={() => onOpenTask(task.id)}>

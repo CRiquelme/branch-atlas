@@ -15,6 +15,7 @@ const tree: ProjectTree = {
       id: 'branch-id',
       projectId: 'project-id',
       parentId: null,
+      branchKind: 'experimental',
       name: 'Platform',
       description: 'Build the platform foundations.',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -37,6 +38,7 @@ const tree: ProjectTree = {
       id: 'child-id',
       projectId: 'project-id',
       parentId: 'branch-id',
+      branchKind: 'discarded',
       name: 'Storage',
       description: 'Store project data.',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -73,6 +75,8 @@ describe('DetailInspector', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Platform' })).toBeInTheDocument();
+    expect(screen.getByText('Experimental')).toBeInTheDocument();
+    expect(screen.getByText('En curso')).toBeInTheDocument();
     expect(screen.getByText('Build the platform foundations.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Actividad' }));
     expect(screen.getByRole('button', { name: 'Prepare storage' })).toBeInTheDocument();

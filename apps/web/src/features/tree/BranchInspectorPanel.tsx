@@ -1,5 +1,6 @@
 import { messages } from '../../i18n/es.js';
 import type { InspectorProps } from '../../types/index.js';
+import { BranchKindIndicator } from './BranchKindIndicator.js';
 import {
   renderActivity,
   renderBranchStatus,
@@ -28,6 +29,7 @@ export function BranchInspectorPanel({
   if (tab === messages.summary)
     return (
       <>
+        <BranchKindIndicator kind={branch.branchKind} />
         {renderSection(messages.description, <p>{branch.description || messages.noDescription}</p>)}
         {renderSection(messages.branchGoal, <p>{projectDescription || messages.noProjectGoal}</p>)}
         {renderBranchStatus()}

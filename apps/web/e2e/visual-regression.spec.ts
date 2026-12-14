@@ -29,6 +29,7 @@ const projectTree: ProjectTree = {
       id: rootBranchId,
       projectId: project.id,
       parentId: null,
+      branchKind: 'main',
       name: 'Producto',
       description: 'Coordinar el alcance y la entrega de producto.',
       createdAt: timestamp,
@@ -45,6 +46,7 @@ const projectTree: ProjectTree = {
       id: childBranchId,
       projectId: project.id,
       parentId: rootBranchId,
+      branchKind: 'secondary',
       name: 'Diseño',
       description: 'Diseñar la experiencia del producto.',
       createdAt: timestamp,
@@ -85,7 +87,7 @@ test.describe('visual regression and accessibility', () => {
   test.setTimeout(90_000);
 
   test('desktop empty workspace', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await installEmptyProjectFixture(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'El trabajo merece un mapa.' })).toBeVisible();
@@ -94,7 +96,7 @@ test.describe('visual regression and accessibility', () => {
   });
 
   test('desktop expanded tree and all task statuses', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await installProjectFixture(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { name: project.name })).toBeVisible();
@@ -125,13 +127,24 @@ test.describe('visual regression and accessibility', () => {
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
+    for (const title of [
+      'Definir alcance',
+      'Diseñar experiencia',
+      'Resolver dependencias',
+      'Revisar prototipo',
+      'Aprobar plan',
+      'Retirar alternativa',
+    ]) {
+      await expect(page.getByLabel(`Estado de ${title}`)).toBeVisible();
+    }
 
+    await page.getByLabel('Estado de Retirar alternativa').scrollIntoViewIfNeeded();
     await expectAccessible(page);
     await expectVisual(page, 'mobile-expanded-tree.png');
   });
 
   test('desktop project creation form', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await installEmptyProjectFixture(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
@@ -142,7 +155,7 @@ test.describe('visual regression and accessibility', () => {
   });
 
   test('desktop branch creation form', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await installProjectFixture(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'Nueva rama' }).click();

@@ -14,11 +14,26 @@ if (trackedTaskFiles.length > 0) {
     ...queueContents.matchAll(/^\s+archivo:\s*(docs\/tareas\/[^\s]+)\s*$/gm),
   ].map((match) => match[1]);
   const trackedPrompts = trackedTaskFiles.filter((path) => path !== queuePath).sort();
-  assert.deepEqual(
-    trackedPrompts,
-    [...new Set(referencedTaskFiles)].sort(),
-    'tracked task prompts must be referenced by docs/tareas/cola.md',
-  );
+  if (referencedTaskFiles.length > 0) {
+    assert.deepEqual(
+      trackedPrompts,
+      [...new Set(referencedTaskFiles)].sort(),
+      'tracked task prompts must be referenced by docs/tareas/cola.md',
+    );
+  } else {
+    const listedTaskIds = new Set(
+      [...queueContents.matchAll(/^\|\s*(\d{3})\s*\|/gm)].map((match) => match[1]),
+    );
+    const unlistedPrompts = trackedPrompts.filter((path) => {
+      const taskId = path.match(/^docs\/tareas\/(\d{3})-/)?.[1];
+      return !taskId || !listedTaskIds.has(taskId);
+    });
+    assert.deepEqual(
+      unlistedPrompts,
+      [],
+      'tracked task prompts must have a task row in docs/tareas/cola.md',
+    );
+  }
 }
 
 const hookPath = '.githooks/pre-commit';

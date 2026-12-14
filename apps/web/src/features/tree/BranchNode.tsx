@@ -17,6 +17,7 @@ export function BranchNode(props: BranchNodeProps) {
     >
       <BranchRow
         branch={branch}
+        branches={branches}
         childBranches={childBranches}
         isCollapsed={isCollapsed}
         isSelected={props.selectedNode?.kind === 'branch' && props.selectedNode.id === branch.id}
