@@ -8,4 +8,12 @@ Cada PR pasa por `ci:local` verde en el SHA exacto, comentario con SHA/resultado
 
 ## Reporte
 
-Pendiente.
+- PR: PENDIENTE_CREAR
+- Rama: `tarea/035-014b-componentes-restantes-opencode` (base `main`).
+- Confirmación de cierre de inventario: `eslint-excepciones-tamaño.json` no existe en el worktree y `node scripts/eslint-size-regressions.test.mjs` pasa (`Global size rules remain enabled and the exception inventory is absent.`). No se añadieron excepciones de tamaño.
+- Cambio: extracción pequeña sin cambio de comportamiento en `apps/web/src/features/creation/CreationDialog.tsx`; se movieron las secciones del diálogo a `apps/web/src/features/creation/CreationDialogSections.tsx` (mismo patrón de la extracción previa de BranchDetail). Se corrigió un fallo de lint de guardrail (`guardrails/no-types-outside-central`) al evitar tipos locales en el archivo extraído.
+- Verificación (`ci:local`, única verificación CI usada):
+  - Primer intento: falló por terminación SIGTERM/exit 143 durante `@branchatlas/api` tests (interrupción de entorno, no fallo de aserción). Se reejecutó.
+  - Segundo intento: `pnpm ci:local` PASS (exit 0). Incluyó guards de privacidad/workflows/puertos/ESLint, pruebas de scripts, build, typecheck, tests de shared/api/web y Playwright E2E 16/16 (incluye regresión visual/accesibilidad en desktop y móvil). Evidencia final: `16 passed (1.3m)` y `PR comment privacy preflight skipped; PR_NUMBER is unset.`
+- SHA verificado: PENDIENTE_SHA
+- No se usó GitHub Actions. No se hizo merge.
