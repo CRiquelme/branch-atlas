@@ -1,3 +1,5 @@
+import { stateMessages } from './state-messages.js';
+
 export const treeMessages = {
   selectBranch: (name: string) => `Seleccionar rama ${name}`,
   selectTask: (name: string) => `Seleccionar tarea ${name}`,
@@ -11,4 +13,6 @@ export const treeMessages = {
   branchTypeRoot: 'Principal',
   branchTypeChild: 'Secundaria',
   branchType: 'Tipo de rama',
+  branchHierarchy: 'Jerarquía',
+  ...stateMessages,
 } as const;

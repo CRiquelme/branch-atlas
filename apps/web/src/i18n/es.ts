@@ -4,7 +4,6 @@ import { explorationMessages } from './es-exploration';
 import { headerMessages } from './es-header';
 import { inspectorMessages } from './es-inspector';
 import { treeMessages } from './es-tree.js';
-import { stateMessages } from './state-messages.js';
 
 export const messages = {
   ...headerMessages,
@@ -37,7 +36,6 @@ export const messages = {
   objectivesEmpty: 'Crea un objetivo para definir un resultado y organizar su checklist.',
   objectiveNoTasks: 'Este objetivo aún no tiene tareas de checklist.',
   projectHeading: 'PROYECTO',
-  branchHierarchy: 'Jerarquía',
   ...explorationMessages,
   projectTree: 'ÁRBOL DEL PROYECTO',
   treeHelp: 'Expande las ramas para explorar tareas y subramas.',
@@ -150,5 +148,4 @@ export const messages = {
   creationValidation: 'Revisa los datos e intenta nuevamente.',
   branchCreateFailed: 'La API no devolvió la rama creada.',
   ...treeMessages,
-  ...stateMessages,
 } as const;
