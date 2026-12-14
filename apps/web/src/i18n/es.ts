@@ -1,11 +1,13 @@
+import { canvasMessages, projectViews, viewHelp } from './es-views';
 import { countMessages } from './es-counts';
-import { stateMessages } from './state-messages';
+import { explorationMessages } from './es-exploration';
+import { headerMessages } from './es-header';
+import { inspectorMessages } from './es-inspector';
+import { treeMessages } from './es-tree.js';
+import { stateMessages } from './state-messages.js';
 
 export const messages = {
-  brandName: 'BranchAtlas',
-  brandHome: 'BranchAtlas inicio',
-  headerNote: 'Un mapa claro para el trabajo en curso',
-  newProject: 'Nuevo proyecto',
+  ...headerMessages,
   objectives: 'Objetivos',
   objectivesHelp: 'Define resultados concretos y sigue su checklist de trabajo.',
   newObjective: 'Nuevo objetivo',
@@ -35,15 +37,14 @@ export const messages = {
   objectivesEmpty: 'Crea un objetivo para definir un resultado y organizar su checklist.',
   objectiveNoTasks: 'Este objetivo aún no tiene tareas de checklist.',
   projectHeading: 'PROYECTO',
+  branchHierarchy: 'Jerarquía',
+  ...explorationMessages,
   projectTree: 'ÁRBOL DEL PROYECTO',
   treeHelp: 'Expande las ramas para explorar tareas y subramas.',
   viewSelectorLabel: 'Vista del proyecto',
-  projectViews: { status: 'Por estado', tree: 'Árbol', goal: 'Por objetivo' },
-  viewHelp: {
-    status: 'Ramas agrupadas según el estado de sus tareas.',
-    tree: 'Sigue las ramas y subramas para explorar cómo se conecta el trabajo.',
-    goal: 'Agrupa las ramas según tengan una descripción de su alcance o no.',
-  },
+  projectViews,
+  viewHelp,
+  ...canvasMessages,
   goalPresent: 'Con objetivo',
   goalMissing: 'Sin objetivo',
   goalSectionHelp: {
@@ -68,8 +69,7 @@ export const messages = {
     completed: 'Las ramas completadas aparecerán aquí.',
   },
   ...countMessages,
-  statusHeading: 'ESTADO',
-  updatedOnSave: 'Actualizado al guardar',
+  ...inspectorMessages,
   noBranches: 'Aún no hay ramas en este proyecto.',
   createFirstBranch: 'Crear primera rama',
   noBranchHeading: 'Empieza por una rama',
@@ -100,7 +100,14 @@ export const messages = {
   task: 'Tarea',
   noTasksOrChildren: 'Aún no hay tareas ni subramas.',
   taskStatus: (title: string) => `Estado de ${title}`,
-  ...stateMessages,
+  taskStatuses: {
+    pending: 'Pendiente',
+    working: 'En curso',
+    blocked: 'Bloqueada',
+    in_review: 'En revisión',
+    completed: 'Completada',
+    discarded: 'Descartada',
+  },
   spaces: 'ESPACIOS',
   spacesHelp: 'Elige un proyecto para ver su estructura de trabajo.',
   projectsAppearHere: 'Tus proyectos aparecerán aquí.',
@@ -142,4 +149,6 @@ export const messages = {
   creationFailed: 'No se pudo guardar el cambio.',
   creationValidation: 'Revisa los datos e intenta nuevamente.',
   branchCreateFailed: 'La API no devolvió la rama creada.',
+  ...treeMessages,
+  ...stateMessages,
 } as const;

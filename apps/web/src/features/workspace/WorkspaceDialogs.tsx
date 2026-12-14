@@ -1,15 +1,19 @@
 import { CreationDialog } from '../creation/CreationDialog.js';
-import { BranchDetailSheet } from '../tree/BranchDetailSheet.js';
+import { DetailInspector } from '../tree/DetailInspector.js';
 import type { CreationTarget, WorkspaceState } from '../../types/index.js';
 
 export function WorkspaceDialogs({
   workspace,
-  openBranchId,
+  selection,
   onOpenBranch,
+  onOpenTask,
+  onClose,
 }: {
   workspace: WorkspaceState;
-  openBranchId: string | null;
-  onOpenBranch: (branchId: string | null) => void;
+  selection: { kind: 'branch' | 'task'; id: string } | null;
+  onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
+  onClose: () => void;
 }) {
   const target = workspace.creation.target;
   return (
@@ -26,12 +30,13 @@ export function WorkspaceDialogs({
           onSubmit={workspace.creation.submit}
         />
       ) : null}
-      {workspace.tree && openBranchId ? (
-        <BranchDetailSheet
+      {workspace.tree && selection ? (
+        <DetailInspector
           tree={workspace.tree}
-          branchId={openBranchId}
-          onClose={() => onOpenBranch(null)}
+          selection={selection}
+          onClose={onClose}
           onOpenBranch={onOpenBranch}
+          onOpenTask={onOpenTask}
         />
       ) : null}
     </>

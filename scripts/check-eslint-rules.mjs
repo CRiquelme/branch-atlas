@@ -88,7 +88,11 @@ for (const [rule, code, file] of cases) {
     throw new Error('Rule did not reject its violation fixture: ' + rule);
   }
 }
-for (const file of ['apps/web/src/types/index.ts', 'src/types/index.ts']) {
+for (const file of [
+  'apps/web/src/types/index.ts',
+  'apps/web/src/types/tree-view.types.ts',
+  'src/types/index.ts',
+]) {
   const messages = linter.verify('export type Central = string;', config, file);
   if (messages.some((message) => message.ruleId === 'guardrails/no-types-outside-central')) {
     throw new Error(

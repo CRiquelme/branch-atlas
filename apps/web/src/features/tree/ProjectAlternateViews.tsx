@@ -58,11 +58,15 @@ function branchProps(props: ProjectAlternateViewProps) {
   return {
     branches: props.tree.branches,
     collapsedBranchIds: props.collapsedBranchIds,
+    selectedNode: props.selectedNode,
+    onSelectNode: props.onSelectNode,
     onToggleBranch: props.onToggleBranch,
     onCreateChildBranch: props.onCreateChildBranch,
     onCreateTask: props.onCreateTask,
     onOpenBranch: props.onOpenBranch,
+    onOpenTask: props.onOpenTask,
     onUpdateTaskStatus: props.onUpdateTaskStatus,
     disabled: props.busy,
+    focusContextIds: props.focusContextIds,
   };
 }

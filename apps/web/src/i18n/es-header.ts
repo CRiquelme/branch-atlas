@@ -1,0 +1,15 @@
+export const headerMessages = {
+  brandName: 'BranchAtlas',
+  brandHome: 'BranchAtlas inicio',
+  headerNote: 'Un mapa claro para el trabajo en curso',
+  newProject: 'Nuevo proyecto',
+  projectSelector: 'Seleccionar proyecto',
+  noProjects: 'Sin proyectos',
+  projectActive: 'Activo',
+  projectBlocked: 'Con bloqueo',
+  projectNoAgents: 'Sin agentes',
+  noActiveAgents: '0 agentes activos',
+  proposalSelector: 'Propuesta de interfaz',
+  instrument: 'Instrumento',
+  canvas: 'Lienzo',
+};

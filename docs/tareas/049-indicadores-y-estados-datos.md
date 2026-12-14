@@ -14,15 +14,14 @@ Se revisó la implementación existente de la rama `tarea/049-indicadores-y-esta
 
 ## Verificación
 
-Comando ejecutado: `pnpm ci:local` — **exit code 0**.
+La ejecución de `ci:local` en el SHA `2587566` terminó en 331 s con fallo de la guarda de privacidad: el nuevo reporte de tarea no estaba referenciado en `docs/tareas/cola.md`. No fue una falla de infraestructura de 0 s. El SHA `082713f` pasó en 311 s una vez corregida la referencia.
 
-- Build, lint, typecheck, cobertura y guardas locales: pasaron.
-- Pruebas unitarias: shared 4/4, API 12/12, web 42/42.
-- Playwright: 16/16, incluidas persistencia tras recarga y regresión visual/a11y de estados en escritorio y móvil.
-- El preflight de comentario de PR informó que se omitió porque `PR_NUMBER` aún no estaba definido durante la ejecución local.
+El intervalo sin salida ocurrió mientras `ci:local` esperaba el `flock` del repositorio; la rama 035 mantenía la operación pesada de Docker/Playwright. No hubo un `ci:local` de esta rama ejecutándose sin progreso en segundo plano. El lock ya está libre.
+
+La integración con el `main` actual está en curso en esta rama. Aún falta ejecutar `ci:local` sobre el merge resuelto; solo ese comando se usará para verificar.
 
 ## Estado de publicación
 
-PR #50 abierta contra `main`; no se hizo merge ni se modificó la rama `main`. Al publicarla, GitHub indicó que la rama está 42 commits detrás y en conflicto con `main`. La actualización de la rama quedó pendiente porque integrar `main` requiere resolver cambios posteriores en la estructura de la interfaz y sus baselines; no se incorporaron esos cambios a esta tarea.
+PR #50 abierta contra `main`. La rama de trabajo conserva la base original y recibe `main` mediante merge; `main` no se modifica. Tras validar el merge y la pantalla, se actualizará la misma PR.
 
-Antes del merge también se debe presentar una captura implementada junto al frame Doop correspondiente y obtener `revisar OK`, según la regla de revisión visual de interfaz.
+La revisión visual de la implementación junto al frame Doop correspondiente y el resultado `revisar OK` siguen pendientes.

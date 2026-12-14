@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import type { Project } from '../../types/index.js';
+import type { Project, SelectedNode } from '../../types/index.js';
 import { messages } from '../../i18n/es.js';
 import { useSelectProject } from '../projects/hooks/useSelectProject.js';
 
 export function useWorkspaceSelection(projects: Project[], onError: (message: string) => void) {
   const [selectedProjectId, setSelectedProjectId] = useState('');
+  const [selectedNode, setSelectedNode] = useState<SelectedNode>(null);
   const [busy, setBusy] = useState(false);
   const [collapsedBranchIds, setCollapsedBranchIds] = useState<Set<string>>(new Set());
   const sequence = useRef(0);
@@ -15,6 +16,8 @@ export function useWorkspaceSelection(projects: Project[], onError: (message: st
 
   return {
     projectId,
+    selectedNode,
+    setSelectedNode,
     busy,
     collapsedBranchIds,
     setSelectedProjectId,
@@ -33,7 +36,10 @@ export function useWorkspaceSelection(projects: Project[], onError: (message: st
       onError('');
       void selectProjectQuery(id)
         .then(() => {
-          if (sequence.current === currentSequence) setSelectedProjectId(id);
+          if (sequence.current === currentSequence) {
+            setSelectedProjectId(id);
+            setSelectedNode(null);
+          }
         })
         .catch((cause: unknown) => {
           if (sequence.current === currentSequence) {
