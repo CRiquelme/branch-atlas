@@ -106,6 +106,13 @@ describe('roadmap exploration controls', () => {
     expect(screen.queryByRole('button', { name: 'Operaciones' })).not.toBeInTheDocument();
   });
 
+  it('filters by title and shows an empty state when nothing matches', () => {
+    render(<ProjectViewContent {...contentProps({ query: 'descripcion' })} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'No hay ramas que coincidan con la búsqueda.',
+    );
+  });
+
   it('attenuates branches outside the selected lineage', () => {
     render(<ProjectViewContent {...contentProps({ focusBranchId: 'child' })} />);
     expect(

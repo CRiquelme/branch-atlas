@@ -2,20 +2,18 @@ import type { ExplorationOptions } from '../../types/index.js';
 import type { ProjectTree } from '../../types/index.js';
 
 export function filterExplorationBranches(tree: ProjectTree, options: ExplorationOptions) {
+  const query = options.query?.toLocaleLowerCase().trim() ?? '';
   const matches = new Set(
     tree.branches
       .filter((branch) => {
-        const text =
-          `${branch.name} ${branch.description} ${branch.tasks.map((task) => task.title).join(' ')}`.toLocaleLowerCase();
+        const title = branch.name.toLocaleLowerCase();
         const typeMatches =
           options.branchFilter === 'root'
             ? !branch.parentId
             : options.branchFilter === 'child'
               ? Boolean(branch.parentId)
               : true;
-        return (
-          typeMatches && (!options.query || text.includes(options.query.toLocaleLowerCase().trim()))
-        );
+        return typeMatches && (!query || title.includes(query));
       })
       .map((branch) => branch.id),
   );
