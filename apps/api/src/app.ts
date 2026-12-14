@@ -21,16 +21,23 @@ import {
   type ApiError,
 } from '@branchatlas/shared';
 import { randomUUID } from 'node:crypto';
+import { watch, type FSWatcher } from 'node:fs';
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BranchAtlasDb } from './db/database.js';
 import { branches, objectiveTasks, objectives, projects, tasks } from './db/schema.js';
 import { calculateObjectiveProgress } from './objectiveProgress.js';
+import {
+  readRoadmapEstado,
+  RoadmapSourceError,
+  type RoadmapSourceConfig,
+} from './roadmap/estado.js';
 
 export type BuildAppOptions = {
   db: BranchAtlasDb;
   logger?: FastifyServerOptions['logger'];
+  roadmap?: RoadmapSourceConfig;
 };
 
 function toProject(row: typeof projects.$inferSelect) {
@@ -94,7 +101,17 @@ function notFound(code: string, message: string): ApiError {
   return ApiErrorSchema.parse({ error: { code, message } });
 }
 
-export function buildApp({ db, logger = false }: BuildAppOptions) {
+function sanitizeSourceMessage(message: string): string {
+  return message
+    .replace(/\/(?:[^\s:'"]+)+/g, '[ruta configurada]')
+    .replace(/[A-Z]:\\(?:[^\s:'"]+)+/g, '[ruta configurada]');
+}
+
+function requestLog(reply: { log: { warn: (obj: unknown, msg: string) => void } }, error: unknown) {
+  reply.log.warn({ err: error }, 'Roadmap estado source error');
+}
+
+export function buildApp({ db, logger = false, roadmap }: BuildAppOptions) {
   const app = Fastify({ logger });
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
@@ -127,6 +144,124 @@ export function buildApp({ db, logger = false }: BuildAppOptions) {
   app.get('/api/roadmap/health', async (_request, reply) =>
     reply.send(RoadmapHealthSchema.parse({ status: 'ok', backlogVersion: 1 })),
   );
+
+  app.get('/api/estado', async (_request, reply) => {
+    if (!roadmap?.colaTsvPath) {
+      return reply.code(503).send(
+        ApiErrorSchema.parse({
+          error: {
+            code: 'ROADMAP_SOURCE_NOT_CONFIGURED',
+            message: 'La fuente de estado no está configurada.',
+          },
+        }),
+      );
+    }
+    try {
+      const estado = await readRoadmapEstado(roadmap);
+      return reply.send(estado);
+    } catch (error) {
+      const isSource = error instanceof RoadmapSourceError;
+      requestLog(reply, error);
+      return reply.code(503).send(
+        ApiErrorSchema.parse({
+          error: {
+            code: isSource ? error.code : 'ROADMAP_SOURCE_ERROR',
+            message: isSource
+              ? sanitizeSourceMessage(error.message)
+              : 'No se pudo leer el estado de la cola.',
+          },
+        }),
+      );
+    }
+  });
+
+  app.get('/api/estado/events', async (request, reply) => {
+    if (!roadmap?.colaTsvPath) {
+      return reply.code(503).send(
+        ApiErrorSchema.parse({
+          error: {
+            code: 'ROADMAP_SOURCE_NOT_CONFIGURED',
+            message: 'La fuente de estado no está configurada.',
+          },
+        }),
+      );
+    }
+
+    reply.raw.writeHead(200, {
+      'content-type': 'text/event-stream; charset=utf-8',
+      'cache-control': 'no-cache, no-transform',
+      connection: 'keep-alive',
+      'x-accel-buffering': 'no',
+    });
+    reply.hijack();
+
+    let closed = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const watchers: FSWatcher[] = [];
+
+    const send = async () => {
+      if (closed) return;
+      try {
+        const estado = await readRoadmapEstado(roadmap);
+        reply.raw.write(`event: estado\ndata: ${JSON.stringify(estado)}\n\n`);
+      } catch (error) {
+        const isSource = error instanceof RoadmapSourceError;
+        const payload = {
+          error: {
+            code: isSource ? error.code : 'ROADMAP_SOURCE_ERROR',
+            message: isSource
+              ? sanitizeSourceMessage(error.message)
+              : 'No se pudo leer el estado de la cola.',
+          },
+        };
+        reply.raw.write(`event: estado-error\ndata: ${JSON.stringify(payload)}\n\n`);
+      }
+    };
+
+    const schedule = () => {
+      if (closed) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        void send();
+      }, 150);
+    };
+
+    const watchPath = (target: string) => {
+      try {
+        const watcher = watch(target, { persistent: false }, () => schedule());
+        watcher.on('error', () => undefined);
+        watchers.push(watcher);
+      } catch {
+        // Missing optional watch target (e.g. reportes dir) is tolerated.
+      }
+    };
+
+    watchPath(roadmap.colaTsvPath);
+    try {
+      const dir = roadmap.colaTsvPath.replace(/[/\\][^/\\]+$/, '');
+      const base = roadmap.colaTsvPath.split(/[/\\]/).pop();
+      if (dir && base) {
+        const watcher = watch(dir, { persistent: false }, (_event, filename) => {
+          if (!filename || String(filename) === base) schedule();
+        });
+        watcher.on('error', () => undefined);
+        watchers.push(watcher);
+      }
+    } catch {
+      // optional
+    }
+    if (roadmap.reportesDir) watchPath(roadmap.reportesDir);
+
+    request.raw.on('close', () => {
+      closed = true;
+      if (timer) clearTimeout(timer);
+      for (const watcher of watchers) watcher.close();
+    });
+
+    await send();
+    return reply;
+  });
 
   app.get('/api/projects', async (_request, reply) => {
     const rows = await db.select().from(projects).orderBy(asc(projects.createdAt));

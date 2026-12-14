@@ -1,0 +1,7 @@
+id	rama	deps	prompt	estado	perfil	exclusive	provider	branchId	title	description	nivel	io_class	pr	prioridad
+010	tarea/010-hecha		010.md	hecha	impl		auto			Hecha		normal	light		alta
+011	tarea/011-activa	010	011.md	activo	impl		auto			Activa		normal	heavy		alta
+012	tarea/012-pendiente	011	012.md	pendiente	impl		auto			Pendiente		normal	heavy		media
+013	tarea/013-bloqueada	999	013.md	bloqueada	impl		auto			Bloqueada		normal	light		alta
+014	tarea/014-esperando-merge	010	014.md	esperando_merge	impl		auto			Esperando		normal	light	123	alta
+015	tarea/015-rota		015.md		impl		auto			Rota		normal	light		alta

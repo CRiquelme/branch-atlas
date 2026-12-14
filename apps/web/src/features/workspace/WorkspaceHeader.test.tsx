@@ -2,7 +2,22 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project, ProjectTree } from '@branchatlas/shared';
+import type { RoadmapEstadoState } from '../../types/index.js';
 import { WorkspaceHeader } from './WorkspaceHeader.js';
+
+const readyEstado: RoadmapEstadoState = {
+  status: 'ready',
+  data: {
+    activas: [],
+    siguiente: null,
+    bloqueadas: [],
+    esperandoMerge: [],
+    pendientes: [],
+    merges: [],
+    integridad: { ok: true, errors: [] },
+  },
+  error: null,
+};
 
 const activeProject: Project = {
   id: 'project-alpha',
@@ -54,6 +69,7 @@ describe('WorkspaceHeader', () => {
         projects={[activeProject, otherProject]}
         selectedProjectId={activeProject.id}
         tree={blockedTree}
+        roadmapEstado={readyEstado}
         onSelectProject={vi.fn()}
         onCreateProject={vi.fn()}
       />,
@@ -73,6 +89,7 @@ describe('WorkspaceHeader', () => {
         projects={[activeProject, otherProject]}
         selectedProjectId={activeProject.id}
         tree={null}
+        roadmapEstado={readyEstado}
         onSelectProject={onSelectProject}
         onCreateProject={vi.fn()}
       />,
@@ -93,6 +110,7 @@ describe('WorkspaceHeader', () => {
         projects={[]}
         selectedProjectId=""
         tree={null}
+        roadmapEstado={readyEstado}
         onSelectProject={vi.fn()}
         onCreateProject={vi.fn()}
       />,
@@ -111,6 +129,7 @@ it('switches the shared project view with the proposal', async () => {
       projects={[activeProject]}
       selectedProjectId={activeProject.id}
       tree={null}
+      roadmapEstado={readyEstado}
       onSelectProject={vi.fn()}
       onCreateProject={vi.fn()}
     />,

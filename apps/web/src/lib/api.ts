@@ -7,6 +7,7 @@ import {
   ProjectListSchema,
   ProjectSchema,
   ProjectTreeSchema,
+  RoadmapEstadoSchema,
   TaskSchema,
   type CreateProjectInput,
   type CreateObjectiveInput,
@@ -75,6 +76,7 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),
+  getRoadmapEstado: () => request('/api/estado', RoadmapEstadoSchema),
 };
 
 export type { Objective, Project, ProjectTree, Task };

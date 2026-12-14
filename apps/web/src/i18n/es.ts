@@ -4,9 +4,11 @@ import { explorationMessages } from './es-exploration';
 import { headerMessages } from './es-header';
 import { inspectorMessages } from './es-inspector';
 import { treeMessages } from './es-tree.js';
+import { estadoMessages } from './es-estado.js';
 
 export const messages = {
   ...headerMessages,
+  ...estadoMessages,
   objectives: 'Objetivos',
   objectivesHelp: 'Define resultados concretos y sigue su checklist de trabajo.',
   newObjective: 'Nuevo objetivo',

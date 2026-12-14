@@ -1,0 +1,4 @@
+id	rama	deps	prompt	estado	perfil	exclusive	provider	branchId	title	description	nivel	io_class	pr	prioridad
+001	tarea/001-hecha		001.md	hecha	impl		auto			Hecha		normal	light		alta
+002	tarea/002-activa	001	002.md	activo	impl		auto			Activa		normal	heavy		alta
+003	tarea/003-pendiente	001	003.md	pendiente	impl		auto			Pendiente		normal	heavy		media
