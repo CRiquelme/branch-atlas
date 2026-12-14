@@ -46,6 +46,7 @@ python3 tools/t3-cola/test_roadmap_backlog.py
 python3 tools/t3-cola/test_no_gh_actions.py
 pnpm check:ports
 pnpm check:eslint-rules
+pnpm check:ui-guards
 pnpm lint
 pnpm typecheck
 pnpm --recursive --workspace-concurrency=1 --if-present test
