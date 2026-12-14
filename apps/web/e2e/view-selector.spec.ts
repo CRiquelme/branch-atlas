@@ -43,12 +43,16 @@ const tree: ProjectTree = {
   ],
 };
 
+async function expectNoQueryParams(page: import('@playwright/test').Page) {
+  await expect.poll(() => page.evaluate(() => window.location.search)).toBe('');
+}
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/projects', (route) => route.fulfill({ json: [project] }));
   await page.route(`**/api/projects/${project.id}`, (route) => route.fulfill({ json: tree }));
 });
 
-test('Por estado is the default view and is saved in the URL', async ({ page }) => {
+test('Por estado is the default view and uses a route without query params', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Por estado' })).toHaveAttribute(
     'aria-pressed',
@@ -56,11 +60,13 @@ test('Por estado is the default view and is saved in the URL', async ({ page }) 
   );
   await expect(page.getByRole('button', { name: 'Activas' })).toBeVisible();
   await page.getByRole('button', { name: 'Por estado' }).click();
-  await expect(page).toHaveURL(/vista=estado/);
+  await expect(page).toHaveURL(/\/estado$/);
+  await expectNoQueryParams(page);
 });
 
-test('Árbol muestra la jerarquía y is saved in the URL', async ({ page }) => {
-  await page.goto('/?vista=arbol');
+test('Árbol muestra la jerarquía y uses routes without query params', async ({ page }) => {
+  await page.goto('/arbol');
+  await expectNoQueryParams(page);
   await expect(page.getByRole('button', { name: 'Árbol' })).toHaveAttribute('aria-pressed', 'true');
   await expect(
     page.getByRole('button', { name: 'Objetivo documentado', exact: true }),
@@ -69,11 +75,13 @@ test('Árbol muestra la jerarquía y is saved in the URL', async ({ page }) => {
     page.getByText('Sigue las ramas y subramas para explorar cómo se conecta el trabajo.'),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Por objetivo' }).click();
-  await expect(page).toHaveURL(/vista=objetivo/);
+  await expect(page).toHaveURL(/\/objetivo$/);
+  await expectNoQueryParams(page);
 });
 
 test('Por objetivo groups branches by their descriptions', async ({ page }) => {
-  await page.goto('/?vista=objetivo');
+  await page.goto('/objetivo');
+  await expectNoQueryParams(page);
   await expect(page.getByRole('heading', { name: /Con objetivo/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Sin objetivo/ })).toBeVisible();
   await expect(page.getByText('Preparar el lanzamiento')).toBeVisible();
@@ -81,11 +89,11 @@ test('Por objetivo groups branches by their descriptions', async ({ page }) => {
   await expect(page.locator('body')).not.toContainText(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/i);
 });
 
-test('all view choices fit the mobile viewport', async ({ page }) => {
+test('all view choices fit the mobile viewport and keep URL clean', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const viewSelector = page.getByRole('group', { name: 'Vista del proyecto' });
-  for (const view of ['Árbol', 'Por objetivo', 'Por estado', 'Lienzo']) {
+  for (const view of ['Árbol', 'Por objetivo', 'Por estado', 'Lienzo'] as const) {
     await viewSelector.getByRole('button', { name: view }).click();
     await expect(
       page.getByText(/Ramas agrupadas|Sigue las ramas|Agrupa las ramas|Explora tareas/),
@@ -93,6 +101,7 @@ test('all view choices fit the mobile viewport', async ({ page }) => {
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       .toBe(true);
+    await expectNoQueryParams(page);
   }
 });
 
@@ -103,11 +112,13 @@ test('desktop view selector leaves space for its help text', async ({ page }) =>
   const help = await page.locator('.tree-help').boundingBox();
   if (!toggle || !help) throw new Error('The view selector and help text should be visible.');
   expect(help.x).toBeGreaterThanOrEqual(toggle.x + toggle.width + 8);
+  await expectNoQueryParams(page);
 });
 
 test('canvas board can scroll horizontally through every status column', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/?vista=lienzo');
+  await page.goto('/lienzo');
+  await expectNoQueryParams(page);
   const viewport = page.locator('.branch-scroll-viewport');
   const dimensions = await viewport.evaluate((element) => ({
     clientWidth: element.clientWidth,
