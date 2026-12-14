@@ -13,7 +13,7 @@ export const viewHelp = {
 } as const;
 
 export const canvasMessages = {
-  canvasLaneTypes: { primary: 'Principal', secondary: 'Secundaria' },
+  canvasLaneTypes: { primary: 'Raíz', secondary: 'Subrama' },
   canvasBranch: 'Rama',
   canvasTask: 'Tarea',
   canvasBoardLabel: 'Tablero de tareas por estado y tipo de rama',
