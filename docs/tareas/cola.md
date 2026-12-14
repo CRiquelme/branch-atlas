@@ -9,7 +9,7 @@
   estado: en-curso
   hilo: —
   rama: tarea/049-indicadores-y-estados-datos-pr
-  nota: Merge con main resuelto y ci:local verde; revisión visual y actualización de PR #50 pendientes.
+  nota: Capturas y ajustes responsive pasaron ci:local con actualización de baselines; faltan CI final, revisar OK y actualizar PR #50.
 
 - nnn: 026
   archivo: docs/tareas/026-diseno-paper-b-c.md

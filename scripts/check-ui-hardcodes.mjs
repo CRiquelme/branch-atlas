@@ -10,10 +10,12 @@ const literalPattern =
 
 export function findUiHardcodes(source, filename) {
   if (allowedFiles.has(filename.replaceAll('\\', '/'))) return [];
-  // CSS custom properties cannot be used in media conditions; this is the theme breakpoint.
+  // CSS custom properties cannot be used in media conditions; these are the theme breakpoints.
   const checkedSource =
     filename.replaceAll('\\', '/') === 'index.css'
-      ? source.replace(/@media\s*\(max-width:\s*760px\)/gu, '')
+      ? source
+          .replace(/@media\s*\(max-width:\s*760px\)/gu, '')
+          .replace(/@media\s*\(min-width:\s*761px\)\s*and\s*\(max-width:\s*1280px\)/gu, '')
       : source;
   return [...checkedSource.matchAll(literalPattern)].map((match) => ({
     value: match[0],

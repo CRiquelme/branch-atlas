@@ -22,7 +22,9 @@ Se integró el `main` actual en la rama de tarea mediante merge, sin modificar `
 
 En la siguiente ejecución con `UPDATE_VISUAL_BASELINES=true pnpm ci:local`, los seis escenarios visuales y de accesibilidad pasaron, incluidos los formularios en escritorio y móvil. Una corrida posterior encontró que el test de tipo de subrama seleccionaba el filtro global en vez del campo dentro del diálogo. Se limitó la búsqueda al diálogo y se añadieron aserciones para comprobar el tipo antes y después de recargar.
 
-La ejecución final de `pnpm ci:local` terminó en verde en 239 s: typecheck, 4 pruebas shared, 12 API, 59 web, build y 18/18 E2E. Recibo local: `9b603d37b9bf682e336a4dd530cb1ac4d6a5a4b4.json` (`result=pass`, 2026-12-14 14:14:08 UTC). El comando usó el árbol de trabajo con los cambios descritos; se repetirá en el SHA comprometido final.
+La ejecución de `pnpm ci:local` en `c70ceeac9f5ff6a660e5b548b243ca1d821db650` terminó en verde en 221 s: typecheck, 4 pruebas shared, 12 API, 59 web, build y 18/18 E2E. Recibo local: `c70ceeac9f5ff6a660e5b548b243ca1d821db650.json` (`result=pass`, 2026-12-14 14:21:09 UTC).
+
+Para que las capturas visuales coincidan con la guía de revisión, los escenarios desktop usan 1280×800 y los móviles 390×844. La primera captura desktop mostró que las acciones de rama se cortaban dentro de la columna del árbol; se amplió la columna en el rango 761–1280 px. La captura móvil mostró el árbol debajo del primer pliegue; el panel principal ahora permite desplazamiento vertical y el escenario visual encuadra las tareas y sus estados. La corrida `UPDATE_VISUAL_BASELINES=true pnpm ci:local` pasó los seis snapshots visuales y los 18 E2E. Falta ejecutar `pnpm ci:local` en el commit final y completar el dictamen visual.
 
 ## Estado de publicación
 
