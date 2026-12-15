@@ -10,7 +10,7 @@ afterEach(() => {
   window.history.replaceState({}, '', '/');
 });
 
-it('updates the proposal query when canvas and tree are selected', async () => {
+it('updates the route when canvas and tree are selected', async () => {
   const user = userEvent.setup();
   render(
     <>
@@ -19,10 +19,12 @@ it('updates the proposal query when canvas and tree are selected', async () => {
     </>,
   );
   await user.click(screen.getByRole('button', { name: 'Lienzo' }));
-  expect(window.location.search).toBe('?vista=lienzo&propuesta=lienzo');
+  expect(window.location.pathname).toBe('/lienzo');
+  expect(window.location.search).toBe('');
   expect(
     screen.getByRole('region', { name: 'Tablero de tareas por estado y tipo de rama' }),
   ).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Árbol' }));
-  expect(window.location.search).toBe('?vista=arbol&propuesta=instrumento');
+  expect(window.location.pathname).toBe('/arbol');
+  expect(window.location.search).toBe('');
 });

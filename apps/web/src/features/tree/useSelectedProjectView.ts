@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ProjectView } from '@/types/index.js';
 
+const PROPOSAL_KEY = 'branch-atlas:proposal';
+
 export function useSelectedProjectView() {
   const [view, setView] = useState(readProjectView);
   useEffect(() => {
@@ -10,38 +12,58 @@ export function useSelectedProjectView() {
   }, []);
   const selectView = (nextView: ProjectView) => {
     const url = new URL(window.location.href);
-    url.searchParams.set('vista', projectViewParam(nextView));
-    url.searchParams.set('propuesta', nextView === 'canvas' ? 'lienzo' : 'instrumento');
+    url.pathname = projectViewPath(nextView);
+    url.search = '';
     window.history.pushState({}, '', url);
     setView(nextView);
+    persistProposal(nextView);
     window.dispatchEvent(new PopStateEvent('popstate'));
   };
 
   return [view, selectView] as const;
 }
 
-function readProjectView(): ProjectView {
-  const params = new URLSearchParams(window.location.search);
-  const view = params.get('vista');
-  const proposal = params.get('propuesta');
-  return proposal === 'lienzo' || (proposal === null && view === 'lienzo')
-    ? 'canvas'
-    : view === 'arbol'
-      ? 'tree'
-      : view === 'objetivo'
-        ? 'goal'
-        : 'status';
+export function readStoredProposal(): 'instrument' | 'canvas' {
+  try {
+    return window.localStorage.getItem(PROPOSAL_KEY) === 'lienzo' ? 'canvas' : 'instrument';
+  } catch {
+    return 'instrument';
+  }
 }
 
-function projectViewParam(view: ProjectView) {
+function persistProposal(view: ProjectView) {
+  try {
+    window.localStorage.setItem(PROPOSAL_KEY, view === 'canvas' ? 'lienzo' : 'instrumento');
+  } catch {
+    // localStorage unavailable; keep in-memory navigation.
+  }
+}
+
+function readProjectView(): ProjectView {
+  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  switch (path) {
+    case '/arbol':
+      return 'tree';
+    case '/objetivo':
+      return 'goal';
+    case '/lienzo':
+      return 'canvas';
+    case '/estado':
+    case '/':
+    default:
+      return 'status';
+  }
+}
+
+function projectViewPath(view: ProjectView) {
   switch (view) {
     case 'status':
-      return 'estado';
+      return '/estado';
     case 'tree':
-      return 'arbol';
+      return '/arbol';
     case 'goal':
-      return 'objetivo';
+      return '/objetivo';
     case 'canvas':
-      return 'lienzo';
+      return '/lienzo';
   }
 }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "reglas": [
+    {
+      "id": "ui-sin-query-params",
+      "descripcion": "Las vistas de la app usan rutas (/estado, /arbol, /objetivo, /lienzo) y nunca query params; filtros, búsqueda y selección viven en el store/localStorage.",
+      "activa": true,
+      "bloqueante": true,
+      "tipo": "e2e",
+      "verificacion": "apps/web/e2e/view-selector.spec.ts"
+    }
+  ]
+}

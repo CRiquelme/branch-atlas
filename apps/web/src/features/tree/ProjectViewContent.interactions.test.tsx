@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe('project view interactions', () => {
   it('selects a branch and task in the tree view', async () => {
-    window.history.replaceState({}, '', '/?vista=arbol');
+    window.history.replaceState({}, '', '/arbol');
     const user = userEvent.setup();
     const onSelectNode = vi.fn();
     render(<ProjectViewContent {...props({ onSelectNode, tree: treeWithTask() })} />);
@@ -23,7 +23,7 @@ describe('project view interactions', () => {
   });
 
   it('creates a task from an empty branch in objective view', async () => {
-    window.history.replaceState({}, '', '/?vista=objetivo');
+    window.history.replaceState({}, '', '/objetivo');
     const user = userEvent.setup();
     const onCreateTask = vi.fn();
     const onlyRoot = { ...tree, branches: [tree.branches[0]!] };

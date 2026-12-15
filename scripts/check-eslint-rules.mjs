@@ -34,6 +34,10 @@ const config = [
               message: 'Importa primitivas UI desde @/components/ui/index.js.',
             },
             {
+              group: ['../components/ui/*'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
               group: ['../../*'],
               message: 'Usa alias @/ para imports que suben dos o más niveles.',
             },
@@ -101,6 +105,11 @@ const cases = [
     'no-restricted-imports',
     "import { Button } from '@/components/ui/button.js';",
     'apps/web/src/features/tree/Example.tsx',
+  ],
+  [
+    'no-restricted-imports',
+    "import { Button } from '../components/ui/button.js';",
+    'apps/web/src/ui/button.tsx',
   ],
   [
     'no-restricted-imports',

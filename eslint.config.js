@@ -82,6 +82,10 @@ export default tseslint.config(
               message: 'Importa primitivas UI desde @/components/ui/index.js.',
             },
             {
+              group: ['../components/ui/*'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
               group: ['../../*'],
               message: 'Usa alias @/ para imports que suben dos o más niveles.',
             },
@@ -105,6 +109,10 @@ export default tseslint.config(
             { group: ['@/lib/api*'] },
             {
               group: ['@/components/ui/*', '!@/components/ui/index', '!@/components/ui/index.js'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
+              group: ['../components/ui/*'],
               message: 'Importa primitivas UI desde @/components/ui/index.js.',
             },
             {

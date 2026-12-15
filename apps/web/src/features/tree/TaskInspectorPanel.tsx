@@ -25,13 +25,7 @@ export function TaskInspectorPanel({
         {renderSection(messages.updated, <p>{formatDate(task.updatedAt)}</p>)}
       </>
     );
-  if (tab === messages.dependencies)
-    return renderDependencyList(
-      task.dependencies ?? [],
-      branches,
-      onOpenTask,
-      messages.noDependencies,
-    );
+  if (tab === messages.dependencies) return renderDependencies(task, branches, onOpenTask);
   if (tab === messages.activity)
     return renderSection(
       messages.activity,
@@ -48,32 +42,66 @@ export function TaskInspectorPanel({
   );
 }
 
-function renderDependencyList(
-  keys: string[],
+function renderDependencies(
+  task: Task,
   branches: InspectorProps['tree']['branches'],
+  onOpenTask: InspectorProps['onOpenTask'],
+) {
+  const allTasks = branches.flatMap((branch) => branch.tasks);
+  const requires = resolveTasks(task.dependencies ?? [], allTasks);
+  const requiredIds = new Set(requires.map((item) => item.task?.id).filter(Boolean));
+  const unlocks = task.roadmapTaskKey
+    ? allTasks.filter(
+        (item) =>
+          item.id !== task.id &&
+          !requiredIds.has(item.id) &&
+          (item.dependencies ?? []).includes(task.roadmapTaskKey!),
+      )
+    : [];
+  return (
+    <>
+      {renderSection(
+        messages.requires,
+        renderDependencyList(requires, onOpenTask, messages.noRequiredDependencies),
+      )}
+      {renderSection(
+        messages.unlocks,
+        renderDependencyList(
+          unlocks.map((item) => ({ task: item })),
+          onOpenTask,
+          messages.noUnlockedDependencies,
+        ),
+      )}
+    </>
+  );
+}
+
+function resolveTasks(keys: string[], allTasks: Task[]): Array<{ task?: Task; label?: string }> {
+  return keys.map((key) => {
+    const task = allTasks.find((item) => item.roadmapTaskKey === key);
+    return task ? { task } : { label: messages.dependencyUnknown };
+  });
+}
+
+function renderDependencyList(
+  items: Array<{ task?: Task; label?: string }>,
   onOpenTask: InspectorProps['onOpenTask'],
   empty: string,
 ) {
-  if (!keys.length) return <p className="inspector-empty">{empty}</p>;
+  if (!items.length) return <p className="inspector-empty">{empty}</p>;
   return (
     <ul className="inspector-dependencies">
-      {keys.map((key) => {
-        const task = branches
-          .flatMap((branch) => branch.tasks)
-          .find((item) => item.roadmapTaskKey === key);
-        return (
-          <li key={key}>
-            {task ? (
-              <button type="button" onClick={() => onOpenTask(task.id)}>
-                {task.title}
-              </button>
-            ) : (
-              <span>{key}</span>
-            )}
-            <small>{messages.dependencyKey(key)}</small>
-          </li>
-        );
-      })}
+      {items.map((item, index) => (
+        <li key={item.task?.id ?? `${item.label ?? 'dep'}-${index}`}>
+          {item.task ? (
+            <button type="button" onClick={() => onOpenTask(item.task!.id)}>
+              {item.task.title}
+            </button>
+          ) : (
+            <span>{item.label ?? messages.dependencyUnknown}</span>
+          )}
+        </li>
+      ))}
     </ul>
   );
 }

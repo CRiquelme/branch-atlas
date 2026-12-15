@@ -20,4 +20,9 @@ export const inspectorMessages = {
   dependencyKey: (key: string) => `Clave ${key}`,
   updated: 'Última actualización',
   taskLastUpdated: (date: string) => `Actualizada el ${date}`,
+  requires: 'Requiere',
+  unlocks: 'Desbloquea',
+  noRequiredDependencies: 'No hay dependencias requeridas.',
+  noUnlockedDependencies: 'No hay dependencias desbloqueadas.',
+  dependencyUnknown: 'Tarea vinculada',
 } as const;

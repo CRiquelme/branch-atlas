@@ -8,7 +8,7 @@ import { ProjectViewContent } from './ProjectViewContent.js';
 
 afterEach(() => {
   cleanup();
-  window.history.replaceState({}, '', '/?vista=arbol');
+  window.history.replaceState({}, '', '/arbol');
 });
 
 const project: Project = { id: 'project-id', name: 'Atlas', createdAt: '2026-01-01T00:00:00.000Z' };
