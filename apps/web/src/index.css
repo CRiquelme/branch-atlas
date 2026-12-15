@@ -1518,6 +1518,10 @@ body {
   margin: 0 calc(var(--ui-size-negative-24px)) var(--ui-size-16px);
   padding: 0 var(--ui-size-24px);
 }
+.instrument-inspector-panel .inspector-tabs {
+  margin: 0 0 var(--ui-size-12px);
+  padding: 0;
+}
 .inspector-tabs button {
   flex: 0 0 auto;
   border: 0;

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project, ProjectTree, Task } from '@branchatlas/shared';
@@ -110,7 +110,9 @@ describe('loaded tree interactions', () => {
         {...props({ tree: loadedTree, selectedNode: { kind: 'task', id: taskId } })}
       />,
     );
-    expect(screen.getByRole('complementary', { name: 'Inspector' })).toBeInTheDocument();
-    expect(screen.getByText('001 · Definir base')).toBeInTheDocument();
+    const inspector = screen.getByRole('complementary', { name: 'Inspector' });
+    fireEvent.click(within(inspector).getByRole('tab', { name: 'Dependencias' }));
+    expect(within(inspector).getByText('Requiere')).toBeInTheDocument();
+    expect(within(inspector).getByRole('button', { name: 'Definir base' })).toBeInTheDocument();
   });
 });

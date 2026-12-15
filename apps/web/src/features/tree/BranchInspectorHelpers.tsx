@@ -79,41 +79,6 @@ export function renderActivity(
     <p className="inspector-empty">{messages.noBranchActivity}</p>
   );
 }
-export function renderDependencies(
-  branch: InspectorProps['tree']['branches'][number],
-  branches: InspectorProps['tree']['branches'],
-  onOpenTask: InspectorProps['onOpenTask'],
-) {
-  const subtreeTasks = getSubtreeTasks(branch.id, branches);
-  const internalKeys = new Set(
-    subtreeTasks.map((task) => task.roadmapTaskKey).filter((key): key is string => Boolean(key)),
-  );
-  const keys = [...new Set(subtreeTasks.flatMap((task) => task.dependencies ?? []))].filter(
-    (key) => !internalKeys.has(key),
-  );
-  if (!keys.length) return <p className="inspector-empty">{messages.noExternalDependencies}</p>;
-  return (
-    <ul className="inspector-dependencies">
-      {keys.map((key) => {
-        const task = branches
-          .flatMap((item) => item.tasks)
-          .find((item) => item.roadmapTaskKey === key);
-        return (
-          <li key={key}>
-            {task ? (
-              <button type="button" onClick={() => onOpenTask(task.id)}>
-                {task.title}
-              </button>
-            ) : (
-              <span>{key}</span>
-            )}
-            <small>{messages.dependencyKey(key)}</small>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 export function renderSection(title: string, children: React.ReactNode) {
   return (
     <section className="inspector-section">
