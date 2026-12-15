@@ -12,7 +12,7 @@ afterEach(() => {
 
 describe('project view selection', () => {
   it('switches tree to objective view and updates the URL', async () => {
-    window.history.replaceState({}, '', '/?vista=arbol');
+    window.history.replaceState({}, '', '/arbol');
     const user = userEvent.setup();
     render(
       <>
@@ -23,13 +23,14 @@ describe('project view selection', () => {
     expect(screen.getByRole('button', { name: 'Árbol' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Colapsar Lanzamiento' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Por objetivo' }));
-    expect(window.location.search).toBe('?vista=objetivo&propuesta=instrumento');
+    expect(window.location.pathname).toBe('/objetivo');
+    expect(window.location.search).toBe('');
     expect(screen.getByRole('heading', { name: /Con objetivo/ })).toBeInTheDocument();
     expect(screen.getByText('Preparar salida')).toBeInTheDocument();
   });
 
   it('switches from objective to status view', async () => {
-    window.history.replaceState({}, '', '/?vista=objetivo');
+    window.history.replaceState({}, '', '/objetivo');
     const user = userEvent.setup();
     render(
       <>
@@ -38,7 +39,8 @@ describe('project view selection', () => {
       </>,
     );
     await user.click(screen.getByRole('button', { name: 'Por estado' }));
-    expect(window.location.search).toBe('?vista=estado&propuesta=instrumento');
+    expect(window.location.pathname).toBe('/estado');
+    expect(window.location.search).toBe('');
     expect(screen.getByRole('button', { name: /Pendientes/ })).toBeInTheDocument();
   });
 });

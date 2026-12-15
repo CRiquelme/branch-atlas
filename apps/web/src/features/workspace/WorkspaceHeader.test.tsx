@@ -137,9 +137,11 @@ it('switches the shared project view with the proposal', async () => {
 
   await user.click(screen.getByRole('button', { name: 'Lienzo' }));
   expect(screen.getByRole('button', { name: 'Lienzo' })).toHaveAttribute('aria-pressed', 'true');
-  expect(window.location.search).toBe('?vista=lienzo&propuesta=lienzo');
+  expect(window.location.pathname).toBe('/lienzo');
+  expect(window.location.search).toBe('');
   await user.click(screen.getByRole('button', { name: 'Instrumento' }));
-  expect(window.location.search).toBe('?vista=estado&propuesta=instrumento');
+  expect(window.location.pathname).toBe('/estado');
+  expect(window.location.search).toBe('');
   expect(screen.getByRole('button', { name: 'Instrumento' })).toHaveAttribute(
     'aria-pressed',
     'true',

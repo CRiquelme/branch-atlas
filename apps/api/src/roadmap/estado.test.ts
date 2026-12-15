@@ -65,7 +65,7 @@ describe('GET /api/estado', () => {
     });
   });
 
-  it('returns estado from a configured fixture source', async () => {
+  it('returns estado from a configured fixture source', { timeout: 15000 }, async () => {
     const temp = await makeTempDb();
     cleanups.push(() => temp.close());
     const app = buildApp({

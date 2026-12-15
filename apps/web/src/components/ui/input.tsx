@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
 
-export function Input(props: ComponentProps<'input'>) {
-  return <input {...props} />;
+export function Input({ className = '', ...props }: ComponentProps<'input'>) {
+  return <input className={`input ${className}`.trim()} {...props} />;
 }
