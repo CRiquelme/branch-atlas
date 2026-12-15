@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { CreationTarget } from '../../types/index.js';
+import type { CreationTarget } from '@/types/index.js';
 import { useCreationDialog } from './useCreationDialog.js';
 
 function submitForm(fields: Record<string, string>) {

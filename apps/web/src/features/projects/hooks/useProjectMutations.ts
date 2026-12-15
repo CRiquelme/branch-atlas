@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { CreateBranchInput, TaskStatus } from '../../../types/index.js';
-import { api } from '../../../lib/api.js';
+import type { CreateBranchInput, TaskStatus } from '@/types/index.js';
+import { api } from '@/lib/api.js';
 import { projectKeys } from './projectKeys.js';
 
 export function useProjectMutations(projectId: string) {

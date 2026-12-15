@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
-import { messages } from '../../i18n/es.js';
-import type { Objective } from '../../lib/api.js';
+import { messages } from '@/i18n/es.js';
+import type { Objective } from '@/lib/api.js';
 import { ObjectiveCardSummary } from './ObjectiveCardSummary.js';
 
 export function ObjectiveCard({

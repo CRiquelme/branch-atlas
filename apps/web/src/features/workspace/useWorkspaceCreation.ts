@@ -5,7 +5,7 @@ import type {
   WorkspaceAction,
   WorkspaceCreationOptions,
   WorkspaceMutations,
-} from '../../types/index.js';
+} from '@/types/index.js';
 
 export function useWorkspaceCreation({
   mutations,

@@ -1,6 +1,6 @@
 import type { Task } from '@branchatlas/shared';
-import { messages } from '../../i18n/es.js';
-import type { InspectorProps } from '../../types/index.js';
+import { messages } from '@/i18n/es.js';
+import type { InspectorProps } from '@/types/index.js';
 import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function TaskInspectorPanel({

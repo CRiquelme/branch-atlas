@@ -1,6 +1,6 @@
 import { CircleDashed, Diamond, FlaskConical, Square } from 'lucide-react';
 import type { BranchKind } from '@branchatlas/shared';
-import { messages } from '../../i18n/es.js';
+import { messages } from '@/i18n/es.js';
 
 export function BranchKindIndicator({ kind }: { kind: BranchKind }) {
   const Icon = branchKindIcons[kind];

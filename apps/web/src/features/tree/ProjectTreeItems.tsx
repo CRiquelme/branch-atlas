@@ -1,12 +1,7 @@
-import { messages } from '../../i18n/es.js';
-import type { ProjectTreeItemsProps } from '../../types/index.js';
+import { messages } from '@/i18n/es.js';
+import type { ProjectTreeItemsProps } from '@/types/index.js';
 import { ProjectViewContent } from './ProjectViewContent.js';
-import {
-  ScrollArea,
-  ScrollAreaViewport,
-  ScrollBar,
-  ScrollThumb,
-} from '../../components/ui/scroll-area.js';
+import { ScrollArea, ScrollAreaViewport, ScrollBar, ScrollThumb } from '@/components/ui/index.js';
 
 export function ProjectTreeItems(props: ProjectTreeItemsProps) {
   return (

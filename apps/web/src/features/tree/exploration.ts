@@ -1,5 +1,5 @@
-import type { ExplorationOptions } from '../../types/index.js';
-import type { ProjectTree } from '../../types/index.js';
+import type { ExplorationOptions } from '@/types/index.js';
+import type { ProjectTree } from '@/types/index.js';
 
 export function filterExplorationBranches(tree: ProjectTree, options: ExplorationOptions) {
   const query = options.query?.toLocaleLowerCase().trim() ?? '';

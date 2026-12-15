@@ -1,5 +1,5 @@
-import { Skeleton } from '../../components/ui/skeleton.js';
-import { messages } from '../../i18n/es.js';
+import { Skeleton } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 import { DataStateIndicator } from './DataStateIndicator.js';
 
 export function LoadingState() {

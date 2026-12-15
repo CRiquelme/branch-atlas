@@ -1,6 +1,6 @@
 import { ProjectSidebar } from '../projects/ProjectSidebar.js';
 import { ProjectTreeView } from '../tree/ProjectTreeView.js';
-import type { RoadmapEstadoState, WorkspaceState } from '../../types/index.js';
+import type { RoadmapEstadoState, WorkspaceState } from '@/types/index.js';
 import { ObjectivePanel } from '../objectives/ObjectivePanel.js';
 import { TableroEstado } from '../estado/TableroEstado.js';
 

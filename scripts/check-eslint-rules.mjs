@@ -23,7 +23,23 @@ const config = [
       'react/jsx-max-depth': ['error', { max: 5 }],
       'react/no-multi-comp': ['error', { ignoreStateless: false }],
       'react/jsx-key': 'error',
-      'no-restricted-imports': ['error', { patterns: ['**/lib/api*', '@/lib/api*'] }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/lib/api*'] },
+            { group: ['@/lib/api*'] },
+            {
+              group: ['@/components/ui/*', '!@/components/ui/index', '!@/components/ui/index.js'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
+              group: ['../../*'],
+              message: 'Usa alias @/ para imports que suben dos o más niveles.',
+            },
+          ],
+        },
+      ],
     },
   },
 ];
@@ -81,6 +97,16 @@ const cases = [
     "import { api } from '@/lib/api*.js'; export const value=api;",
     'apps/web/src/components/card.ts',
   ],
+  [
+    'no-restricted-imports',
+    "import { Button } from '@/components/ui/button.js';",
+    'apps/web/src/features/tree/Example.tsx',
+  ],
+  [
+    'no-restricted-imports',
+    "import { messages } from '../../i18n/es.js';",
+    'apps/web/src/features/tree/Example.tsx',
+  ],
 ];
 for (const [rule, code, file] of cases) {
   const messages = linter.verify(code, config, file);
@@ -98,6 +124,16 @@ for (const file of [
     throw new Error(
       'Central types file should be allowed from either lint working directory: ' + file,
     );
+  }
+}
+for (const [code, file] of [
+  ["import { Button } from '@/components/ui/index.js';", 'apps/web/src/features/tree/Example.tsx'],
+  ["import { x } from '../sibling.js';", 'apps/web/src/features/tree/Example.tsx'],
+  ["import { theme } from '@/theme/index.js';", 'apps/web/src/features/tree/Example.tsx'],
+]) {
+  const messages = linter.verify(code, config, file);
+  if (messages.some((message) => message.ruleId === 'no-restricted-imports')) {
+    throw new Error('Allowed import was rejected: ' + code);
   }
 }
 process.stdout.write('All ESLint guards reject their violation fixtures.\n');

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProjectTree } from '../../types/index.js';
+import type { ProjectTree } from '@/types/index.js';
 import { DetailInspector } from './DetailInspector.js';
 
 const tree: ProjectTree = {

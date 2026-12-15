@@ -1,7 +1,7 @@
 import { TaskStatusSchema } from '@branchatlas/shared';
-import { Label } from '../../components/ui/label.js';
-import { messages } from '../../i18n/es.js';
-import type { TaskRowProps } from '../../types/index.js';
+import { Label } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { TaskRowProps } from '@/types/index.js';
 import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function TaskRow({

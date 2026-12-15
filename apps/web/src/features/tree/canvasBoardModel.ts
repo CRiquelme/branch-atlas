@@ -1,5 +1,5 @@
 import { TaskStatusSchema } from '@branchatlas/shared';
-import type { ProjectTree, TaskStatus } from '../../types/index.js';
+import type { ProjectTree, TaskStatus } from '@/types/index.js';
 
 const statusOrder: Record<TaskStatus, number> = {
   blocked: 0,

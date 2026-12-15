@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { BranchFilter, ProjectTreeReadyProps } from '../../types/index.js';
+import type { BranchFilter, ProjectTreeReadyProps } from '@/types/index.js';
 import { ProjectTreeToolbar } from './ProjectTreeToolbar.js';
 import { EmptyProjectTree } from './EmptyProjectTree.js';
 import { ProjectInstrumentLayout } from './ProjectInstrumentLayout.js';

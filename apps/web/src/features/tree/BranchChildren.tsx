@@ -1,6 +1,6 @@
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import type { BranchChildrenProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { BranchChildrenProps } from '@/types/index.js';
 import { BranchNode } from './BranchNode.js';
 import { TaskRow } from './TaskRow.js';
 

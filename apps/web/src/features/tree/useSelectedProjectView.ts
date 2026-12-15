@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ProjectView } from '../../types/index.js';
+import type { ProjectView } from '@/types/index.js';
 
 export function useSelectedProjectView() {
   const [view, setView] = useState(readProjectView);

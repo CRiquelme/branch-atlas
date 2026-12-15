@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { messages } from '../../i18n/es.js';
-import type { InspectorProps } from '../../types/index.js';
+import { messages } from '@/i18n/es.js';
+import type { InspectorProps } from '@/types/index.js';
 import { BranchInspectorPanel } from './BranchInspectorPanel.js';
 import { InspectorDialog } from './InspectorDialog.js';
 import { TaskInspectorPanel } from './TaskInspectorPanel.js';

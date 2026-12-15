@@ -1,6 +1,6 @@
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import type { ProjectInspectorProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { ProjectInspectorProps } from '@/types/index.js';
 import { BranchKindIndicator } from './BranchKindIndicator.js';
 
 export function ProjectInspector(props: ProjectInspectorProps) {

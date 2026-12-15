@@ -1,5 +1,5 @@
-import { messages } from '../../i18n/es.js';
-import type { InspectorProps } from '../../types/index.js';
+import { messages } from '@/i18n/es.js';
+import type { InspectorProps } from '@/types/index.js';
 import { BranchKindIndicator } from './BranchKindIndicator.js';
 import {
   renderActivity,

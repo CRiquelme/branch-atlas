@@ -1,5 +1,5 @@
-import type { BranchFilter } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { BranchFilter } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function BranchTypeSelect({
   value,

@@ -1,6 +1,6 @@
-import { Dialog } from '../../components/ui/dialog.js';
-import { messages } from '../../i18n/es.js';
-import type { CreationDialogProps } from '../../types/index.js';
+import { Dialog } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { CreationDialogProps } from '@/types/index.js';
 import { CreationFields } from './CreationFields.js';
 import {
   renderDialogActions,

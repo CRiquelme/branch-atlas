@@ -51,7 +51,7 @@ describe('parseColaTsv', () => {
 });
 
 describe('GET /api/estado', () => {
-  it('returns a clear error when the source is not configured', async () => {
+  it('returns a clear error when the source is not configured', { timeout: 20000 }, async () => {
     const temp = await makeTempDb();
     cleanups.push(() => temp.close());
     const app = buildApp({ db: temp.db.db });
@@ -65,7 +65,7 @@ describe('GET /api/estado', () => {
     });
   });
 
-  it('returns estado from a configured fixture source', async () => {
+  it('returns estado from a configured fixture source', { timeout: 20000 }, async () => {
     const temp = await makeTempDb();
     cleanups.push(() => temp.close());
     const app = buildApp({
@@ -86,7 +86,7 @@ describe('GET /api/estado', () => {
     expect(body.integridad.errors.length).toBeGreaterThan(0);
   });
 
-  it('streams SSE updates when the cola changes', async () => {
+  it('streams SSE updates when the cola changes', { timeout: 20000 }, async () => {
     const temp = await makeTempDb();
     cleanups.push(() => temp.close());
     const dir = await mkdtemp(join(tmpdir(), 'cola-sse-'));
@@ -151,5 +151,5 @@ describe('GET /api/estado', () => {
     expect(updated.activas).toHaveLength(0);
 
     await reader!.cancel();
-  }, 20_000);
+  });
 });

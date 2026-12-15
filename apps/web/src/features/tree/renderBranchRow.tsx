@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, GitBranch } from 'lucide-react';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import type { BranchRowProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { BranchRowProps } from '@/types/index.js';
 import { BranchRowActions } from './BranchRowActions.js';
 import { BranchKindIndicator } from './BranchKindIndicator.js';
 import { TaskStatusIndicator } from './TaskStatusIndicator.js';

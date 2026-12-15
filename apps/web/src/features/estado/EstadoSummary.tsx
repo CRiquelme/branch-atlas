@@ -1,5 +1,5 @@
 import type { RoadmapEstado } from '@branchatlas/shared';
-import { messages } from '../../i18n/es.js';
+import { messages } from '@/i18n/es.js';
 
 export function EstadoSummary({ data }: { data: RoadmapEstado }) {
   return (

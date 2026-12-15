@@ -1,6 +1,6 @@
-import { messages } from '../../i18n/es.js';
+import { messages } from '@/i18n/es.js';
 import { buildCanvasBoardItems } from './canvasBoardModel.js';
-import type { TaskStatus } from '../../types/index.js';
+import type { TaskStatus } from '@/types/index.js';
 
 export function CanvasBoardCard({
   item,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RoadmapEstado } from '@branchatlas/shared';
-import { api } from '../../lib/api.js';
-import type { RoadmapEstadoState } from '../../types/roadmap-estado.types.js';
+import { api } from '@/lib/api.js';
+import type { RoadmapEstadoState } from '@/types/roadmap-estado.types.js';
 
 const initialState: RoadmapEstadoState = { status: 'loading', data: null, error: null };
 

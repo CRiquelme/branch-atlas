@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { CreationTarget } from '../../types/index.js';
+import type { CreationTarget } from '@/types/index.js';
 import { CreationDialog } from './CreationDialog.js';
 
 function renderDialog(onSubmit = vi.fn(), target: CreationTarget = { kind: 'project' }) {

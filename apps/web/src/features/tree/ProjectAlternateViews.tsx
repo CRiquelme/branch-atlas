@@ -1,5 +1,5 @@
-import type { ProjectAlternateViewProps } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { ProjectAlternateViewProps } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 import { BranchNode } from './BranchNode.js';
 import { GoalBranch } from './GoalBranch.js';
 

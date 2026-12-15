@@ -3,7 +3,7 @@ import { LoadingState } from './LoadingState.js';
 import { EmptyProjectState } from './EmptyProjectState.js';
 import { ProjectTreeReady } from './ProjectTreeReady.js';
 import { ErrorBanner } from './ErrorBanner.js';
-import type { ProjectTreeViewProps } from '../../types/index.js';
+import type { ProjectTreeViewProps } from '@/types/index.js';
 
 export function ProjectTreeView(props: ProjectTreeViewProps) {
   const { tree, loading, initialLoadError, error, onDismissError } = props;

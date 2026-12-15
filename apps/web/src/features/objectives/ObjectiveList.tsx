@@ -1,5 +1,5 @@
-import type { Objective } from '../../lib/api.js';
-import { messages } from '../../i18n/es.js';
+import type { Objective } from '@/lib/api.js';
+import { messages } from '@/i18n/es.js';
 import { ObjectiveCard } from './ObjectiveCard.js';
 
 export function ObjectiveList({

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Dialog } from '../../components/ui/dialog.js';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import { api } from '../../lib/api.js';
+import { Dialog } from '@/components/ui/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import { api } from '@/lib/api.js';
 import { ObjectiveFormFields } from './ObjectiveFormFields.js';
 
 export function ObjectiveDialog({
