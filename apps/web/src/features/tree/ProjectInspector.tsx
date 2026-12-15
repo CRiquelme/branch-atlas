@@ -1,10 +1,23 @@
+import { useState } from 'react';
 import { Button } from '../../components/ui/button.js';
 import { messages } from '../../i18n/es.js';
 import type { ProjectInspectorProps } from '../../types/index.js';
-import { BranchKindIndicator } from './BranchKindIndicator.js';
+import { BranchInspectorPanel } from './BranchInspectorPanel.js';
+import { InspectorTabList } from './InspectorTabList.js';
+import { TaskInspectorPanel } from './TaskInspectorPanel.js';
 
 export function ProjectInspector(props: ProjectInspectorProps) {
   const selected = getSelected(props);
+  const [selectedTab, setSelectedTab] = useState<{ kind: 'branch' | 'task'; label: string }>({
+    kind: selected?.kind ?? 'branch',
+    label: messages.summary,
+  });
+  const active =
+    selected && selectedTab.kind === selected.kind ? selectedTab.label : messages.summary;
+  const setActive = (label: string) => {
+    if (selected) setSelectedTab({ kind: selected.kind, label });
+  };
+
   return (
     <aside
       className="inspector-panel instrument-inspector-panel"
@@ -13,8 +26,12 @@ export function ProjectInspector(props: ProjectInspectorProps) {
     >
       <div className="eyebrow">{messages.inspector}</div>
       {!selected ? <p className="inspector-empty">{messages.inspectorEmpty}</p> : null}
-      {selected?.kind === 'branch' ? renderBranch({ ...props, branchId: selected.id }) : null}
-      {selected?.kind === 'task' ? renderTask({ ...props, taskId: selected.id }) : null}
+      {selected?.kind === 'branch'
+        ? renderBranch({ ...props, branchId: selected.id, active, setActive })
+        : null}
+      {selected?.kind === 'task'
+        ? renderTask({ ...props, taskId: selected.id, active, setActive })
+        : null}
     </aside>
   );
 }
@@ -34,90 +51,89 @@ function renderBranch({
   tree,
   branchId,
   onOpenBranch,
-}: ProjectInspectorProps & { branchId: string }) {
+  onOpenTask,
+  active,
+  setActive,
+}: ProjectInspectorProps & {
+  branchId: string;
+  active: string;
+  setActive: (label: string) => void;
+}) {
   const branch = tree.branches.find((item) => item.id === branchId);
   if (!branch) return null;
+  const tabs = [messages.summary, messages.externalDependencies, messages.activity];
   return (
     <div className="inspector-body">
       <p className="inspector-kind">{messages.inspectorBranch}</p>
       <h2 className="inspector-title">{branch.name}</h2>
-      <p className="inspector-copy">{branch.description || messages.noBranchDescriptionValue}</p>
-      <dl className="inspector-meta">
-        <div>
-          <dt>{messages.branchHierarchy}</dt>
-          <dd>{branch.parentId ? messages.branchTypeChild : messages.branchTypeRoot}</dd>
-        </div>
-        <div>
-          <dt>{messages.branchKind}</dt>
-          <dd>
-            <BranchKindIndicator kind={branch.branchKind} />
-          </dd>
-        </div>
-        <div>
-          <dt>{messages.branchTasks}</dt>
-          <dd>{branch.tasks.length}</dd>
-        </div>
-        <div>
-          <dt>{messages.branchChildren}</dt>
-          <dd>{tree.branches.filter((item) => item.parentId === branch.id).length}</dd>
-        </div>
-      </dl>
-      <Button onClick={() => onOpenBranch(branch.id)}>{messages.openDetails}</Button>
+      <InspectorTabList
+        labels={tabs}
+        active={active}
+        setActive={setActive}
+        label={messages.branchTabs}
+      />
+      <div role="tabpanel" className="inspector-tab-panel">
+        <BranchInspectorPanel
+          branch={branch}
+          tab={active}
+          branches={tree.branches}
+          projectDescription={tree.project.description ?? ''}
+          onOpenBranch={onOpenBranch}
+          onOpenTask={onOpenTask}
+        />
+      </div>
+      <div className="inspector-actions">
+        <Button onClick={() => onOpenBranch(branch.id)}>{messages.openDetails}</Button>
+      </div>
     </div>
   );
 }
 
-function renderTask({ tree, taskId, onSelectNode }: ProjectInspectorProps & { taskId: string }) {
+function renderTask({
+  tree,
+  taskId,
+  onOpenTask,
+  onSelectNode,
+  active,
+  setActive,
+}: ProjectInspectorProps & {
+  taskId: string;
+  active: string;
+  setActive: (label: string) => void;
+}) {
   const task = tree.branches.flatMap((branch) => branch.tasks).find((item) => item.id === taskId);
   if (!task) return null;
-  const labels = (task.dependencies ?? []).map((key) => {
-    const match = tree.branches
-      .flatMap((branch) => branch.tasks)
-      .find((item) => item.roadmapTaskKey === key);
-    return match ? `${key} · ${match.title}` : key;
-  });
+  const tabs = [
+    messages.summary,
+    messages.criteria,
+    messages.dependencies,
+    messages.decisions,
+    messages.evidence,
+    messages.activity,
+  ];
   return (
     <div className="inspector-body">
       <p className="inspector-kind">{messages.inspectorTask}</p>
       <h2 className="inspector-title">{task.title}</h2>
-      <p className="inspector-copy">{task.description || messages.noTasksForBranch}</p>
-      <dl className="inspector-meta">
-        <div>
-          <dt>{messages.statusHeading}</dt>
-          <dd>{messages.taskStatuses[task.status]}</dd>
-        </div>
-        <div>
-          <dt>{messages.dependsOn}</dt>
-          <dd>{labels.length ? labels.length : messages.noDependencies}</dd>
-        </div>
-      </dl>
-      {labels.length ? renderDependencies(labels) : null}
-      <Button onClick={() => onSelectNode({ kind: 'branch', id: task.branchId })}>
-        {messages.inspectorBranch}
-      </Button>
-    </div>
-  );
-}
-
-function renderDependencies(labels: string[]) {
-  return (
-    <div className="dependency-map" aria-label={messages.dependsOn}>
-      <svg
-        className="dependency-connectors"
-        viewBox={`0 0 24 ${labels.length * 24}`}
-        aria-hidden="true"
-        focusable="false"
-      >
-        {labels.map((_, index) => {
-          const y = index * 24 + 12;
-          return <path key={y} d={`M2 2 V ${y} H 20`} />;
-        })}
-      </svg>
-      <ul className="inspector-dependencies">
-        {labels.map((label) => (
-          <li key={label}>{label}</li>
-        ))}
-      </ul>
+      <InspectorTabList
+        labels={tabs}
+        active={active}
+        setActive={setActive}
+        label={messages.taskTabs}
+      />
+      <div role="tabpanel" className="inspector-tab-panel">
+        <TaskInspectorPanel
+          task={task}
+          tab={active}
+          branches={tree.branches}
+          onOpenTask={onOpenTask}
+        />
+      </div>
+      <div className="inspector-actions">
+        <Button onClick={() => onSelectNode({ kind: 'branch', id: task.branchId })}>
+          {messages.inspectorBranch}
+        </Button>
+      </div>
     </div>
   );
 }

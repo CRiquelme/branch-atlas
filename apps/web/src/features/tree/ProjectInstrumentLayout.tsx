@@ -33,6 +33,7 @@ export function ProjectInstrumentLayout(
         tree={props.tree}
         selectedNode={props.selectedNode}
         onOpenBranch={props.onOpenBranch}
+        onOpenTask={props.onOpenTask}
         onSelectNode={props.onSelectNode}
       />
     </div>

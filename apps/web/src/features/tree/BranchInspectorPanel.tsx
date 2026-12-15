@@ -1,14 +1,14 @@
 import { messages } from '../../i18n/es.js';
 import type { InspectorProps } from '../../types/index.js';
+import { renderDependencies } from './BranchInspectorDependencies.js';
 import { BranchKindIndicator } from './BranchKindIndicator.js';
 import {
+  getSubtreeTasks,
   renderActivity,
   renderBranchStatus,
   renderBranchTasks,
   renderChildren,
-  renderDependencies,
   renderSection,
-  getSubtreeTasks,
 } from './BranchInspectorHelpers.js';
 
 export function BranchInspectorPanel({

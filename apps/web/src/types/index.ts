@@ -137,6 +137,7 @@ export type ProjectInspectorProps = {
   tree: ProjectTree;
   selectedNode: SelectedNode;
   onOpenBranch: (branchId: string) => void;
+  onOpenTask: (taskId: string) => void;
   onSelectNode: (node: SelectedNode) => void;
 };
 
