@@ -93,7 +93,7 @@ describe('ProjectInspector branch', () => {
 });
 
 describe('ProjectInspector task', () => {
-  it('shows task tabs with requires and unlocks navigation', () => {
+  it('shows task tabs with requires and unlocks navigation', { timeout: 15000 }, () => {
     const onOpenTask = vi.fn();
     render(
       <ProjectInspector

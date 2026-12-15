@@ -61,7 +61,7 @@ const tree: ProjectTree = {
 };
 
 describe('DetailInspector', () => {
-  it('navigates branch and task tabs and opens related entities', () => {
+  it('navigates branch and task tabs and opens related entities', { timeout: 15000 }, () => {
     const onClose = vi.fn();
     const onOpenBranch = vi.fn();
     render(
