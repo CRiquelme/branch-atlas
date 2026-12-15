@@ -1,6 +1,7 @@
 import { messages } from '../../i18n/es.js';
 import { buildCanvasBoardItems } from './canvasBoardModel.js';
 import type { TaskStatus } from '../../types/index.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function CanvasBoardCard({
   item,
@@ -27,8 +28,8 @@ export function CanvasBoardCard({
     >
       <span className="canvas-board-card-meta">
         {isTask ? item.branch.name : messages.canvasBranch}
-        <span className={`canvas-board-card-status status-${item.status}`}>
-          {messages.taskStatuses[item.status]}
+        <span className="canvas-board-card-status">
+          <TaskStatusIndicator status={item.status} kind="labelled" />
         </span>
       </span>
       <strong>{label}</strong>

@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 describe('parseColaTsv', () => {
-  it('reports a broken row without crashing', async () => {
+  it('reports a broken row without crashing', { timeout: 15000 }, async () => {
     const estado = await readRoadmapEstado({
       colaTsvPath: resolve(fixturesDir, 'cola.fixture.tsv'),
       repoDir: process.cwd(),

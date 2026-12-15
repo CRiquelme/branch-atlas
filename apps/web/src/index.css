@@ -1015,6 +1015,11 @@ body {
 .task-row select.state-discarded {
   color: var(--theme-state-discarded);
 }
+.task-row.is-discarded .task-open-button,
+.task-row.is-discarded .task-copy p {
+  color: var(--theme-state-discarded);
+  text-decoration: line-through;
+}
 .task-row select:hover,
 .task-row select:focus {
   border-color: var(--ui-color-dfe4ec);
@@ -1811,9 +1816,16 @@ body {
 }
 .activity-indicator.is-active {
   background: var(--ui-color-1f7a45);
+  animation: pulse 1.4s ease-in-out infinite;
 }
 .activity-indicator.is-loading {
   background: var(--ui-color-d0d5dd);
+}
+.activity-live-label {
+  color: var(--ui-color-1f7a45);
+  font-size: var(--ui-size-10px);
+  font-weight: 600;
+  text-transform: lowercase;
 }
 @media (min-width: 761px) and (max-width: 1280px) {
   .estado-grid {

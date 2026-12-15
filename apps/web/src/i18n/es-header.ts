@@ -10,6 +10,7 @@ export const headerMessages = {
   projectNoAgents: 'Sin agentes',
   noActiveAgents: '0 agentes activos',
   activeAgents: (count: number) => (count === 1 ? '1 agente activo' : `${count} agentes activos`),
+  liveActivity: 'en vivo',
   proposalSelector: 'Propuesta de interfaz',
   instrument: 'Instrumento',
   canvas: 'Lienzo',

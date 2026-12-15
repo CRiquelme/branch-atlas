@@ -7,11 +7,11 @@ describe('TaskStatusIndicator', () => {
   it('renders a labeled icon indicator for each task state', () => {
     const statuses = [
       ['pending', 'Pendiente'],
-      ['working', 'En curso'],
+      ['working', 'Trabajando'],
       ['in_review', 'En revisión'],
-      ['blocked', 'Bloqueada'],
-      ['completed', 'Completada'],
-      ['discarded', 'Descartada'],
+      ['blocked', 'Bloqueado'],
+      ['completed', 'Completado'],
+      ['discarded', 'Descartado'],
     ] as const;
 
     render(
@@ -22,7 +22,10 @@ describe('TaskStatusIndicator', () => {
       </div>,
     );
 
-    for (const [, label] of statuses) expect(screen.getByText(label)).toBeInTheDocument();
+    for (const [status, label] of statuses) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(document.querySelector(`.state-${status}`)).not.toBeNull();
+    }
     expect(document.querySelectorAll('.state-indicator svg')).toHaveLength(statuses.length);
   });
 });
@@ -39,7 +42,7 @@ describe('BranchKindIndicator', () => {
     );
 
     for (const label of ['Principal', 'Secundaria', 'Experimental', 'Descartada']) {
-      expect(screen.getAllByText(label)).toHaveLength(label === 'Descartada' ? 2 : 1);
+      expect(screen.getAllByText(label)).toHaveLength(1);
     }
     expect(document.querySelectorAll('.branch-kind svg')).toHaveLength(kinds.length);
   });

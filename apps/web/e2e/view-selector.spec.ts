@@ -130,7 +130,7 @@ test('canvas board can scroll horizontally through every status column', async (
     element.scrollLeft = element.scrollWidth;
   });
   const viewportBox = await viewport.boundingBox();
-  const lastColumnBox = await page.getByRole('heading', { name: /Descartada/ }).boundingBox();
+  const lastColumnBox = await page.getByRole('heading', { name: /Descartado/ }).boundingBox();
   if (!viewportBox || !lastColumnBox) throw new Error('The final board column should be visible.');
   expect(lastColumnBox.x).toBeGreaterThanOrEqual(viewportBox.x);
   expect(lastColumnBox.x + lastColumnBox.width).toBeLessThanOrEqual(

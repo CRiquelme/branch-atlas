@@ -76,7 +76,7 @@ describe('DetailInspector', () => {
 
     expect(screen.getByRole('heading', { name: 'Platform' })).toBeInTheDocument();
     expect(screen.getByText('Experimental')).toBeInTheDocument();
-    expect(screen.getByText('En curso')).toBeInTheDocument();
+    expect(screen.getByText('Trabajando')).toBeInTheDocument();
     expect(screen.getByText('Build the platform foundations.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Actividad' }));
     expect(screen.getByRole('button', { name: 'Prepare storage' })).toBeInTheDocument();

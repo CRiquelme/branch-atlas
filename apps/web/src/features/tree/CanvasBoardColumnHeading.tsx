@@ -1,6 +1,7 @@
 import { messages } from '../../i18n/es.js';
 import { buildCanvasBoardItems } from './canvasBoardModel.js';
 import type { TaskStatus } from '../../types/index.js';
+import { TaskStatusIndicator } from './TaskStatusIndicator.js';
 
 export function CanvasBoardColumnHeading({
   items,
@@ -11,8 +12,8 @@ export function CanvasBoardColumnHeading({
 }) {
   const count = items.filter((item) => item.status === status).length;
   return (
-    <h3 className={`canvas-board-column status-${status}`}>
-      <span className={`task-status-dot status-${status}`} aria-hidden="true" />
+    <h3 className="canvas-board-column">
+      <TaskStatusIndicator status={status} kind="icon" />
       {messages.taskStatuses[status]}
       <span className="canvas-board-count">{count}</span>
     </h3>

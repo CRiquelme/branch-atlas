@@ -73,7 +73,7 @@ for (const viewport of [
       );
       await expect(
         page.locator('.branch-row').first().locator('.state-indicator:not(.branch-kind)'),
-      ).toHaveText('En curso');
+      ).toHaveText('Trabajando');
     }
   });
 }

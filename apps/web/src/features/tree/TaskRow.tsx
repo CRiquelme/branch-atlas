@@ -18,7 +18,10 @@ export function TaskRow({
   };
 
   return (
-    <article className={selected ? 'task-row selected' : 'task-row'} data-task-id={task.id}>
+    <article
+      className={`task-row${selected ? ' selected' : ''}${task.status === 'discarded' ? ' is-discarded' : ''}`}
+      data-task-id={task.id}
+    >
       <button
         type="button"
         className="task-select"
@@ -39,6 +42,7 @@ export function TaskRow({
       </Label>
       <select
         id={`status-${task.id}`}
+        className={`state-${task.status}`}
         value={task.status}
         disabled={disabled}
         onChange={changeStatus}

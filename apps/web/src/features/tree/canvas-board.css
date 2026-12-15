@@ -135,6 +135,12 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+.canvas-board-card.status-discarded strong,
+.canvas-board-card.status-discarded .canvas-board-card-summary,
+.canvas-board-card.status-discarded .canvas-board-card-meta {
+  color: var(--theme-state-discarded);
+  text-decoration: line-through;
+}
 .canvas-board-link {
   fill: none;
   stroke: var(--ui-color-6079bb);

@@ -93,6 +93,7 @@ function renderGlobalActivity(roadmapEstado: WorkspaceHeaderProps['roadmapEstado
       <Activity size={16} aria-hidden="true" />
       <span className={`activity-indicator${count > 0 ? ' is-active' : ''}`} aria-hidden="true" />
       <span>{label}</span>
+      {count > 0 ? <span className="activity-live-label">{messages.liveActivity}</span> : null}
     </div>
   );
 }

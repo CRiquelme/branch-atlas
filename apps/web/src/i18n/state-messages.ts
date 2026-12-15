@@ -1,11 +1,11 @@
 export const stateMessages = {
   taskStatuses: {
     pending: 'Pendiente',
-    working: 'En curso',
-    blocked: 'Bloqueada',
+    working: 'Trabajando',
+    blocked: 'Bloqueado',
     in_review: 'En revisión',
-    completed: 'Completada',
-    discarded: 'Descartada',
+    completed: 'Completado',
+    discarded: 'Descartado',
   },
   branchKinds: {
     main: 'Principal',

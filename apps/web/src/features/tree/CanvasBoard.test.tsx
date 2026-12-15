@@ -83,10 +83,10 @@ describe('canvas board', () => {
     expect(within(board).getByRole('heading', { name: 'Raíz' })).toBeInTheDocument();
     expect(within(board).getByRole('heading', { name: 'Subrama' })).toBeInTheDocument();
     expect(
-      within(board).getByRole('button', { name: 'Tarea: Validar migración. Bloqueada' }),
+      within(board).getByRole('button', { name: 'Tarea: Validar migración. Bloqueado' }),
     ).toHaveAttribute('data-blocked', 'true');
     expect(
-      within(board).getByRole('button', { name: 'Tarea: Preparar esquema. En curso' }),
+      within(board).getByRole('button', { name: 'Tarea: Preparar esquema. Trabajando' }),
     ).toBeInTheDocument();
   });
 
@@ -98,7 +98,7 @@ describe('canvas board', () => {
       name: 'Tablero de tareas por estado y tipo de rama',
     });
     const blockedCard = within(board).getByRole('button', {
-      name: 'Tarea: Validar migración. Bloqueada',
+      name: 'Tarea: Validar migración. Bloqueado',
     });
     const blockedLink = board.querySelector('.canvas-board-link-blocked');
     expect(blockedLink).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe('canvas board', () => {
     expect(onOpenBranch).toHaveBeenCalledWith(rootId);
     expect(blockedCard).toHaveAttribute('aria-pressed', 'true');
 
-    const branchCard = within(board).getByRole('button', { name: 'Rama: Lanzamiento. Bloqueada' });
+    const branchCard = within(board).getByRole('button', { name: 'Rama: Lanzamiento. Bloqueado' });
     await user.click(branchCard);
     expect(onOpenBranch).toHaveBeenLastCalledWith(rootId);
     expect(branchCard).toHaveAttribute('aria-pressed', 'true');
