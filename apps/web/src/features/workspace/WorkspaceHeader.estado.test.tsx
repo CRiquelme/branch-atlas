@@ -17,6 +17,7 @@ const readyEstado: RoadmapEstadoState = {
     bloqueadas: [],
     esperandoMerge: [],
     pendientes: [],
+    hechas: 0,
     merges: [],
     integridad: { ok: true, errors: [] },
   },
