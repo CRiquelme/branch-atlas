@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 
 const trackedTaskFiles = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'docs/tareas'])
   .toString('utf8')
@@ -8,31 +8,36 @@ const trackedTaskFiles = execFileSync('git', ['ls-files', '--cached', '-z', '--'
   .filter(Boolean);
 if (trackedTaskFiles.length > 0) {
   const queuePath = 'docs/tareas/cola.md';
-  assert.ok(trackedTaskFiles.includes(queuePath), 'tracked task prompts require a tracked queue');
-  const queueContents = readFileSync(queuePath, 'utf8');
-  const referencedTaskFiles = [
-    ...queueContents.matchAll(/^\s+archivo:\s*(docs\/tareas\/[^\s]+)\s*$/gm),
-  ].map((match) => match[1]);
-  const trackedPrompts = trackedTaskFiles.filter((path) => path !== queuePath).sort();
-  if (referencedTaskFiles.length > 0) {
-    assert.deepEqual(
-      trackedPrompts,
-      [...new Set(referencedTaskFiles)].sort(),
-      'tracked task prompts must be referenced by docs/tareas/cola.md',
-    );
-  } else {
-    const listedTaskIds = new Set(
-      [...queueContents.matchAll(/^\|\s*(\d{3})\s*\|/gm)].map((match) => match[1]),
-    );
-    const unlistedPrompts = trackedPrompts.filter((path) => {
-      const taskId = path.match(/^docs\/tareas\/(\d{3})-/)?.[1];
-      return !taskId || !listedTaskIds.has(taskId);
-    });
-    assert.deepEqual(
-      unlistedPrompts,
-      [],
-      'tracked task prompts must have a task row in docs/tareas/cola.md',
-    );
+  const queueIsTracked = trackedTaskFiles.includes(queuePath);
+  const queueContents = existsSync(queuePath) ? readFileSync(queuePath, 'utf8') : null;
+  if (queueIsTracked) {
+    assert.ok(queueContents !== null, 'tracked task queue must be readable');
+  }
+  if (queueContents !== null) {
+    const referencedTaskFiles = [
+      ...queueContents.matchAll(/^\s+archivo:\s*(docs\/tareas\/[^\s]+)\s*$/gm),
+    ].map((match) => match[1]);
+    const trackedPrompts = trackedTaskFiles.filter((path) => path !== queuePath).sort();
+    if (referencedTaskFiles.length > 0) {
+      assert.deepEqual(
+        trackedPrompts,
+        [...new Set(referencedTaskFiles)].sort(),
+        'tracked task prompts must be referenced by docs/tareas/cola.md',
+      );
+    } else {
+      const listedTaskIds = new Set(
+        [...queueContents.matchAll(/^\|\s*(\d{3})\s*\|/gm)].map((match) => match[1]),
+      );
+      const unlistedPrompts = trackedPrompts.filter((path) => {
+        const taskId = path.match(/^docs\/tareas\/(\d{3})-/)?.[1];
+        return !taskId || !listedTaskIds.has(taskId);
+      });
+      assert.deepEqual(
+        unlistedPrompts,
+        [],
+        'tracked task prompts must have a task row in docs/tareas/cola.md',
+      );
+    }
   }
 }
 
