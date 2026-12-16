@@ -1,14 +1,8 @@
 import type { RoadmapEstado } from '@branchatlas/shared';
 import { messages } from '@/i18n/es.js';
 
-type TareaEstado = {
-  key: string;
-  titulo: string;
-  estado: string;
-};
-
 export function EstadoContent({ data }: { data: RoadmapEstado }) {
-  const tareas: TareaEstado[] = [
+  const tareas = [
     ...data.activas.map((item) => ({
       key: `activa-${item.id}`,
       titulo: item.titulo || messages.estadoSinTitulo,
