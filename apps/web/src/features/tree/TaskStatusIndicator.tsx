@@ -1,6 +1,6 @@
 import { Ban, Check, Circle, CircleDashed, Clock3, LoaderCircle, Minus } from 'lucide-react';
-import type { TaskStatus, TaskStatusIndicatorProps } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { TaskStatus, TaskStatusIndicatorProps } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function TaskStatusIndicator({ status, kind }: TaskStatusIndicatorProps) {
   const Icon = taskStatusIcons[status];

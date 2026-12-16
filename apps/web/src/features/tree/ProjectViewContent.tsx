@@ -1,5 +1,5 @@
-import type { ProjectViewContentProps } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { ProjectViewContentProps } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 import { CanvasBoard } from './CanvasBoard.js';
 import { ProjectAlternateViews } from './ProjectAlternateViews.js';
 import { ProjectStatusSections } from './ProjectStatusSections.js';

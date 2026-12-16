@@ -1,8 +1,8 @@
 import { LoaderCircle, X } from 'lucide-react';
-import { Button } from '../../components/ui/button.js';
-import { Dialog } from '../../components/ui/dialog.js';
-import { messages } from '../../i18n/es.js';
-import type { CreationDialogProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { Dialog } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { CreationDialogProps } from '@/types/index.js';
 
 export function renderDialogHeading({ target }: Pick<CreationDialogProps, 'target'>) {
   const title =

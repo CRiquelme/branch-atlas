@@ -1,8 +1,8 @@
 import { CirclePlus } from 'lucide-react';
 import type { MouseEvent } from 'react';
-import type { ProjectSidebarProps } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
-import { Button } from '../../components/ui/button.js';
+import type { ProjectSidebarProps } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
+import { Button } from '@/components/ui/index.js';
 
 export function ProjectSidebar({
   projects,

@@ -1,4 +1,4 @@
-import type { ProjectTreeReadyProps } from '../../types/index.js';
+import type { ProjectTreeReadyProps } from '@/types/index.js';
 import { ProjectTreeHeading } from './ProjectTreeHeading.js';
 import { ProjectTreeControls } from './ProjectTreeControls.js';
 

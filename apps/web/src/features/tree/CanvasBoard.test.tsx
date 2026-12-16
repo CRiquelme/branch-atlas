@@ -2,7 +2,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project, ProjectTree, Task } from '@branchatlas/shared';
-import type { ProjectViewContentProps } from '../../types/index.js';
+import type { ProjectViewContentProps } from '@/types/index.js';
 import { CanvasBoard } from './CanvasBoard.js';
 
 afterEach(cleanup);

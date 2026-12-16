@@ -1,6 +1,6 @@
 import { CirclePlus, GitBranch } from 'lucide-react';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function BranchRowActions(props: {
   childCount: number;

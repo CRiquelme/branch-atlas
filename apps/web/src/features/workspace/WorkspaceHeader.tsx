@@ -1,9 +1,9 @@
 import { Activity, Check, ChevronDown, CirclePlus, PanelsTopLeft } from 'lucide-react';
 import type { Project, ProjectTree } from '@branchatlas/shared';
 import type { MouseEvent } from 'react';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import type { WorkspaceHeaderProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { WorkspaceHeaderProps } from '@/types/index.js';
 import { useSelectedProjectView } from '../tree/useSelectedProjectView.js';
 
 export function WorkspaceHeader(props: WorkspaceHeaderProps) {

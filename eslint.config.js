@@ -49,7 +49,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/web/src/components/**/*.{ts,tsx}'],
+    files: ['apps/web/src/components/ui/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -57,7 +57,104 @@ export default tseslint.config(
           paths: [
             { name: '@tanstack/react-query', message: 'Importa datos mediante hooks de feature.' },
           ],
-          patterns: ['**/lib/api*', '@/lib/api*'],
+          patterns: [
+            { group: ['**/lib/api*'] },
+            { group: ['@/lib/api*'] },
+            {
+              group: ['../../*'],
+              message: 'Usa alias @/ para imports que suben dos o más niveles.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/components/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/components/ui/*', '!@/components/ui/index', '!@/components/ui/index.js'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
+              group: ['../components/ui/*'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
+              group: ['../../*'],
+              message: 'Usa alias @/ para imports que suben dos o más niveles.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/src/components/**/*.{ts,tsx}'],
+    ignores: ['apps/web/src/components/ui/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: '@tanstack/react-query', message: 'Importa datos mediante hooks de feature.' },
+          ],
+          patterns: [
+            { group: ['**/lib/api*'] },
+            { group: ['@/lib/api*'] },
+            {
+              group: ['@/components/ui/*', '!@/components/ui/index', '!@/components/ui/index.js'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
+              group: ['../components/ui/*'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+            {
+              group: ['../../*'],
+              message: 'Usa alias @/ para imports que suben dos o más niveles.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [
+      'apps/web/src/components/ui/button.tsx',
+      'apps/web/src/components/ui/dialog.tsx',
+      'apps/web/src/components/ui/card.tsx',
+      'apps/web/src/components/ui/input.tsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: '@tanstack/react-query', message: 'Importa datos mediante hooks de feature.' },
+          ],
+          patterns: [{ group: ['**/lib/api*'] }, { group: ['@/lib/api*'] }],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/src/theme/index.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/components/ui/*', '!@/components/ui/index', '!@/components/ui/index.js'],
+              message: 'Importa primitivas UI desde @/components/ui/index.js.',
+            },
+          ],
         },
       ],
     },

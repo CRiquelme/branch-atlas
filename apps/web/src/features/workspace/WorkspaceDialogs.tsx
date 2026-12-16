@@ -1,6 +1,6 @@
 import { CreationDialog } from '../creation/CreationDialog.js';
 import { DetailInspector } from '../tree/DetailInspector.js';
-import type { CreationTarget, WorkspaceState } from '../../types/index.js';
+import type { CreationTarget, WorkspaceState } from '@/types/index.js';
 
 export function WorkspaceDialogs({
   workspace,

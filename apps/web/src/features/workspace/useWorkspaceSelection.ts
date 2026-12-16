@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import type { Project, SelectedNode } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { Project, SelectedNode } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 import { useSelectProject } from '../projects/hooks/useSelectProject.js';
 
 export function useWorkspaceSelection(projects: Project[], onError: (message: string) => void) {

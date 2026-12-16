@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project } from '@branchatlas/shared';
-import type { RoadmapEstadoState } from '../../types/index.js';
+import type { RoadmapEstadoState } from '@/types/index.js';
 import { WorkspaceHeader } from './WorkspaceHeader.js';
 
 const project: Project = {

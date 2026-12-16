@@ -1,5 +1,5 @@
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function ObjectiveFormFields({
   taskCount,

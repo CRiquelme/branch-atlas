@@ -1,6 +1,6 @@
 import { BranchRow } from './renderBranchRow.js';
 import { BranchChildren } from './BranchChildren.js';
-import type { BranchNodeProps } from '../../types/index.js';
+import type { BranchNodeProps } from '@/types/index.js';
 
 export function BranchNode(props: BranchNodeProps) {
   const { branch, branches, collapsedBranchIds } = props;

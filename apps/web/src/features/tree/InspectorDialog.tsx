@@ -1,5 +1,5 @@
-import { Dialog } from '../../components/ui/dialog.js';
-import { messages } from '../../i18n/es.js';
+import { Dialog } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 import { InspectorHeading } from './InspectorHeading.js';
 import { InspectorTabList } from './InspectorTabList.js';
 

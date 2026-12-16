@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project, ProjectTree } from '@branchatlas/shared';
-import type { ProjectTreeViewProps, ProjectViewContentProps } from '../../types/index.js';
+import type { ProjectTreeViewProps, ProjectViewContentProps } from '@/types/index.js';
 import { ProjectTreeView } from './ProjectTreeView.js';
 import { ProjectViewContent } from './ProjectViewContent.js';
 

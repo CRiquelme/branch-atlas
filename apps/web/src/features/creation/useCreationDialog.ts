@@ -4,8 +4,8 @@ import type {
   CreationFormValues,
   CreationTarget,
   UseCreationDialogOptions,
-} from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+} from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 
 function text(data: FormData, name: string) {
   const value = data.get(name);

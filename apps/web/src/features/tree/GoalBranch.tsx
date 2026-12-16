@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { ProjectGoalBranchProps } from '../../types/index.js';
+import type { ProjectGoalBranchProps } from '@/types/index.js';
 import { BranchRow } from './renderBranchRow.js';
 import { TaskRow } from './TaskRow.js';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function GoalBranch({ branch, tree, ...props }: ProjectGoalBranchProps) {
   const [collapsed, setCollapsed] = useState(false);

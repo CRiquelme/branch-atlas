@@ -1,7 +1,7 @@
 import { CirclePlus, GitBranch } from 'lucide-react';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import type { ProjectTreeReadyProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { ProjectTreeReadyProps } from '@/types/index.js';
 
 export function EmptyProjectTree({ busy, onCreateRootBranch }: ProjectTreeReadyProps) {
   return (

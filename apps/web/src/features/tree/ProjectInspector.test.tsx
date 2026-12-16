@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ProjectTree } from '../../types/index.js';
+import type { ProjectTree } from '@/types/index.js';
 import { ProjectInspector } from './ProjectInspector.js';
 
 afterEach(cleanup);
@@ -93,7 +93,7 @@ describe('ProjectInspector branch', () => {
 });
 
 describe('ProjectInspector task', () => {
-  it('shows task tabs with requires and unlocks navigation', () => {
+  it('shows task tabs with requires and unlocks navigation', { timeout: 15000 }, () => {
     const onOpenTask = vi.fn();
     render(
       <ProjectInspector

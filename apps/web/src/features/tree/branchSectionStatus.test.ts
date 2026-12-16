@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProjectTree, TaskStatus } from '../../types/index.js';
+import type { ProjectTree, TaskStatus } from '@/types/index.js';
 import { getBranchSectionStatus } from './branchSectionStatus.js';
 
 const treeFor = (statuses: TaskStatus[]): ProjectTree['branches'] => [

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
-import type { BranchSectionStatus, ProjectStatusSectionsProps } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { BranchSectionStatus, ProjectStatusSectionsProps } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 import { BranchNode } from './BranchNode.js';
 import { getBranchSectionStatus } from './branchSectionStatus.js';
 

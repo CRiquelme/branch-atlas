@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Project, ProjectTree } from '@branchatlas/shared';
-import type { RoadmapEstadoState } from '../../types/index.js';
+import type { RoadmapEstadoState } from '@/types/index.js';
 import { WorkspaceHeader } from './WorkspaceHeader.js';
 
 const readyEstado: RoadmapEstadoState = {

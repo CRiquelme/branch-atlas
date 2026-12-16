@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ProjectView } from '../../types/index.js';
+import type { ProjectView } from '@/types/index.js';
 
 const PROPOSAL_KEY = 'branch-atlas:proposal';
 

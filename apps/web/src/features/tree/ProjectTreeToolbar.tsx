@@ -1,4 +1,4 @@
-import type { ExplorationControlState } from '../../types/index.js';
+import type { ExplorationControlState } from '@/types/index.js';
 import { ExplorationControls } from './ExplorationControls.js';
 import { ProjectViewSelector } from './ProjectViewSelector.js';
 

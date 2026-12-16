@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
-import { Button } from '../../components/ui/button.js';
-import { Dialog } from '../../components/ui/dialog.js';
-import { messages } from '../../i18n/es.js';
+import { Button } from '@/components/ui/index.js';
+import { Dialog } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function InspectorHeading({ title, kind }: { title: string; kind: string }) {
   return (

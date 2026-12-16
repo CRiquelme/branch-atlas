@@ -1,6 +1,6 @@
 import { Circle, Check, LoaderCircle, TriangleAlert } from 'lucide-react';
-import type { DataState } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { DataState } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function DataStateIndicator({ state }: { state: DataState }) {
   const Icon = dataStateIcons[state];

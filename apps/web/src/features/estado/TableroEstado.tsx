@@ -1,5 +1,5 @@
-import { messages } from '../../i18n/es.js';
-import type { RoadmapEstadoState } from '../../types/index.js';
+import { messages } from '@/i18n/es.js';
+import type { RoadmapEstadoState } from '@/types/index.js';
 import { EstadoContent } from './EstadoContent.js';
 import { EstadoSummary } from './EstadoSummary.js';
 

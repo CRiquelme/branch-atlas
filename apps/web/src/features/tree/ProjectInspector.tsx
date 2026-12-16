@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui/button.js';
-import { messages } from '../../i18n/es.js';
-import type { ProjectInspectorProps } from '../../types/index.js';
+import { Button } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
+import type { ProjectInspectorProps } from '@/types/index.js';
 import { BranchInspectorPanel } from './BranchInspectorPanel.js';
 import { InspectorTabList } from './InspectorTabList.js';
 import { TaskInspectorPanel } from './TaskInspectorPanel.js';

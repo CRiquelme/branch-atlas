@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { ExplorationControlState } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { ExplorationControlState } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 import { BranchTypeSelect } from './BranchTypeSelect.js';
 import { FocusSelect } from './FocusSelect.js';
 

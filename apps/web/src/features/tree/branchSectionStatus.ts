@@ -3,7 +3,7 @@ import type {
   BranchStatusSignals,
   ProjectTree,
   TaskStatus,
-} from '../../types/index.js';
+} from '@/types/index.js';
 
 export function getBranchSectionStatus(
   branchId: string,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { TaskStatus, WorkspaceAction } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { TaskStatus, WorkspaceAction } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 import { useProjectMutations } from '../projects/hooks/useProjectMutations.js';
 import { useProjectsQuery } from '../projects/hooks/useProjectsQuery.js';
 import { useProjectTreeQuery } from '../projects/hooks/useProjectTreeQuery.js';

@@ -1,6 +1,6 @@
 import { GitBranch } from 'lucide-react';
-import { messages } from '../../i18n/es.js';
-import type { InspectorProps } from '../../types/index.js';
+import { messages } from '@/i18n/es.js';
+import type { InspectorProps } from '@/types/index.js';
 
 export function renderBranchStatus() {
   return renderSection(

@@ -1,5 +1,5 @@
-import type { ExplorationControlState } from '../../types/index.js';
-import { messages } from '../../i18n/es.js';
+import type { ExplorationControlState } from '@/types/index.js';
+import { messages } from '@/i18n/es.js';
 
 export function FocusSelect({
   branches,

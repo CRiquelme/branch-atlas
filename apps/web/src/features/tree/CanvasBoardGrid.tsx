@@ -1,4 +1,4 @@
-import { messages } from '../../i18n/es.js';
+import { messages } from '@/i18n/es.js';
 import { buildCanvasBoardItems } from './canvasBoardModel.js';
 import { getCanvasLane, canvasStatuses } from './canvasBoardModel.js';
 import { CanvasBoardColumnHeading } from './CanvasBoardColumnHeading.js';

@@ -1,9 +1,9 @@
-import { Input } from '../../components/ui/input.js';
-import { Label } from '../../components/ui/label.js';
-import { Textarea } from '../../components/ui/textarea.js';
-import { messages } from '../../i18n/es.js';
+import { Input } from '@/components/ui/index.js';
+import { Label } from '@/components/ui/index.js';
+import { Textarea } from '@/components/ui/index.js';
+import { messages } from '@/i18n/es.js';
 import type { BranchKind } from '@branchatlas/shared';
-import type { CreationFieldsProps } from '../../types/index.js';
+import type { CreationFieldsProps } from '@/types/index.js';
 
 export function CreationFields(props: CreationFieldsProps) {
   switch (props.target.kind) {

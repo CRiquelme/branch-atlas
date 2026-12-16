@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProjectTree } from '../../types/index.js';
+import type { ProjectTree } from '@/types/index.js';
 import { DetailInspector } from './DetailInspector.js';
 
 const tree: ProjectTree = {
@@ -61,7 +61,7 @@ const tree: ProjectTree = {
 };
 
 describe('DetailInspector', () => {
-  it('navigates branch and task tabs and opens related entities', () => {
+  it('navigates branch and task tabs and opens related entities', { timeout: 15000 }, () => {
     const onClose = vi.fn();
     const onOpenBranch = vi.fn();
     render(

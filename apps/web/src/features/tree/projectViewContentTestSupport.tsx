@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import type { Project, ProjectTree } from '@branchatlas/shared';
-import type { ProjectViewContentProps } from '../../types/index.js';
+import type { ProjectViewContentProps } from '@/types/index.js';
 
 export const project: Project = {
   id: 'project-id',

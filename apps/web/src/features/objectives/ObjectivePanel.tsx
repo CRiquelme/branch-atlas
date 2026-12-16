@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { messages } from '../../i18n/es.js';
-import { api } from '../../lib/api.js';
+import { messages } from '@/i18n/es.js';
+import { api } from '@/lib/api.js';
 import { ObjectiveDialog } from './ObjectiveDialog.js';
 import { ObjectiveList } from './ObjectiveList.js';
 import { ObjectivePanelHeader } from './ObjectivePanelHeader.js';
