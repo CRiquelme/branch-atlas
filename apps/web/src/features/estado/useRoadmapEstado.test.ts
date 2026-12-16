@@ -16,6 +16,7 @@ const sampleEstado = {
   bloqueadas: [],
   esperandoMerge: [],
   pendientes: [],
+  hechas: 0,
   merges: [],
   integridad: { ok: true, errors: [] },
 };

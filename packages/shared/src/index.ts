@@ -256,6 +256,7 @@ export const RoadmapEstadoSchema = z
     bloqueadas: z.array(RoadmapBloqueadaSchema),
     esperandoMerge: z.array(RoadmapBloqueadaSchema.extend({ pr: z.string().optional() }).strict()),
     pendientes: z.array(RoadmapPendienteSchema),
+    hechas: z.number().int().nonnegative(),
     merges: z.array(RoadmapMergeSchema),
     integridad: RoadmapIntegridadSchema,
   })

@@ -109,6 +109,7 @@ export async function readRoadmapEstado(config: RoadmapSourceConfig): Promise<Ro
         blockedBy: siguienteRow.deps.filter((dep) => !doneIds.has(dep)),
       }
     : null;
+  const hechas = rows.filter((r) => r.estado === 'hecha').length;
 
   return RoadmapEstadoSchema.parse({
     activas,
@@ -116,6 +117,7 @@ export async function readRoadmapEstado(config: RoadmapSourceConfig): Promise<Ro
     bloqueadas,
     esperandoMerge,
     pendientes,
+    hechas,
     merges,
     integridad: { ok: integrityErrors.length === 0, errors: integrityErrors },
   });
