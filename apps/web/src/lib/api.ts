@@ -39,6 +39,27 @@ async function request<T>(
   return schema.parse(value);
 }
 
+import type { RoadmapEstadoFetch } from '@/types/roadmap-estado.types.js';
+
+export async function fetchRoadmapEstado(etag: string | null): Promise<RoadmapEstadoFetch> {
+  const headers: Record<string, string> = { accept: 'application/json' };
+  if (etag) headers['if-none-match'] = etag;
+  const response = await fetch('/api/estado', { headers });
+  if (response.status === 304) return { kind: 'not-modified' };
+  const value: unknown = await response.json();
+  if (!response.ok) {
+    const parsed = ApiErrorSchema.safeParse(value);
+    throw new Error(
+      parsed.success ? parsed.data.error.message : 'No se pudo conectar con BranchAtlas.',
+    );
+  }
+  return {
+    kind: 'ok',
+    data: RoadmapEstadoSchema.parse(value),
+    etag: response.headers.get('etag'),
+  };
+}
+
 export const api = {
   listProjects: () => request('/api/projects', ProjectListSchema),
   listObjectives: (projectId: string) =>

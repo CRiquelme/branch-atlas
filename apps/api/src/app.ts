@@ -21,6 +21,7 @@ import {
   type ApiError,
 } from '@branchatlas/shared';
 import { randomUUID } from 'node:crypto';
+import { stat } from 'node:fs/promises';
 import { watch, type FSWatcher } from 'node:fs';
 import Fastify, { type FastifyError, type FastifyServerOptions } from 'fastify';
 import { and, asc, eq, inArray } from 'drizzle-orm';
@@ -145,7 +146,7 @@ export function buildApp({ db, logger = false, roadmap }: BuildAppOptions) {
     reply.send(RoadmapHealthSchema.parse({ status: 'ok', backlogVersion: 1 })),
   );
 
-  app.get('/api/estado', async (_request, reply) => {
+  app.get('/api/estado', async (request, reply) => {
     if (!roadmap?.colaTsvPath) {
       return reply.code(503).send(
         ApiErrorSchema.parse({
@@ -157,7 +158,19 @@ export function buildApp({ db, logger = false, roadmap }: BuildAppOptions) {
       );
     }
     try {
+      let etag: string | null = null;
+      try {
+        const file = await stat(roadmap.colaTsvPath);
+        etag = `"cola-${Math.trunc(file.mtimeMs)}-${file.size}"`;
+        const ifNoneMatch = request.headers['if-none-match'];
+        if (typeof ifNoneMatch === 'string' && ifNoneMatch === etag) {
+          return reply.code(304).header('etag', etag).header('cache-control', 'no-cache').send();
+        }
+      } catch {
+        // If stat fails, fall through to readRoadmapEstado for the canonical error.
+      }
       const estado = await readRoadmapEstado(roadmap);
+      if (etag) reply.header('etag', etag).header('cache-control', 'no-cache');
       return reply.send(estado);
     } catch (error) {
       const isSource = error instanceof RoadmapSourceError;
