@@ -86,6 +86,41 @@ describe('GET /api/estado', () => {
     expect(body.integridad.errors.length).toBeGreaterThan(0);
   });
 
+  it('returns 304 when cola.tsv mtime did not change', { timeout: 20000 }, async () => {
+    const temp = await makeTempDb();
+    cleanups.push(() => temp.close());
+    const app = buildApp({
+      db: temp.db.db,
+      roadmap: {
+        colaTsvPath: resolve(fixturesDir, 'cola.fixture.tsv'),
+        repoDir: process.cwd(),
+      },
+    });
+    cleanups.push(() => app.close());
+
+    const first = await app.inject({ method: 'GET', url: '/api/estado' });
+    expect(first.statusCode).toBe(200);
+    const etag = first.headers.etag;
+    expect(typeof etag).toBe('string');
+    expect(etag).toMatch(/^"cola-/);
+
+    const second = await app.inject({
+      method: 'GET',
+      url: '/api/estado',
+      headers: { 'if-none-match': String(etag) },
+    });
+    expect(second.statusCode).toBe(304);
+    expect(second.body).toBe('');
+    expect(second.headers.etag).toBe(etag);
+
+    const changed = await app.inject({
+      method: 'GET',
+      url: '/api/estado',
+      headers: { 'if-none-match': '"cola-0-0"' },
+    });
+    expect(changed.statusCode).toBe(200);
+  });
+
   it('streams SSE updates when the cola changes', { timeout: 20000 }, async () => {
     const temp = await makeTempDb();
     cleanups.push(() => temp.close());
