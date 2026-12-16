@@ -33,14 +33,19 @@ test('shows roadmap estado from fixture and updates via SSE', async ({ page }) =
     await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'Tablero de cola' })).toBeVisible();
-    await expect(page.getByText('057', { exact: true })).toBeVisible();
-    await expect(page.getByText('tarea/057-ba-readonly-state-api', { exact: true })).toBeVisible();
-    await expect(page.getByText('Fila 059: falta estado.')).toBeVisible();
+    await expect(page.getByText('1 activa')).toBeVisible();
+    await expect(page.getByText('1 pendiente')).toBeVisible();
+    await expect(page.getByText('0 hechas')).toBeVisible();
+    await expect(page.getByText('0 bloqueadas')).toBeVisible();
+    await expect(page.getByText('Tarea sin título').first()).toBeVisible();
+    await expect(page.getByText('Activa', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('057', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('tarea/057-ba-readonly-state-api', { exact: true })).toHaveCount(0);
 
     const updated = [
       'id\trama\tdeps\tprompt\testado\tperfil\texclusive\tprovider\tbranchId\ttitle\tdescription\tnivel\tio_class\tpr\tprioridad',
-      '057\ttarea/057-ba-readonly-state-api\t\t057-ba-tablero-estado-readonly.md\thecha\timpl\t\tauto\t\t\t\tnormal\theavy\t\talta',
-      '058\ttarea/058-siguiente\t057\t058.md\tactivo\timpl\t\tauto\t\t\t\tnormal\theavy\t\talta',
+      '057\ttarea/057-ba-readonly-state-api\t\t057-ba-tablero-estado-readonly.md\thecha\timpl\t\tauto\t\tTarea hecha\t\tnormal\theavy\t\talta',
+      '058\ttarea/058-siguiente\t057\t058.md\tactivo\timpl\t\tauto\t\tTarea siguiente\t\tnormal\theavy\t\talta',
       '',
     ].join('\n');
 
@@ -50,15 +55,17 @@ test('shows roadmap estado from fixture and updates via SSE', async ({ page }) =
         const res = await page.request.get('/api/estado');
         const json = (await res.json()) as {
           activas: Array<{ id: string }>;
+          hechas: number;
           integridad: { ok: boolean };
         };
-        return `${json.activas.map((i) => i.id).join(',')}:${json.integridad.ok}`;
+        return `${json.activas.map((i) => i.id).join(',')}:${json.hechas}:${json.integridad.ok}`;
       })
-      .toBe('058:true');
+      .toBe('058:1:true');
 
     await page.reload();
-    await expect(page.getByText('tarea/058-siguiente', { exact: true })).toBeVisible();
-    await expect(page.getByText('Sin problemas de integridad.')).toBeVisible();
+    await expect(page.getByText('Tarea siguiente')).toBeVisible();
+    await expect(page.getByText('1 hecha')).toBeVisible();
+    await expect(page.getByText('058', { exact: true })).toHaveCount(0);
   } finally {
     writeCola(original);
   }
